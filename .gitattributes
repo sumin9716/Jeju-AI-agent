@@ -1,0 +1,4 @@
+# 셸 스크립트·Dockerfile 은 LF 로 체크아웃한다.
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.sql text eol=lf
