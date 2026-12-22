@@ -44,7 +44,7 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 timeout = 60
-addopts = "-q --strict-markers"
+addopts = "-q --strict-markers --import-mode=importlib"
 markers = [
   "integration: 로컬 모의 키움 서버(sim)를 띄워 여러 모듈을 함께 검증하는 테스트",
   "e2e: 장전→장중→마감 전체 흐름을 검증하는 느린 테스트",
