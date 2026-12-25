@@ -601,7 +601,8 @@ class OrderEvent(Value):
 class RiskCounters(Value):
     """원장에서 계산한 카운터(`risk/counters.py`). 메모리 상태가 아니라 매번 원장에서 만든다."""
 
-    entries_today: int = Field(default=0, ge=0)  # 오늘 전송까지 간 진입 의도 수
+    # 오늘 받아들여진 진입 의도 수(전송된 것 + 아직 열려 있는 것 + `SHADOWED`)
+    entries_today: int = Field(default=0, ge=0)
     entry_orders_today: int = Field(default=0, ge=0)  # 오늘의 진입 주문 수(재전송·재호가 포함)
     entries_in_run: int = Field(default=0, ge=0)  # 이 실행(사이클)에서 이미 낸 진입 수
     consecutive_losses: int = Field(default=0, ge=0)  # 오늘 연속 손실 왕복 수

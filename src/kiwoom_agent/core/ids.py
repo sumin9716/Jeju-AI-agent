@@ -230,7 +230,14 @@ def tighten_source_key(item_id: str) -> str:
 
 
 def telegram_idempotency_key(update_id: int) -> str:
-    return f"tg:{update_id}"
+    """Telegram 명령의 멱등 키 `tg:<update_id>`. 같은 update는 같은 키라 명령이 한 번만 생긴다.
+
+    `NewCommand.idempotency_key`가 8자 이상이어야 하므로 번호를 5자리가 되도록 0으로 채운다
+    (`tg:00042`). 5자리가 넘는 번호는 그대로다.
+    """
+    if update_id < 0:
+        raise ValueError("update_id는 0 이상이어야 한다")
+    return f"tg:{update_id:05d}"
 
 
 def telegram_actor(user_id: int) -> str:

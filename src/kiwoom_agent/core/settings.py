@@ -725,6 +725,9 @@ class _MarketDataSection(SettingsBase):
     )
     marketdata_rest_fallback_interval_s: int = _f(10, "스트림 단절 시 REST 보충 주기(초)", ge=1)
     marketdata_rest_fallback_max_symbols: int = _f(20, "REST 보충 대상 종목 수 상한", ge=0)
+    marketdata_status_recheck_interval_s: int = _f(
+        300, "장중 종목 기준 정보 재조회 주기(초). 거래정지 감지용이며 0이면 끈다", ge=0
+    )
     marketdata_daily_backfill_bars: int = _f(80, "장전에 채우는 일봉 수", ge=1)
     marketdata_minute_backfill_bars: int = _f(120, "장전에 채우는 분봉 수", ge=1)
     market_closing_auction_min: int = _f(10, "종가 동시호가 길이(분)", ge=0)

@@ -24,6 +24,7 @@ from kiwoom_agent.core import (
     models_trading,
     ports_broker,
 )
+from kiwoom_agent.core.commands import COMMAND_CATALOGUE
 from kiwoom_agent.core.enums import (
     ApprovalStatus,
     ArtifactKind,
@@ -1649,6 +1650,46 @@ def test_notification_edit_needs_a_target() -> None:
     assert notification(op=NotificationOp.EDIT, edit_of_id=3).edit_of_id == 3
     _rejects(notification, text_html="")
     _rejects(notification, text_html="가" * 4097)
+
+
+def test_notification_kind_is_free_text_for_event_types_and_direct_kinds() -> None:
+    """`kind`는 이벤트 type이거나 직접 알림의 이름이다(닫힌 enum이 아니다)."""
+    for kind in (
+        "morning_notice",
+        "test",
+        "reply",
+        "command.confirm",
+        "command.result",
+        "approval.requested",
+        "report.daily_published",
+        "position.plan_updated",
+    ):
+        assert notification(kind=kind).kind == kind
+    _rejects(notification, kind="")
+
+
+def test_audit_action_names_are_shared_constants() -> None:
+    """api(로그인), trader(명령 감사), Telegram(`/audit`)이 같은 글자를 쓴다."""
+    assert models_ops.AUDIT_ACTION_LOGIN == "login"
+    assert models_ops.AUDIT_ACTION_LOGIN_LOCKOUT == "login_lockout"
+    assert models_ops.AUDIT_ACTION_LOGOUT == "logout"
+    assert models_ops.AUDIT_ACTION_COMMAND_PREFIX == "command:"
+    names = sorted(name for name in vars(models_ops) if name.startswith("AUDIT_ACTION_"))
+    assert names == [
+        "AUDIT_ACTION_COMMAND_PREFIX",
+        "AUDIT_ACTION_LOGIN",
+        "AUDIT_ACTION_LOGIN_LOCKOUT",
+        "AUDIT_ACTION_LOGOUT",
+    ]
+    # 명령 감사 행의 action은 접두사 + 명령 type이고, 로그인 계열과 겹치지 않는다.
+    for command_type in COMMAND_CATALOGUE:
+        action = models_ops.AUDIT_ACTION_COMMAND_PREFIX + command_type
+        assert action.startswith("command:")
+        assert action not in (
+            models_ops.AUDIT_ACTION_LOGIN,
+            models_ops.AUDIT_ACTION_LOGIN_LOCKOUT,
+            models_ops.AUDIT_ACTION_LOGOUT,
+        )
 
 
 def test_job_run_finish_time() -> None:

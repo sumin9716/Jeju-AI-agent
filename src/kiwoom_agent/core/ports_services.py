@@ -10,7 +10,7 @@
   "확인하고 곧바로 행동"하는 사이에 다른 코루틴이 끼어들지 않는다 — 전송 직전의 거래 상태
   확인이 그래서 동기다.
 - 리스크 판정(`evaluate`, `presubmit`)은 순수 함수다. 같은 입력이면 같은 판정이 나와야 기록을
-  다시 설명할 수 있다.
+  다시 설명할 수 있다. 프롬프트 렌더링(`PromptPort`)도 순수 함수라 동기다.
 
 값으로 말하는 것은 예외로 말하지 않는다: 리스크 판정, 판단 실패, 제출 결과, 조이기 거부.
 """
@@ -58,8 +58,10 @@ from kiwoom_agent.core.models_account import (
 from kiwoom_agent.core.models_agent import (
     AgentRun,
     ApprovalRequest,
+    CycleContext,
     CycleRequest,
     DecisionOutcome,
+    PromptVersion,
 )
 from kiwoom_agent.core.models_market import (
     ActiveRates,
@@ -69,6 +71,7 @@ from kiwoom_agent.core.models_market import (
     CostEstimate,
     FeedHealth,
     FillCosts,
+    Instrument,
     MarketDay,
     OpenEvidence,
     Quote,
@@ -99,6 +102,7 @@ from kiwoom_agent.core.models_trading import (
     RiskView,
 )
 from kiwoom_agent.core.ports_repos import Tx
+from kiwoom_agent.core.settings import TraderSettings
 
 # --------------------------------------------------------------------------- 주입되는 난수
 
@@ -486,7 +490,11 @@ class ProtectiveStopsPort(Protocol):
     async def tighten(
         self, position_id: str, new_stop_pct: Decimal, source_key: str
     ) -> TightenResult:
-        """손절을 조인다(`new_stop_pct`: 평균단가 대비 %, 2.5 = 2.5%). 더 느슨한 값은 거부한다.
+        """손절을 조인다. 더 느슨한 값은 거부한다(거부는 `TightenResult.reason`으로 말한다).
+
+        `new_stop_pct`는 손절가가 평균단가에서 **아래로** 떨어진 거리(%)다(2.5 = 평균단가보다
+        2.5% 아래). **0 이하일 수 있다** — 0이면 평균단가, 음수면 평균단가보다 위다(수익 중인
+        포지션의 조이기). 새 손절가 = 호가 단위 내림(`avg_cost × (1 − new_stop_pct / 100)`).
 
         `source_key`가 멱등 키다. 같은 키로 다시 부르면 `applied=False, reason="duplicate"`.
         """
@@ -518,11 +526,42 @@ class DecisionModel(Protocol):
         실패는 `status`로 말한다. `request.deadline_s + 1`초 안에 반환한다. 자기 제공자 말고는
         아무것도 건드리지 않는다(원장·브로커·시계 설정에 손대지 않는다). 제공자 요청 한 건마다
         `ModelCall` 하나를 `calls`에 담는다.
+
+        예외는 하나다: `llm/factory.py`의 차단기 래퍼는 kv `KV_LLM_BREAKER`와 이벤트
+        `agent.model_fallback`을 쓴다(그 둘만 쓴다).
         """
         ...
 
     async def aclose(self) -> None:
         """제공자 연결을 닫는다. 멱등."""
+        ...
+
+
+class PromptPort(Protocol):
+    """프롬프트 렌더링(순수, I/O 없음). 같은 입력이면 같은 바이트다.
+
+    렌더러는 `llm`에 있고 스냅샷·프롬프트 버전 행은 모델을 부르기 **전에** `agent`가 만든다.
+    둘은 서로를 import할 수 없으므로(4.3절) 이 포트로 잇는다. 현재 시각·환경을 읽지 않는다.
+    """
+
+    def render_day_block(
+        self,
+        trade_date: date,
+        session: SessionInstants,
+        settings: TraderSettings,
+        rates: Mapping[InstrumentClass, ActiveRates],
+        watchlist: Sequence[WatchlistEntry],
+        instruments: Mapping[str, Instrument],
+    ) -> str:
+        """하루 동안 바이트 단위로 같은 일일 블록(`CycleRequest.day_block`, 캐시 대상)."""
+        ...
+
+    def render_user(self, context: CycleContext) -> str:
+        """그 사이클의 user 메시지 원문(`ContextSnapshot.rendered_text`에 그대로 저장한다)."""
+        ...
+
+    def system_version(self, day_block: str, created_at: datetime) -> PromptVersion:
+        """system 본문(고정 규칙 + 일일 블록)의 버전 행. 본문이 바뀌면 `version`도 바뀐다."""
         ...
 
 
@@ -574,8 +613,10 @@ class RunControlPort(Protocol):
 
     async def launch(self, run_id: str, initial_state: Mapping[str, JsonPlain]) -> RunStatus:
         """새 스레드(`thread_id = run_id`)로 그래프를 시작하고, 끝나거나 승인 대기에 들어갈 때까지
-        기다린다. 그때의 실행 상태를 돌려준다(`DONE`, `FAILED`, `WAITING_APPROVAL`).
+        기다린다. 그때의 실행 상태를 돌려준다(`DONE`, `FAILED`, `WAITING_APPROVAL`, `ABANDONED`).
 
+        `ABANDONED`는 시작하지 못했거나 도중에 버려졌다는 뜻이다: 종료 드레인 중이거나
+        체크포인터가 없으면 그래프를 시작하지 않고 실행을 `ABANDONED`로 닫는다.
         `initial_state`는 JSON-plain이어야 한다(id와 플래그만, 2 KB 미만).
 
         Raises:
@@ -727,9 +768,19 @@ class EventBus(Protocol):
 class SchedulerPort(Protocol):
     """일정 구동기에 대한 운영자 조작."""
 
-    async def run_job(self, job_id: JobId, trigger: JobTrigger = JobTrigger.MANUAL) -> JobRun:
+    async def run_job(
+        self,
+        job_id: JobId,
+        trigger: JobTrigger = JobTrigger.MANUAL,
+        *,
+        slot: str | None = None,
+    ) -> JobRun:
         """작업을 지금 한 번 실행하고 그 실행 기록을 돌려준다. 가드와 단일 비행은 그대로 적용된다
         (불통이면 `skipped` 기록이 돌아온다).
+
+        `slot`은 실행 키(`ids.job_run_key`)의 슬롯 이름이다. 수동 실행 명령은
+        `ids.manual_slot(command_id)`를 넘긴다 — 명령 하나가 실행 하나가 되고, 같은 명령이 다시
+        실행돼도 같은 키라 한 번만 돈다. None이면 구현이 정한다.
         """
         ...
 

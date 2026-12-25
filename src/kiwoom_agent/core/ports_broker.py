@@ -159,6 +159,8 @@ class BrokerPort(Protocol):
             BrokerNotSent: 서버에 닿지 않았음이 증명됨(호출자가 1회 다시 부를 수 있다).
             BrokerAmbiguous: 닿았을 수 있음(전송 후 시간 초과, 응답 중 끊김, 5xx, 해석 불가 본문,
                 주문번호 없는 성공, 킷 예외). 주문은 UNKNOWN이 된다.
+            BrokerActionMismatch: 응답 문구가 요청과 다른 동작을 명시했다(주문 결과는 UNKNOWN,
+                재전송 금지). `BrokerAmbiguous`의 하위 클래스다.
             BrokerRejected: 업무 거부(접수되지 않음).
             BrokerRateLimited: 유량 거부. 접수되지 않았다는 보장이 없으므로 재전송하지 않는다.
             BrokerAuthExpired: 토큰 만료 응답. 본문의 재인증 코드로 미접수가 증명된 경우에만
@@ -174,6 +176,11 @@ class BrokerPort(Protocol):
 
         오류 의미는 `place_order`와 같다. 애매한 결과 뒤에는 미체결을 다시 조회하고, 아직 살아
         있을 때만 다시 부른다(최대 3회, 소유자는 실행 서비스).
+
+        Raises:
+            BrokerActionMismatch: 응답 문구가 요청과 다른 동작을 명시했다(취소 결과는 UNKNOWN,
+                재전송 금지).
+            그 밖의 오류는 `place_order`의 목록과 같다.
         """
         ...
 

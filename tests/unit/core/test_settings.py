@@ -949,7 +949,7 @@ def test_setting_sources() -> None:
 def test_catalogue_covers_both_models_exactly_once() -> None:
     catalogue = st.setting_catalogue()
     names = [info.name for info in catalogue]
-    assert len(names) == len(set(names)) == 301
+    assert len(names) == len(set(names)) == 302
     assert st.setting_names() == set(names)
     declared = {name.upper() for name in TraderSettings.model_fields} | {
         name.upper() for name in ApiSettings.model_fields
@@ -1011,7 +1011,7 @@ def test_section_sizes() -> None:
         "stops": 14,
         "exec": 23,
         "reconcile": 6,
-        "marketdata": 9,
+        "marketdata": 10,
         "sched": 12,
         "control": 3,
         "system": 10,
@@ -1023,6 +1023,22 @@ def test_section_sizes() -> None:
         "sim": 9,
         "wire": 33,
     }
+
+
+def test_status_recheck_interval_can_be_switched_off() -> None:
+    """장중 종목 기준 정보 재조회(거래정지 감지). 0은 "끔"이고 음수는 없다."""
+    name = "MARKETDATA_STATUS_RECHECK_INTERVAL_S"
+    assert trader().marketdata_status_recheck_interval_s == 300
+    assert trader({name: "0"}).marketdata_status_recheck_interval_s == 0
+    assert trader({name: "60"}).marketdata_status_recheck_interval_s == 60
+    assert trader_problem_names({name: "-1"}) == {name}
+    info = {item.name: item for item in st.setting_catalogue()}[name]
+    assert info.section == "marketdata"
+    assert info.default_text == "300"
+    assert not info.secret
+    assert not info.runtime
+    assert info.services == (ProcessKind.TRADER,)
+    assert name.lower() not in ApiSettings.model_fields
 
 
 def test_env_example_on_disk_is_the_rendered_catalogue() -> None:

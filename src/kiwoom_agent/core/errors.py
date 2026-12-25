@@ -181,6 +181,35 @@ class BrokerAmbiguous(BrokerError):
         super().__init__(safe_message_ko, delivery=delivery, api_id=api_id, http_status=http_status)
 
 
+class BrokerActionMismatch(BrokerAmbiguous):
+    """주문 응답 문구가 요청과 다른 동작을 명시했다(방향 트립와이어, I-9). 주문 결과는 UNKNOWN이다.
+
+    완전한 응답을 받았으므로 `delivery`는 언제나 `RESPONDED`다. `classify_order_failure`는
+    이것을 `UNKNOWN`으로 분류하고(재전송 금지), 실행 서비스가 `isinstance`로 알아보고 종목 차단
+    `TRIPWIRE`와 `HALTED(order_path_fault)`를 건다(7.1절). 동작 낱말은 와이어 어휘라 어댑터만
+    판정한다.
+    """
+
+    code = "broker_action_mismatch"
+    default_message_ko = "증권사 응답이 요청과 다른 동작을 가리킵니다."
+
+    def __init__(
+        self,
+        safe_message_ko: str | None = None,
+        *,
+        api_id: str | None = None,
+        http_status: int | None = None,
+        hint_order_no: str | None = None,
+    ) -> None:
+        super().__init__(
+            safe_message_ko,
+            api_id=api_id,
+            delivery=Delivery.RESPONDED,
+            http_status=http_status,
+            hint_order_no=hint_order_no,
+        )
+
+
 class BrokerRejected(BrokerError):
     """브로커의 업무 거절(잔고 부족, 가격 범위 등). 서버가 분명히 거절했으므로 주문은 없다."""
 

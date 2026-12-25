@@ -21,8 +21,12 @@ import pytest
 
 import kiwoom_agent.core as core_pkg
 from kiwoom_agent.core import about, ports_broker, ports_repos, ports_services
+from kiwoom_agent.core.enums import JobTrigger
+from kiwoom_agent.core.models_agent import CycleContext, PromptVersion
+from kiwoom_agent.core.models_market import SessionInstants
 from kiwoom_agent.core.models_ops import Page
 from kiwoom_agent.core.ports_repos import DatabasePort, Tx
+from kiwoom_agent.core.settings import TraderSettings
 
 CORE_DIR = Path(core_pkg.__path__[0])
 CORE_MODULES = sorted(info.name for info in pkgutil.iter_modules([str(CORE_DIR)]))
@@ -129,6 +133,7 @@ EXPECTED_PROTOCOLS = {
         "NotifierPort",
         "OrderExecutionPort",
         "PortfolioPort",
+        "PromptPort",
         "ProtectiveStopsPort",
         "ReconcilerPort",
         "ReportingPort",
@@ -170,6 +175,7 @@ EXPECTED_SYNC = {
         "quote",
         "status",
     ],
+    "PromptPort": ["render_day_block", "render_user", "system_version"],
     "RealtimePort": ["state"],
     "RealtimeSinks": [
         "on_balance_event",
@@ -558,6 +564,63 @@ def test_services_that_write_inside_a_callers_transaction_take_tx_first() -> Non
         assert found is not None
         assert found[0] == 0
         assert typing.get_type_hints(member)["tx"] is Tx
+
+
+def test_manual_job_runs_can_name_their_slot() -> None:
+    """수동 실행 명령은 `ids.manual_slot(command_id)`를 슬롯으로 넘긴다(명령 하나 = 실행 하나)."""
+    member = methods_of(ports_services.SchedulerPort)["run_job"]
+    params = list(inspect.signature(member).parameters.values())[1:]
+    assert [(param.name, param.kind.name) for param in params] == [
+        ("job_id", "POSITIONAL_OR_KEYWORD"),
+        ("trigger", "POSITIONAL_OR_KEYWORD"),
+        ("slot", "KEYWORD_ONLY"),
+    ]
+    assert params[1].default is JobTrigger.MANUAL
+    assert params[2].default is None
+    assert typing.get_type_hints(member)["slot"] == str | None
+    assert "manual_slot" in (inspect.getdoc(member) or "")
+
+
+def test_prompt_port_is_a_pure_renderer() -> None:
+    """프롬프트 렌더링은 동기 순수 함수 셋이다(`agent`가 모델을 부르기 전에 쓴다)."""
+    proto = ports_services.PromptPort
+    assert sorted(methods_of(proto)) == ["render_day_block", "render_user", "system_version"]
+    for member in methods_of(proto).values():
+        assert not inspect.iscoroutinefunction(member)
+    day = typing.get_type_hints(methods_of(proto)["render_day_block"])
+    assert list(day) == [
+        "trade_date",
+        "session",
+        "settings",
+        "rates",
+        "watchlist",
+        "instruments",
+        "return",
+    ]
+    assert day["settings"] is TraderSettings
+    assert day["session"] is SessionInstants
+    assert day["return"] is str
+    user = typing.get_type_hints(methods_of(proto)["render_user"])
+    assert user == {"context": CycleContext, "return": str}
+    version = typing.get_type_hints(methods_of(proto)["system_version"])
+    assert list(version) == ["day_block", "created_at", "return"]
+    assert version["return"] is PromptVersion
+
+
+def test_documented_edges_of_service_ports() -> None:
+    """포트의 독스트링이 구현자에게 약속하는 경계값들."""
+    tighten = inspect.getdoc(methods_of(ports_services.ProtectiveStopsPort)["tighten"]) or ""
+    assert "0 이하" in tighten
+    assert "avg_cost × (1 − new_stop_pct / 100)" in tighten
+    launch = inspect.getdoc(methods_of(ports_services.RunControlPort)["launch"]) or ""
+    for status in ("DONE", "FAILED", "WAITING_APPROVAL", "ABANDONED"):
+        assert f"`{status}`" in launch
+    decide = inspect.getdoc(methods_of(ports_services.DecisionModel)["decide_cycle"]) or ""
+    assert "KV_LLM_BREAKER" in decide
+    assert "agent.model_fallback" in decide
+    for name in ("place_order", "cancel_order"):
+        doc = inspect.getdoc(methods_of(ports_broker.BrokerPort)[name]) or ""
+        assert "BrokerActionMismatch" in doc, name
 
 
 def test_database_port_is_the_single_write_entry() -> None:

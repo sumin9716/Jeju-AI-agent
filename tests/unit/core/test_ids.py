@@ -206,6 +206,20 @@ def test_job_run_key() -> None:
 
 def test_telegram_and_command_keys() -> None:
     assert ids.telegram_idempotency_key(123456) == "tg:123456"
+    # 작은 번호도 명령 멱등 키의 최소 길이(8자)를 채운다.
+    assert ids.telegram_idempotency_key(42) == "tg:00042"
+    assert ids.telegram_idempotency_key(0) == "tg:00000"
+    assert ids.telegram_idempotency_key(99999) == "tg:99999"
+    assert ids.telegram_idempotency_key(100000) == "tg:100000"
+    for update_id in (0, 7, 42, 99999, 100000, 987654321):
+        key = ids.telegram_idempotency_key(update_id)
+        assert ids.is_valid_idempotency_key(key), key
+        assert len(key) >= ids.IDEMPOTENCY_KEY_MIN
+    assert len({ids.telegram_idempotency_key(n) for n in range(0, 200000, 7)}) == len(
+        range(0, 200000, 7)
+    )
+    with pytest.raises(ValueError, match="update_id"):
+        ids.telegram_idempotency_key(-1)
     assert ids.telegram_actor(99) == "telegram:99"
     assert ids.command_correlation(5) == "command:5"
 

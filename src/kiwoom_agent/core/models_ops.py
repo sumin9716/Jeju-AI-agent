@@ -4,7 +4,7 @@
 """
 
 from datetime import date
-from typing import Self
+from typing import Final, Self
 
 from pydantic import Field, field_validator, model_validator
 
@@ -228,7 +228,9 @@ class NotificationDraft(Value):
     `dedupe_key`는 채팅 안에서 유일하다 — 같은 키를 두 번 넣어도 한 번만 간다.
     """
 
-    kind: NonEmptyStr  # 이벤트 type 또는 `approval_request`, `daily_summary`, `test`, `reply`
+    # 이벤트 type 또는 `morning_notice`, `test`, `reply`, `command.confirm`, `command.result`.
+    # 승인 알림과 일일 요약은 이벤트 type(`approval.*`, `report.daily_published`)을 그대로 쓴다.
+    kind: NonEmptyStr
     priority: int = Field(default=5, ge=0, le=9)  # 0이 가장 급함
     dedupe_key: NonEmptyStr
     text_html: str = Field(min_length=1, max_length=4096)
@@ -340,6 +342,13 @@ class JobRun(Value):
 
 # --------------------------------------------------------------------------- 감사·세션·산출물
 
+# `AuditEntry.action`의 값. api가 쓰고(로그인·로그아웃), trader의 감사 기록기가 쓰고(명령),
+# Telegram의 `/audit`과 대시보드가 같은 글자로 걸러 읽는다.
+AUDIT_ACTION_LOGIN: Final = "login"
+AUDIT_ACTION_LOGIN_LOCKOUT: Final = "login_lockout"  # 연속 실패로 잠김
+AUDIT_ACTION_LOGOUT: Final = "logout"
+AUDIT_ACTION_COMMAND_PREFIX: Final = "command:"  # 뒤에 명령 type이 붙는다(`command:trading.kill`)
+
 
 class AuditEntry(Value):
     """감사 로그 한 줄. 누가 무엇을 시도했고 어떻게 됐는가."""
@@ -348,7 +357,7 @@ class AuditEntry(Value):
     at: UtcDateTime
     actor: NonEmptyStr
     source: CommandSource
-    action: NonEmptyStr  # 예: `login`, `command:trading.kill`
+    action: NonEmptyStr  # `AUDIT_ACTION_*`. 예: `login`, `command:trading.kill`
     target: ShortText | None = None
     outcome: AuditOutcome
     ip: ShortText | None = None

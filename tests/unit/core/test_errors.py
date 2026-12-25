@@ -15,6 +15,7 @@ from kiwoom_agent.core.about import EXIT_CONFIG
 from kiwoom_agent.core.enums import CallLane, CommandErrorCode, Delivery, OrderFailureKind
 from kiwoom_agent.core.errors import (
     AgentError,
+    BrokerActionMismatch,
     BrokerAmbiguous,
     BrokerAuthExpired,
     BrokerAuthFatal,
@@ -71,6 +72,7 @@ def test_error_codes_are_frozen() -> None:
         "BrokerError": "broker_error",
         "BrokerNotSent": "broker_not_sent",
         "BrokerAmbiguous": "broker_ambiguous",
+        "BrokerActionMismatch": "broker_action_mismatch",
         "BrokerRejected": "broker_rejected",
         "BrokerRateLimited": "broker_rate_limited",
         "BrokerAuthExpired": "broker_auth_expired",
@@ -124,6 +126,7 @@ def _broker_errors() -> dict[str, BrokerError]:
         "unavailable": BrokerUnavailable(api_id=API, lane=CallLane.ORDER, retry_after_s=30.0),
         "ambiguous": BrokerAmbiguous(api_id=API, http_status=502),
         "ambiguous_responded": BrokerAmbiguous(api_id=API, delivery=Delivery.RESPONDED),
+        "action_mismatch": BrokerActionMismatch(api_id=API, http_status=200),
         "rejected": BrokerRejected("E100", "잔고 부족", api_id=API, http_status=200),
         "rate_limited": BrokerRateLimited(api_id=API, limit_n=5, retry_after_s=1.0),
         "auth_expired": BrokerAuthExpired(api_id=API, http_status=401),
@@ -141,6 +144,7 @@ def test_only_proven_non_delivery_permits_a_resend() -> None:
         "unavailable": True,
         "ambiguous": False,
         "ambiguous_responded": False,
+        "action_mismatch": False,
         "rejected": False,
         "rate_limited": False,
         "auth_expired": False,
@@ -157,6 +161,7 @@ def test_delivery_of_each_broker_error() -> None:
         "unavailable": Delivery.NOT_SENT,
         "ambiguous": Delivery.AMBIGUOUS,
         "ambiguous_responded": Delivery.RESPONDED,
+        "action_mismatch": Delivery.RESPONDED,
         "rejected": Delivery.RESPONDED,
         "rate_limited": Delivery.RESPONDED,
         "auth_expired": Delivery.RESPONDED,
@@ -174,6 +179,7 @@ def test_order_failure_classification_of_each_broker_error() -> None:
         "unavailable": OrderFailureKind.NOT_SENT,
         "ambiguous": OrderFailureKind.UNKNOWN,
         "ambiguous_responded": OrderFailureKind.UNKNOWN,
+        "action_mismatch": OrderFailureKind.UNKNOWN,
         "rejected": OrderFailureKind.REJECTED,
         "rate_limited": OrderFailureKind.UNKNOWN,
         "auth_expired": OrderFailureKind.UNKNOWN,
@@ -244,6 +250,23 @@ def test_ambiguous_cannot_claim_non_delivery() -> None:
     hinted = BrokerAmbiguous(api_id=API, hint_order_no="0001234")
     assert hinted.hint_order_no == "0001234"
     assert hinted.never_reached_server is False
+
+
+def test_action_mismatch_is_an_ambiguous_result_that_was_fully_answered() -> None:
+    """방향 트립와이어(I-9): 응답을 다 받았지만 주문이 무엇이 됐는지 모른다. 다시 보내지 않는다."""
+    error = BrokerActionMismatch(api_id=API, http_status=200, hint_order_no="0001234")
+    assert isinstance(error, BrokerAmbiguous)
+    assert error.delivery is Delivery.RESPONDED
+    assert error.never_reached_server is False
+    assert error.hint_order_no == "0001234"
+    assert error.http_status == 200
+    assert error.code == "broker_action_mismatch"
+    assert error.safe_message_ko == BrokerActionMismatch.default_message_ko
+    assert errors.classify_order_failure(error) is OrderFailureKind.UNKNOWN
+    # 전송 사실은 고정이다(호출자가 고를 수 없다).
+    with pytest.raises(TypeError):
+        BrokerActionMismatch(api_id=API, delivery=Delivery.AMBIGUOUS)  # type: ignore[call-arg]
+    assert BrokerActionMismatch().hint_order_no is None
 
 
 def test_auth_fatal_may_be_raised_before_sending() -> None:
