@@ -1,0 +1,367 @@
+@import "tailwindcss";
+
+/*
+ * 디자인 토큰과 공용 클래스. 색은 이 파일에 한 번만 적는다(캔버스가 쓰는 사본은 charts/cssVar.ts이고
+ * 테스트가 두 표를 비교한다). 테마는 토큰의 값을 바꿔 전환하므로 화면은 dark: 변형을 쓰지 않는다.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 밝은 테마가 켜지는 두 경우(발표용 보기, 인쇄)가 같은 표를 쓰게 묶는다. */
+@custom-variant light-theme {
+  &:where(.theme-light) {
+    @slot;
+  }
+  @media print {
+    @slot;
+  }
+}
+
+/* static이 없으면 클래스에서 쓰지 않은 변수가 빠져 캔버스 차트가 읽지 못한다. */
+@theme static {
+  --font-sans: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "D2Coding", monospace;
+
+  /* 바탕, 카드, 떠 있는 면 */
+  --color-plane: #0b0b0b;
+  --color-surface: #191919;
+  --color-raised: #222222;
+
+  /* 글자. 카드 위 대비 15.29 · 6.40 · 4.10. ink-3은 비활성과 장식에만 쓴다. */
+  --color-ink: #efefef;
+  --color-ink-2: #9c9c9c;
+  --color-ink-3: #7a7a7a;
+
+  --color-hairline: rgb(255 255 255 / 0.1);
+  --color-grid: #303030;
+  --color-axis: #474747;
+  --color-control: #6b6b6b;
+
+  /* 방향: 상승 빨강, 하락 파랑. 도형은 up·down, 숫자는 대비가 높은 *-ink를 쓴다. */
+  --color-up: #eb6263;
+  --color-down: #338ced;
+  --color-up-ink: #f28b8c;
+  --color-down-ink: #6aabf1;
+
+  --color-series-1: #00a888;
+  --color-series-2: #9887ef;
+  --color-series-3: #d28e05;
+  --color-context: #6b6b6b;
+
+  /* 상태. critical-fill은 흰 글자를 얹는 버튼 바탕이다(대비 4.85). */
+  --color-good: #0aac23;
+  --color-good-ink: #53c556;
+  --color-warning: #fbb315;
+  --color-serious: #f18a59;
+  --color-critical: #dc3c3d;
+  --color-critical-ink: #f07070;
+  --color-critical-fill: #d33536;
+
+  --text-hero: 48px;
+  --text-hero--line-height: 56px;
+  --text-stat: 28px;
+  --text-stat--line-height: 36px;
+  --text-title: 20px;
+  --text-title--line-height: 28px;
+  --text-section: 16px;
+  --text-section--line-height: 24px;
+  --text-body: 14px;
+  --text-body--line-height: 22px;
+  --text-table: 13px;
+  --text-table--line-height: 20px;
+  --text-caption: 12px;
+  --text-caption--line-height: 18px;
+}
+
+:root {
+  color-scheme: dark;
+  /* 인쇄해도 배지·미터의 바탕색을 남긴다. */
+  print-color-adjust: exact;
+
+  @variant light-theme {
+    color-scheme: light;
+    --color-plane: #ffffff;
+    --color-surface: #ffffff;
+    --color-raised: #f5f5f5;
+    --color-ink: #1a1a1a;
+    --color-ink-2: #5f5f5f;
+    --color-hairline: rgb(0 0 0 / 0.15);
+    --color-grid: #e3e3e3;
+    --color-axis: #b5b5b5;
+    --color-up: #ec4647;
+    --color-down: #257de0;
+    --color-up-ink: #c9302f;
+    --color-down-ink: #1a63c0;
+    --color-series-1: #00b894;
+    --color-good-ink: #1a1a1a;
+    --color-critical-ink: #1a1a1a;
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--color-plane);
+    color: var(--color-ink);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    /* 한국어는 어절에서 줄을 바꾼다. 긴 식별자만 글자 단위로 꺾는다. */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+/* 이름은 계약이다. 로그인 화면은 UI 키트 없이 이 클래스만으로 그린다. */
+@layer components {
+  .card {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--color-hairline);
+    border-radius: 8px;
+    background-color: var(--color-surface);
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .dir-up {
+    color: var(--color-up-ink);
+  }
+  .dir-down {
+    color: var(--color-down-ink);
+  }
+  .dir-flat {
+    color: var(--color-ink-2);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 4px 12px;
+    border: 1px solid var(--color-control);
+    border-radius: 6px;
+    background-color: var(--color-raised);
+    color: var(--color-ink);
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background-color: color-mix(in oklab, var(--color-ink) 14%, var(--color-raised));
+    }
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    /* 처리 중인 버튼은 꺼진 버튼보다 또렷해야 진행을 알아본다. */
+    &[aria-busy="true"] {
+      opacity: 0.8;
+      cursor: progress;
+    }
+  }
+  .btn-primary {
+    border-color: var(--color-ink);
+    background-color: var(--color-ink);
+    color: var(--color-plane);
+
+    &:hover:not(:disabled) {
+      background-color: color-mix(in oklab, var(--color-ink) 82%, var(--color-plane));
+    }
+  }
+  .btn-danger {
+    border-color: var(--color-critical-fill);
+    background-color: var(--color-critical-fill);
+    color: white;
+
+    &:hover:not(:disabled) {
+      background-color: color-mix(in oklab, var(--color-critical-fill) 86%, black);
+    }
+  }
+  .btn-ghost {
+    border-color: transparent;
+    background-color: transparent;
+
+    &:hover:not(:disabled) {
+      background-color: color-mix(in oklab, var(--color-ink) 10%, transparent);
+    }
+  }
+  .btn-sm {
+    min-height: 28px;
+    padding: 3px 10px;
+    font-size: var(--text-table);
+    line-height: var(--text-table--line-height);
+  }
+
+  .field {
+    width: 100%;
+    min-height: 32px;
+    padding: 4px 10px;
+    border: 1px solid var(--color-control);
+    border-radius: 6px;
+    background-color: var(--color-plane);
+    color: var(--color-ink);
+
+    &::placeholder {
+      color: var(--color-ink-3);
+    }
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    &[aria-invalid="true"] {
+      border-color: var(--color-critical);
+    }
+  }
+  .field-label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--color-ink-2);
+    font-size: var(--text-table);
+    line-height: var(--text-table--line-height);
+  }
+  .field-error {
+    margin-top: 4px;
+    color: var(--color-critical-ink);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+  }
+
+  .badge,
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    border: 1px solid var(--color-hairline);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    white-space: nowrap;
+  }
+  .badge {
+    padding: 2px 10px 2px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .chip {
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 14px;
+    border: 1px solid var(--color-hairline);
+    border-radius: 8px;
+    background-color: var(--color-surface);
+  }
+
+  /*
+   * 톤은 위의 어느 것에 붙여도 바탕과 테두리를 바꾼다(그래서 뒤에 둔다). 글자는 언제나 ink이고
+   * 톤의 색은 아이콘이 --tone-ink로 받는다. 원색 그대로는 밝은 바탕에서 주의색의 대비가 1.8뿐이라
+   * ink를 섞어 두 테마에서 4 이상으로 맞춘다.
+   */
+  .tone-good {
+    --tone: var(--color-good);
+  }
+  .tone-warning {
+    --tone: var(--color-warning);
+  }
+  .tone-serious {
+    --tone: var(--color-serious);
+  }
+  .tone-critical {
+    --tone: var(--color-critical);
+  }
+  .tone-good,
+  .tone-warning,
+  .tone-serious,
+  .tone-critical {
+    --tone-ink: color-mix(in oklab, var(--tone) 60%, var(--color-ink));
+    border-color: color-mix(in oklab, var(--tone) 50%, var(--color-surface));
+    background-color: color-mix(in oklab, var(--tone) 16%, var(--color-surface));
+  }
+  .tone-neutral,
+  .tone-info {
+    --tone: var(--color-ink-2);
+    --tone-ink: var(--color-ink-2);
+  }
+  .tone-info {
+    border-color: var(--color-control);
+    background-color: var(--color-raised);
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 50;
+    padding: 6px 14px;
+    border: 1px solid var(--color-control);
+    border-radius: 6px;
+    background-color: var(--color-raised);
+    color: var(--color-ink);
+    translate: 0 -200%;
+
+    &:focus {
+      translate: none;
+    }
+  }
+
+  /* 길이는 config.ts의 PRICE_FLASH_MS와 같다(테스트가 비교한다). */
+  .flash-up {
+    animation: flash-up 400ms ease-out;
+  }
+  .flash-down {
+    animation: flash-down 400ms ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flash-up,
+    .flash-down {
+      animation: none;
+    }
+  }
+
+  /* 고대비 모드는 바탕색을 지우므로 면의 경계를 선으로 남긴다. */
+  @media (forced-colors: active) {
+    .card,
+    .badge,
+    .chip,
+    .banner,
+    .btn {
+      border: 1px solid CanvasText;
+    }
+  }
+}
+
+@keyframes flash-up {
+  from {
+    background-color: color-mix(in oklab, var(--color-up) 45%, transparent);
+  }
+}
+@keyframes flash-down {
+  from {
+    background-color: color-mix(in oklab, var(--color-down) 45%, transparent);
+  }
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+  /* 레이어 밖에 두어 어떤 display 클래스보다도 우선한다. */
+  .no-print {
+    display: none;
+  }
+}

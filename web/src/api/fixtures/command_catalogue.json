@@ -1,0 +1,1549 @@
+[
+  {
+    "confirm": "none",
+    "description_ko": "수동 사이클 1회(kind=manual). 접속매매 구간에서만",
+    "long_running": false,
+    "payload_schema": {
+      "additionalProperties": false,
+      "description": "수동 사이클 요청(payload 없음).",
+      "properties": {},
+      "title": "AgentRunNow",
+      "type": "object"
+    },
+    "priority": 3,
+    "rerun_on_restart": false,
+    "restricted_ok": false,
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "minLength": 1,
+          "title": "Run Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id"
+      ],
+      "title": "RunNowResult",
+      "type": "object"
+    },
+    "risk_increasing": true,
+    "sources": [
+      "cli",
+      "dashboard"
+    ],
+    "timeout_s": null,
+    "ttl_s": 60,
+    "type": "agent.run_now"
+  },
+  {
+    "confirm": "none",
+    "description_ko": "승인 CAS. 이미 닫혔으면 precondition_failed와 현재 상태",
+    "long_running": false,
+    "payload_schema": {
+      "$defs": {
+        "ApprovalVerdict": {
+          "enum": [
+            "approve",
+            "deny"
+          ],
+          "title": "ApprovalVerdict",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "approval_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Approval Id"
+        },
+        "approval_no": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Approval No"
+        },
+        "nonce": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{8}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nonce"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "verdict": {
+          "$ref": "#/$defs/ApprovalVerdict"
+        }
+      },
+      "required": [
+        "verdict"
+      ],
+      "title": "ApprovalDecide",
+      "type": "object"
+    },
+    "priority": 1,
+    "rerun_on_restart": false,
+    "restricted_ok": false,
+    "result_schema": {
+      "$defs": {
+        "ApprovalStatus": {
+          "enum": [
+            "pending",
+            "approved",
+            "denied",
+            "expired",
+            "canceled"
+          ],
+          "title": "ApprovalStatus",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ApprovalStatus"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "ApprovalDecideResult",
+      "type": "object"
+    },
+    "risk_increasing": false,
+    "sources": [
+      "dashboard",
+      "telegram"
+    ],
+    "timeout_s": null,
+    "ttl_s": 120,
+    "type": "approval.decide"
+  },
+  {
+    "confirm": "none",
+    "description_ko": "즉시 백업",
+    "long_running": true,
+    "payload_schema": {
+      "additionalProperties": false,
+      "description": "즉시 백업 요청(payload 없음).",
+      "properties": {},
+      "title": "BackupRun",
+      "type": "object"
+    },
+    "priority": 5,
+    "rerun_on_restart": false,
+    "restricted_ok": false,
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "title": "Artifact Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "artifact_id"
+      ],
+      "title": "BackupResult",
+      "type": "object"
+    },
+    "risk_increasing": false,
+    "sources": [
+      "cli",
+      "dashboard"
+    ],
+    "timeout_s": null,
+    "ttl_s": 600,
+    "type": "backup.run"
+  },
+  {
+    "confirm": "confirm",
+    "description_ko": "캘린더 행 수정 후 그날 일정 재계획",
+    "long_running": false,
+    "payload_schema": {
+      "$defs": {
+        "DayKind": {
+          "enum": [
+            "normal",
+            "late_open",
+            "early_close",
+            "special",
+            "weekend",
+            "holiday",
+            "year_end_closed",
+            "manual_closed"
+          ],
+          "title": "DayKind",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "close_time": {
+          "anyOf": [
+            {
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Close Time"
+        },
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        },
+        "is_open": {
+          "title": "Is Open",
+          "type": "boolean"
+        },
+        "kind": {
+          "$ref": "#/$defs/DayKind"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "open_time": {
+          "anyOf": [
+            {
+              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Open Time"
+        }
+      },
+      "required": [
+        "date",
+        "is_open",
+        "kind"
+      ],
+      "title": "CalendarSetDay",
+      "type": "object"
+    },
+    "priority": 3,
+    "rerun_on_restart": false,
+    "restricted_ok": false,
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "format": "date",
+          "title": "Date",
+          "type": "string"
+        }
+      },
+      "required": [
+        "date"
+      ],
+      "title": "CalendarSetDayResult",
+      "type": "object"
+    },
+    "risk_increasing": false,
+    "sources": [
+      "cli",
+      "dashboard"
+    ],
+    "timeout_s": null,
+    "ttl_s": 300,
+    "type": "calendar.set_day"
+  },
+  {
+    "confirm": "none",
+    "description_ko": "Telegram 시험 메시지",
+    "long_running": false,
+    "payload_schema": {
+      "additionalProperties": false,
+      "description": "시험 알림 요청(payload 없음).",
+      "properties": {},
+      "title": "NotifyTest",
+      "type": "object"
+    },
+    "priority": 5,
+    "rerun_on_restart": false,
+    "restricted_ok": true,
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "notification_id": {
+          "title": "Notification Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "notification_id"
+      ],
+      "title": "NotifyTestResult",
+      "type": "object"
+    },
+    "risk_increasing": false,
+    "sources": [
+      "cli",
+      "dashboard"
+    ],
+    "timeout_s": null,
+    "ttl_s": 60,
+    "type": "notify.test"
+  },
+  {
+    "confirm": "confirm",
+    "description_ko": "한 주문 취소(OPERATOR)",
+    "long_running": false,
+    "payload_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "order_id": {
+          "exclusiveMinimum": 0,
+          "title": "Order Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "order_id"
+      ],
+      "title": "OrderCancel",
+      "type": "object"
+    },
+    "priority": 2,
+    "rerun_on_restart": false,
+    "restricted_ok": false,
+    "result_schema": {
+      "$defs": {
+        "OrderActionState": {
+          "enum": [
+            "PENDING",
+            "SENDING",
+            "ACKED",
+            "REJECTED",
+            "UNKNOWN",
+            "NOT_SENT",
+            "CONFIRMED",
+            "MOOT"
+          ],
+          "title": "OrderActionState",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "action_state": {
+          "$ref": "#/$defs/OrderActionState"
+        }
+      },
+      "required": [
+        "action_state"
+      ],
+      "title": "CancelResult",
+      "type": "object"
+    },
+    "risk_increasing": false,
+    "sources": [
+      "cli",
+      "dashboard"
+    ],
+    "timeout_s": null,
+    "ttl_s": 120,
+    "type": "order.cancel"
+  },
+  {
+    "confirm": "confirm",
+    "description_ko": "일괄 취소",
+    "long_running": false,
+    "payload_schema": {
+      "$defs": {
+        "CancelScope": {
+          "enum": [
+            "all",
+            "entries"
+          ],
+          "title": "CancelScope",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/CancelScope"
+        }
+      },
+      "required": [
+        "scope"
+      ],
+      "title": "OrderCancelAll",
+      "type": "object"
+    },
+    "priority": 1,
+    "rerun_on_restart": false,
+    "restricted_ok": false,
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "confirmed": {
+          "minimum": 0,
+          "title": "Confirmed",
+          "type": "integer"
+        },
+        "requested": {
+          "minimum": 0,
+          "title": "Requested",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "requested",
+        "confirmed"
+      ],
+      "title": "CancelAllResult",
+      "type": "object"
+    },
+    "risk_increasing": false,
+    "sources": [
+      "cli",
+      "dashboard",
+      "system",
+      "telegram"
+    ],
+    "timeout_s": 90,
+    "ttl_s": 120,
+    "type": "order.cancel_all"
+  },
+  {
+    "confirm": "confirm",
+    "description_ko": "EXIT_MANUAL 의도 생성. TRADING_MANUAL_ORDERS_ENABLED 필요. 수동 매수는 없다",
+    "long_running": false,
+    "payload_schema": {
+      "$defs": {
+        "ExitUrgency": {
+          "enum": [
+            "normal",
+            "urgent"
+          ],
+          "title": "ExitUrgency",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "qty": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Qty"
+        },
+        "symbol": {
+          "pattern": "^[0-9A-Z]{6}$",
+          "title": "Symbol",
+          "type": "string"
+        },
+        "urgency": {
+          "$ref": "#/$defs/ExitUrgency",
+          "default": "normal"
+        }
+      },
+      "required": [
+        "symbol"
+      ],
+      "title": "OrderManualExit",
+      "type": "object"
+    },
+    "priority": 2,
+    "rerun_on_restart": false,
+    "restricted_ok": false,
+    "result_schema": {
+      "$defs": {
+        "IntentState": {
+          "enum": [
+            "RISK_REJECTED",
+            "AWAITING_APPROVAL",
+            "APPROVED",
+            "DENIED",
+            "EXPIRED",
+            "CANCELED",
+            "SHADOWED",
+            "SUBMITTING",
+            "DONE"
+          ],
+          "title": "IntentState",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "intent_id": {
+          "minLength": 1,
+          "title": "Intent Id",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/IntentState"
+        }
+      },
+      "required": [
+        "intent_id",
+        "state"
+      ],
+      "title": "ManualExitResult",
+      "type": "object"
+    },
+    "risk_increasing": false,
+    "sources": [
+      "cli",
+      "dashboard"
+    ],
+    "timeout_s": null,
+    "ttl_s": 60,
+    "type": "order.manual_exit"
+  },
+  {
+    "confirm": "confirm",
+    "description_ko": "needs_operator 주문의 수동 해소",
+    "long_running": false,
+    "payload_schema": {
+      "$defs": {
+        "ResolveAction": {
+          "enum": [
+            "adopt",
+            "declare_absent"
+          ],
+          "title": "ResolveAction",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/ResolveAction"
+        },
+        "broker_order_no": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Broker Order No"
+        },
+        "order_id": {
+          "exclusiveMinimum": 0,
+          "title": "Order Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "order_id",
+        "action"
+      ],
+      "title": "OrderResolveUnknown",
+      "type": "object"
+    },
+    "priority": 2,
+    "rerun_on_restart": false,
+    "restricted_ok": false,
+    "result_schema": {
+      "$defs": {
+        "OrderState": {
+          "enum": [
+            "PENDING_SUBMIT",
+            "SUBMITTING",
+            "SUBMITTED",
+            "PARTIALLY_FILLED",
+            "CANCEL_PENDING",
+            "UNKNOWN",
+            "FILLED",
+            "CANCELED",
+            "REJECTED",
+            "EXPIRED",
+            "NOT_SENT"
+          ],
+          "title": "OrderState",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "order_state": {
+          "$ref": "#/$defs/OrderState"
+        }
+      },
+      "required": [
+        "order_state"
+      ],
+      "title": "ResolveUnknownResult",
+      "type": "object"
+    },
+    "risk_increasing": false,
+    "sources": [
+      "cli",
+      "dashboard"
+    ],
+    "timeout_s": null,
+    "ttl_s": 300,
+    "type": "order.resolve_unknown"
+  },
+  {
+    "confirm": "confirm",
+    "description_ko": "차단성 차이를 운영자가 정리",
+    "long_running": false,
+    "payload_schema": {
+      "$defs": {
+        "DiffResolveAction": {
+          "enum": [
+            "accept_broker",
+            "keep_block"
+          ],
+          "title": "DiffResolveAction",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/DiffResolveAction"
+        },
+        "diff_id": {
+          "exclusiveMinimum": 0,
+          "title": "Diff Id",
+          "type": "integer"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "diff_id",
+        "action"
+      ],
+      "title": "ReconcileResolveDiff",
+      "type": "object"
+    },
+    "priority": 3,
+    "rerun_on_restart": false,
+    "restricted_ok": false,
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "resolved": {
+          "title": "Resolved",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "resolved"
+      ],
+      "title": "ResolveDiffResult",
+      "type": "object"
+    },
+    "risk_increasing": false,
+    "sources": [
+      "cli",
+      "dashboard"
+    ],
+    "timeout_s": null,
+    "ttl_s": 300,
+    "type": "reconcile.resolve_diff"
+  },
+  {
+    "confirm": "none",
+    "description_ko": "즉시 대사",
+    "long_running": false,
+    "payload_schema": {
+      "$defs": {
+        "ReconcileScope": {
+          "enum": [
+            "ORDERS",
+            "POSITIONS",
+            "FULL",
+            "EOD"
+          ],
+          "title": "ReconcileScope",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/ReconcileScope",
+          "default": "FULL"
+        }
+      },
+      "title": "ReconcileRunCmd",
+      "type": "object"
+    },
+    "priority": 2,
+    "rerun_on_restart": false,
+    "restricted_ok": false,
+    "result_schema": {
+      "$defs": {
+        "ReconcileOutcome": {
+          "enum": [
+            "CLEAN",
+            "HEALED",
+            "BLOCKING",
+            "FAILED"
+          ],
+          "title": "ReconcileOutcome",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "diffs": {
+          "minimum": 0,
+          "title": "Diffs",
+          "type": "integer"
+        },
+        "outcome": {
+          "$ref": "#/$defs/ReconcileOutcome"
+        }
+      },
+      "required": [
+        "outcome",
+        "diffs"
+      ],
+      "title": "ReconcileRunResult",
+      "type": "object"
+    },
+    "risk_increasing": false,
+    "sources": [
+      "cli",
+      "dashboard",
+      "system",
+      "telegram"
+    ],
+    "timeout_s": 120,
+    "ttl_s": 120,
+    "type": "reconcile.run"
+  },
+  {
+    "confirm": "none",
+    "description_ko": "기간 내보내기(Markdown + CSV)",
+    "long_running": true,
+    "payload_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "date_from": {
+          "format": "date",
+          "title": "Date From",
+          "type": "string"
+        },
+        "date_to": {
+          "format": "date",
+          "title": "Date To",
+          "type": "string"
+        }
+      },
+      "required": [
+        "date_from",
+        "date_to"
+      ],
+      "title": "ReportExport",
+      "type": "object"
+    },
+    "priority": 5,
+    "rerun_on_restart": false,
+    "restricted_ok": false,
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_ids": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Artifact Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "artifact_ids"
+      ],
+      "title": "ExportResult",
+      "type": "object"
+    },
+    "risk_increasing": false,
+    "sources": [
+      "cli",
+      "dashboard"
+    ],
+    "timeout_s": null,
+    "ttl_s": 600,
+    "type": "report.export"
+  },
+  {
+    "confirm": "none",
+    "description_ko": "일정 작업 수동 실행(plan_day, pre_market, eod_report, maintenance_daily만)",
+    "long_running": false,
+    "payload_schema": {
+      "$defs": {
+        "JobId": {
+          "description": "일정 작업 id(12.1절). `scheduler_runs.job_id`와 `scheduler.run_job` 명령이 쓴다.",
+          "enum": [
+            "plan_day",
+            "morning_notice",
+            "broker_warmup",
+            "pre_market",
+            "market_open_check",
+            "intraday_cycle",
+            "pre_close",
+            "close",
+            "eod_report",
+            "maintenance_daily"
+          ],
+          "title": "JobId",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "job_id": {
+          "$ref": "#/$defs/JobId"
+        }
+      },
+      "required": [
+        "job_id"
+      ],
+      "title": "SchedulerRunJob",
+      "type": "object"
+    },
+    "priority": 3,
+    "rerun_on_restart": false,
+    "restricted_ok": false,
+    "result_schema": {
+      "$defs": {
+        "JobRunStatus": {
+          "enum": [
+            "running",
+            "ok",
+            "skipped",
+            "error",
+            "missed",
+            "interrupted"
+          ],
+          "title": "JobRunStatus",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "run_key": {
+          "minLength": 1,
+          "title": "Run Key",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/JobRunStatus"
+        }
+      },
+      "required": [
+        "run_key",
+        "status"
+      ],
+      "title": "RunJobResult",
+      "type": "object"
+    },
+    "risk_increasing": false,
+    "sources": [
+      "cli",
+      "dashboard"
+    ],
+    "timeout_s": null,
+    "ttl_s": 60,
+    "type": "scheduler.run_job"
+  },
+  {
+    "confirm": "confirm",
+    "description_ko": "런타임 설정 변경. 화이트리스트 키만, prod는 조이는 방향만",
+    "long_running": false,
+    "payload_schema": {
+      "$defs": {
+        "JsonPlain": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "$ref": "#/$defs/JsonPlain"
+              },
+              "type": "array"
+            },
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/JsonPlain"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "expect_version": {
+          "minimum": 0,
+          "title": "Expect Version",
+          "type": "integer"
+        },
+        "key": {
+          "minLength": 1,
+          "title": "Key",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/JsonPlain"
+        }
+      },
+      "required": [
+        "key",
+        "value",
+        "expect_version"
+      ],
+      "title": "SettingsSet",
+      "type": "object"
+    },
+    "priority": 3,
+    "rerun_on_restart": false,
+    "restricted_ok": false,
+    "result_schema": {
+      "$defs": {
+        "JsonPlain": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "$ref": "#/$defs/JsonPlain"
+              },
+              "type": "array"
+            },
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/JsonPlain"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "minLength": 1,
+          "title": "Key",
+          "type": "string"
+        },
+        "new": {
+          "$ref": "#/$defs/JsonPlain"
+        },
+        "old": {
+          "$ref": "#/$defs/JsonPlain"
+        }
+      },
+      "required": [
+        "key",
+        "old",
+        "new"
+      ],
+      "title": "SettingsSetResult",
+      "type": "object"
+    },
+    "risk_increasing": true,
+    "sources": [
+      "cli",
+      "dashboard"
+    ],
+    "timeout_s": null,
+    "ttl_s": 60,
+    "type": "settings.set"
+  },
+  {
+    "confirm": "none",
+    "description_ko": "운영자 종목 차단",
+    "long_running": false,
+    "payload_schema": {
+      "$defs": {
+        "BlockScope": {
+          "enum": [
+            "ALL",
+            "ENTRY"
+          ],
+          "title": "BlockScope",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "종목 차단 요청.",
+      "properties": {
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "scope": {
+          "$ref": "#/$defs/BlockScope",
+          "default": "ALL"
+        },
+        "symbol": {
+          "pattern": "^[0-9A-Z]{6}$",
+          "title": "Symbol",
+          "type": "string"
+        }
+      },
+      "required": [
+        "symbol"
+      ],
+      "title": "SymbolBlockCmd",
+      "type": "object"
+    },
+    "priority": 2,
+    "rerun_on_restart": false,
+    "restricted_ok": false,
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "active": {
+          "title": "Active",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "active"
+      ],
+      "title": "SymbolBlockResult",
+      "type": "object"
+    },
+    "risk_increasing": false,
+    "sources": [
+      "cli",
+      "dashboard",
+      "telegram"
+    ],
+    "timeout_s": null,
+    "ttl_s": 300,
+    "type": "symbol.block"
+  },
+  {
+    "confirm": "none",
+    "description_ko": "운영자 종목 차단 해제(OPERATOR 사유만 풀 수 있다)",
+    "long_running": false,
+    "payload_schema": {
+      "$defs": {
+        "BlockScope": {
+          "enum": [
+            "ALL",
+            "ENTRY"
+          ],
+          "title": "BlockScope",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "종목 차단 해제 요청.",
+      "properties": {
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "scope": {
+          "$ref": "#/$defs/BlockScope",
+          "default": "ALL"
+        },
+        "symbol": {
+          "pattern": "^[0-9A-Z]{6}$",
+          "title": "Symbol",
+          "type": "string"
+        }
+      },
+      "required": [
+        "symbol"
+      ],
+      "title": "SymbolUnblockCmd",
+      "type": "object"
+    },
+    "priority": 2,
+    "rerun_on_restart": false,
+    "restricted_ok": false,
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "active": {
+          "title": "Active",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "active"
+      ],
+      "title": "SymbolBlockResult",
+      "type": "object"
+    },
+    "risk_increasing": false,
+    "sources": [
+      "cli",
+      "dashboard",
+      "telegram"
+    ],
+    "timeout_s": null,
+    "ttl_s": 300,
+    "type": "symbol.unblock"
+  },
+  {
+    "confirm": "confirm",
+    "description_ko": "보유 전부(또는 한 종목)에 EXIT_MANUAL 의도 생성. KILLED에서는 거부",
+    "long_running": false,
+    "payload_schema": {
+      "$defs": {
+        "FlattenScope": {
+          "enum": [
+            "all",
+            "symbol"
+          ],
+          "title": "FlattenScope",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/FlattenScope"
+        },
+        "symbol": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9A-Z]{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Symbol"
+        }
+      },
+      "required": [
+        "scope"
+      ],
+      "title": "TradingFlatten",
+      "type": "object"
+    },
+    "priority": 1,
+    "rerun_on_restart": false,
+    "restricted_ok": false,
+    "result_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "intent_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Intent Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "intent_ids"
+      ],
+      "title": "IntentIdsResult",
+      "type": "object"
+    },
+    "risk_increasing": false,
+    "sources": [
+      "cli",
+      "dashboard",
+      "telegram"
+    ],
+    "timeout_s": null,
+    "ttl_s": 60,
+    "type": "trading.flatten"
+  },
+  {
+    "confirm": "confirm",
+    "description_ko": "즉시 KILLED. 열린 의도 취소·승인 거부, 전 주문 취소 절차",
+    "long_running": false,
+    "payload_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "reason_text": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason Text"
+        }
+      },
+      "title": "TradingKill",
+      "type": "object"
+    },
+    "priority": 0,
+    "rerun_on_restart": true,
+    "restricted_ok": true,
+    "result_schema": {
+      "$defs": {
+        "TradingState": {
+          "enum": [
+            "RUNNING",
+            "PAUSED",
+            "HALTED",
+            "KILLED"
+          ],
+          "title": "TradingState",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "cancel_confirmed": {
+          "minimum": 0,
+          "title": "Cancel Confirmed",
+          "type": "integer"
+        },
+        "cancel_requested": {
+          "minimum": 0,
+          "title": "Cancel Requested",
+          "type": "integer"
+        },
+        "state": {
+          "$ref": "#/$defs/TradingState"
+        }
+      },
+      "required": [
+        "state",
+        "cancel_requested",
+        "cancel_confirmed"
+      ],
+      "title": "KillResult",
+      "type": "object"
+    },
+    "risk_increasing": false,
+    "sources": [
+      "cli",
+      "dashboard",
+      "system",
+      "telegram"
+    ],
+    "timeout_s": 90,
+    "ttl_s": 86400,
+    "type": "trading.kill"
+  },
+  {
+    "confirm": "none",
+    "description_ko": "PAUSED(operator). 대기 중 진입 의도 취소",
+    "long_running": false,
+    "payload_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "reason_text": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason Text"
+        }
+      },
+      "title": "TradingPause",
+      "type": "object"
+    },
+    "priority": 0,
+    "rerun_on_restart": true,
+    "restricted_ok": true,
+    "result_schema": {
+      "$defs": {
+        "TradingState": {
+          "enum": [
+            "RUNNING",
+            "PAUSED",
+            "HALTED",
+            "KILLED"
+          ],
+          "title": "TradingState",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/TradingState"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "StateResult",
+      "type": "object"
+    },
+    "risk_increasing": false,
+    "sources": [
+      "cli",
+      "dashboard",
+      "system",
+      "telegram"
+    ],
+    "timeout_s": null,
+    "ttl_s": 86400,
+    "type": "trading.pause"
+  },
+  {
+    "confirm": "type_profile",
+    "description_ko": "HALTED/KILLED → PAUSED. 운영자가 사유를 하나씩 확인한다",
+    "long_running": false,
+    "payload_schema": {
+      "$defs": {
+        "StateReason": {
+          "enum": [
+            "operator",
+            "startup",
+            "fresh_ledger",
+            "market_not_open",
+            "daily_loss",
+            "consecutive_losses",
+            "drawdown",
+            "reconcile_mismatch",
+            "execution_fault",
+            "order_path_fault",
+            "broker_auth",
+            "ledger_fault",
+            "crash_loop",
+            "calendar_missing",
+            "operator_kill",
+            "account_mismatch"
+          ],
+          "title": "StateReason",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "ack_reasons": {
+          "items": {
+            "$ref": "#/$defs/StateReason"
+          },
+          "title": "Ack Reasons",
+          "type": "array"
+        },
+        "expect_version": {
+          "minimum": 1,
+          "title": "Expect Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "expect_version",
+        "ack_reasons"
+      ],
+      "title": "TradingReset",
+      "type": "object"
+    },
+    "priority": 1,
+    "rerun_on_restart": false,
+    "restricted_ok": false,
+    "result_schema": {
+      "$defs": {
+        "TradingState": {
+          "enum": [
+            "RUNNING",
+            "PAUSED",
+            "HALTED",
+            "KILLED"
+          ],
+          "title": "TradingState",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/TradingState"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "StateResult",
+      "type": "object"
+    },
+    "risk_increasing": true,
+    "sources": [
+      "cli",
+      "dashboard"
+    ],
+    "timeout_s": null,
+    "ttl_s": 30,
+    "type": "trading.reset"
+  },
+  {
+    "confirm": "type_profile",
+    "description_ko": "PAUSED → RUNNING. 전제: 브로커 세션 정상, 직전 FULL 대사가 CLEAN/HEALED",
+    "long_running": false,
+    "payload_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "expect_version": {
+          "minimum": 1,
+          "title": "Expect Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "expect_version"
+      ],
+      "title": "TradingResume",
+      "type": "object"
+    },
+    "priority": 1,
+    "rerun_on_restart": false,
+    "restricted_ok": false,
+    "result_schema": {
+      "$defs": {
+        "TradingState": {
+          "enum": [
+            "RUNNING",
+            "PAUSED",
+            "HALTED",
+            "KILLED"
+          ],
+          "title": "TradingState",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/TradingState"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "StateResult",
+      "type": "object"
+    },
+    "risk_increasing": true,
+    "sources": [
+      "cli",
+      "dashboard",
+      "telegram"
+    ],
+    "timeout_s": 120,
+    "ttl_s": 30,
+    "type": "trading.resume"
+  }
+]

@@ -1,0 +1,761 @@
+{
+  "version": 1,
+  "contract_version": "1.1.0",
+  "stream_epoch": "5f3a9c1e",
+  "frames": {
+    "event_order_updated": {
+      "event": null,
+      "id": "5f3a9c1e-1041",
+      "model": "EventOut",
+      "data": {
+        "id": 1041,
+        "ts": "2026-12-23T00:10:00.120000Z",
+        "type": "order.updated",
+        "topic": "order",
+        "severity": "info",
+        "subject": "order:17",
+        "symbol": "005930",
+        "correlation": "int:run:2026-12-23:cycle:0910:E:C01",
+        "trade_date": "2026-12-23",
+        "summary_ko": "주문 FILLED 체결 10/10",
+        "payload": {
+          "order_id": 17,
+          "state": "FILLED",
+          "state_reason": null,
+          "filled_qty": 10,
+          "canceled_qty": 0,
+          "needs_operator": false
+        }
+      },
+      "raw": "data: {\"id\":1041,\"ts\":\"2026-12-23T00:10:00.120000Z\",\"type\":\"order.updated\",\"topic\":\"order\",\"severity\":\"info\",\"subject\":\"order:17\",\"symbol\":\"005930\",\"correlation\":\"int:run:2026-12-23:cycle:0910:E:C01\",\"trade_date\":\"2026-12-23\",\"summary_ko\":\"주문 FILLED 체결 10/10\",\"payload\":{\"order_id\":17,\"state\":\"FILLED\",\"state_reason\":null,\"filled_qty\":10,\"canceled_qty\":0,\"needs_operator\":false}}\nid: 5f3a9c1e-1041\n\n"
+    },
+    "event_trading_state_changed": {
+      "event": null,
+      "id": "5f3a9c1e-1042",
+      "model": "EventOut",
+      "data": {
+        "id": 1042,
+        "ts": "2026-12-23T00:10:01.500000Z",
+        "type": "trading.state_changed",
+        "topic": "trading",
+        "severity": "warning",
+        "subject": null,
+        "symbol": null,
+        "correlation": "command:7",
+        "trade_date": "2026-12-23",
+        "summary_ko": "거래 상태 PAUSED → RUNNING",
+        "payload": {
+          "from": "PAUSED",
+          "to": "RUNNING",
+          "reasons": [],
+          "trigger": "resume",
+          "actor": "dashboard:operator",
+          "version": 3
+        }
+      },
+      "raw": "data: {\"id\":1042,\"ts\":\"2026-12-23T00:10:01.500000Z\",\"type\":\"trading.state_changed\",\"topic\":\"trading\",\"severity\":\"warning\",\"subject\":null,\"symbol\":null,\"correlation\":\"command:7\",\"trade_date\":\"2026-12-23\",\"summary_ko\":\"거래 상태 PAUSED → RUNNING\",\"payload\":{\"from\":\"PAUSED\",\"to\":\"RUNNING\",\"reasons\":[],\"trigger\":\"resume\",\"actor\":\"dashboard:operator\",\"version\":3}}\nid: 5f3a9c1e-1042\n\n"
+    },
+    "hello": {
+      "event": "hello",
+      "id": null,
+      "model": "HelloFrame",
+      "data": {
+        "stream_epoch": "5f3a9c1e",
+        "last_event_id": 1042,
+        "build_id": "test",
+        "contract_version": "1.1.0",
+        "profile": "sim-live",
+        "env": "sim",
+        "trading_mode": "live",
+        "replay_count": 0
+      },
+      "raw": "event: hello\ndata: {\"stream_epoch\":\"5f3a9c1e\",\"last_event_id\":1042,\"build_id\":\"test\",\"contract_version\":\"1.1.0\",\"profile\":\"sim-live\",\"env\":\"sim\",\"trading_mode\":\"live\",\"replay_count\":0}\n\n"
+    },
+    "tick": {
+      "event": "tick",
+      "id": null,
+      "model": "TickFrame",
+      "data": {
+        "now": "2026-12-23T00:10:02Z",
+        "clock_kind": "system",
+        "clock_speed": null,
+        "trade_date": "2026-12-23",
+        "phase": "CONTINUOUS",
+        "last_event_id": 1042,
+        "trader": {
+          "status": "ok",
+          "age_s": 2,
+          "detail": null
+        },
+        "trading_state": {
+          "state": "RUNNING",
+          "version": 3
+        }
+      },
+      "raw": "event: tick\ndata: {\"now\":\"2026-12-23T00:10:02Z\",\"clock_kind\":\"system\",\"clock_speed\":null,\"trade_date\":\"2026-12-23\",\"phase\":\"CONTINUOUS\",\"last_event_id\":1042,\"trader\":{\"status\":\"ok\",\"age_s\":2,\"detail\":null},\"trading_state\":{\"state\":\"RUNNING\",\"version\":3}}\n\n"
+    },
+    "tick_trader_down": {
+      "event": "tick",
+      "id": null,
+      "model": "TickFrame",
+      "data": {
+        "now": "2026-12-23T00:10:45Z",
+        "clock_kind": "system",
+        "clock_speed": null,
+        "trade_date": "2026-12-23",
+        "phase": "CONTINUOUS",
+        "last_event_id": 1042,
+        "trader": {
+          "status": "down",
+          "age_s": 45,
+          "detail": "stale"
+        },
+        "trading_state": {
+          "state": "RUNNING",
+          "version": 3
+        }
+      },
+      "raw": "event: tick\ndata: {\"now\":\"2026-12-23T00:10:45Z\",\"clock_kind\":\"system\",\"clock_speed\":null,\"trade_date\":\"2026-12-23\",\"phase\":\"CONTINUOUS\",\"last_event_id\":1042,\"trader\":{\"status\":\"down\",\"age_s\":45,\"detail\":\"stale\"},\"trading_state\":{\"state\":\"RUNNING\",\"version\":3}}\n\n"
+    },
+    "tick_sim_finished": {
+      "event": "tick",
+      "id": null,
+      "model": "TickFrame",
+      "data": {
+        "now": "2026-12-23T07:10:00Z",
+        "clock_kind": "virtual",
+        "clock_speed": "60",
+        "trade_date": "2026-12-23",
+        "phase": "POST_CLOSE",
+        "last_event_id": 1042,
+        "trader": {
+          "status": "stopped",
+          "age_s": 1,
+          "detail": "sim_finished"
+        },
+        "trading_state": {
+          "state": "RUNNING",
+          "version": 3
+        }
+      },
+      "raw": "event: tick\ndata: {\"now\":\"2026-12-23T07:10:00Z\",\"clock_kind\":\"virtual\",\"clock_speed\":\"60\",\"trade_date\":\"2026-12-23\",\"phase\":\"POST_CLOSE\",\"last_event_id\":1042,\"trader\":{\"status\":\"stopped\",\"age_s\":1,\"detail\":\"sim_finished\"},\"trading_state\":{\"state\":\"RUNNING\",\"version\":3}}\n\n"
+    },
+    "quote": {
+      "event": "quote",
+      "id": null,
+      "model": "QuoteFrame",
+      "data": {
+        "quotes": [
+          {
+            "symbol": "000660",
+            "last": 182300,
+            "change_pct": "-0.9239",
+            "bid1": null,
+            "ask1": null,
+            "volume": 301200,
+            "at": "2026-12-23T00:09:30Z",
+            "stale": true
+          },
+          {
+            "symbol": "005930",
+            "last": 71500,
+            "change_pct": "1.2748",
+            "bid1": null,
+            "ask1": null,
+            "volume": 1234567,
+            "at": "2026-12-23T00:10:01.800000Z",
+            "stale": false
+          }
+        ]
+      },
+      "raw": "event: quote\ndata: {\"quotes\":[{\"symbol\":\"000660\",\"last\":182300,\"change_pct\":\"-0.9239\",\"bid1\":null,\"ask1\":null,\"volume\":301200,\"at\":\"2026-12-23T00:09:30Z\",\"stale\":true},{\"symbol\":\"005930\",\"last\":71500,\"change_pct\":\"1.2748\",\"bid1\":null,\"ask1\":null,\"volume\":1234567,\"at\":\"2026-12-23T00:10:01.800000Z\",\"stale\":false}]}\n\n"
+    },
+    "reset": {
+      "event": "reset",
+      "id": null,
+      "model": "ResetFrame",
+      "data": {
+        "reason": "too_far_behind",
+        "stream_epoch": "5f3a9c1e",
+        "last_event_id": 1042
+      },
+      "raw": "event: reset\ndata: {\"reason\":\"too_far_behind\",\"stream_epoch\":\"5f3a9c1e\",\"last_event_id\":1042}\n\n"
+    },
+    "bye": {
+      "event": "bye",
+      "id": null,
+      "model": "ByeFrame",
+      "data": {
+        "reason": "shutdown"
+      },
+      "raw": "event: bye\ndata: {\"reason\":\"shutdown\"}\n\n"
+    }
+  },
+  "scenarios": [
+    {
+      "name": "fresh",
+      "given": {
+        "session": true,
+        "header": null,
+        "query": null,
+        "epoch": "5f3a9c1e",
+        "cursor": 1042,
+        "min_id": 1,
+        "replay_max": 2000,
+        "open_streams_total": 0,
+        "open_streams_for_session": 0
+      },
+      "then": [
+        {
+          "frame": "hello",
+          "id": null,
+          "data": {
+            "stream_epoch": "5f3a9c1e",
+            "last_event_id": 1042,
+            "replay_count": 0
+          }
+        }
+      ],
+      "client": {
+        "resume_from": 1042
+      }
+    },
+    {
+      "name": "resume_replay",
+      "given": {
+        "session": true,
+        "header": "5f3a9c1e-1040",
+        "query": null,
+        "epoch": "5f3a9c1e",
+        "cursor": 1042,
+        "min_id": 1,
+        "replay_max": 2000,
+        "open_streams_total": 0,
+        "open_streams_for_session": 0
+      },
+      "then": [
+        {
+          "frame": "hello",
+          "id": null,
+          "data": {
+            "stream_epoch": "5f3a9c1e",
+            "last_event_id": 1042,
+            "replay_count": 2
+          }
+        },
+        {
+          "frame": "event",
+          "id": "5f3a9c1e-1041",
+          "data": {
+            "id": 1041
+          }
+        },
+        {
+          "frame": "event",
+          "id": "5f3a9c1e-1042",
+          "data": {
+            "id": 1042
+          }
+        }
+      ],
+      "client": {
+        "refetch": false
+      }
+    },
+    {
+      "name": "resume_up_to_date",
+      "given": {
+        "session": true,
+        "header": "5f3a9c1e-1042",
+        "query": null,
+        "epoch": "5f3a9c1e",
+        "cursor": 1042,
+        "min_id": 1,
+        "replay_max": 2000,
+        "open_streams_total": 0,
+        "open_streams_for_session": 0
+      },
+      "then": [
+        {
+          "frame": "hello",
+          "id": null,
+          "data": {
+            "stream_epoch": "5f3a9c1e",
+            "last_event_id": 1042,
+            "replay_count": 0
+          }
+        }
+      ],
+      "client": {
+        "refetch": false
+      }
+    },
+    {
+      "name": "header_beats_query",
+      "given": {
+        "session": true,
+        "header": "5f3a9c1e-1041",
+        "query": "5f3a9c1e-1000",
+        "epoch": "5f3a9c1e",
+        "cursor": 1042,
+        "min_id": 1,
+        "replay_max": 2000,
+        "open_streams_total": 0,
+        "open_streams_for_session": 0
+      },
+      "then": [
+        {
+          "frame": "hello",
+          "id": null,
+          "data": {
+            "stream_epoch": "5f3a9c1e",
+            "last_event_id": 1042,
+            "replay_count": 1
+          }
+        },
+        {
+          "frame": "event",
+          "id": "5f3a9c1e-1042",
+          "data": {
+            "id": 1042
+          }
+        }
+      ],
+      "client": {}
+    },
+    {
+      "name": "query_only",
+      "given": {
+        "session": true,
+        "header": null,
+        "query": "5f3a9c1e-1040",
+        "epoch": "5f3a9c1e",
+        "cursor": 1042,
+        "min_id": 1,
+        "replay_max": 2000,
+        "open_streams_total": 0,
+        "open_streams_for_session": 0
+      },
+      "then": [
+        {
+          "frame": "hello",
+          "id": null,
+          "data": {
+            "stream_epoch": "5f3a9c1e",
+            "last_event_id": 1042,
+            "replay_count": 2
+          }
+        },
+        {
+          "frame": "event",
+          "id": "5f3a9c1e-1041",
+          "data": {
+            "id": 1041
+          }
+        },
+        {
+          "frame": "event",
+          "id": "5f3a9c1e-1042",
+          "data": {
+            "id": 1042
+          }
+        }
+      ],
+      "client": {}
+    },
+    {
+      "name": "bad_last_event_id",
+      "given": {
+        "session": true,
+        "header": "abc",
+        "query": null,
+        "epoch": "5f3a9c1e",
+        "cursor": 1042,
+        "min_id": 1,
+        "replay_max": 2000,
+        "open_streams_total": 0,
+        "open_streams_for_session": 0
+      },
+      "then": [
+        {
+          "frame": "hello",
+          "id": null,
+          "data": {
+            "stream_epoch": "5f3a9c1e",
+            "last_event_id": 1042,
+            "replay_count": 0
+          }
+        },
+        {
+          "frame": "reset",
+          "id": null,
+          "data": {
+            "reason": "bad_last_event_id",
+            "stream_epoch": "5f3a9c1e",
+            "last_event_id": 1042
+          }
+        }
+      ],
+      "client": {
+        "refetch": true,
+        "resume_from": 1042
+      }
+    },
+    {
+      "name": "epoch_changed",
+      "given": {
+        "session": true,
+        "header": "00000000-1040",
+        "query": null,
+        "epoch": "5f3a9c1e",
+        "cursor": 1042,
+        "min_id": 1,
+        "replay_max": 2000,
+        "open_streams_total": 0,
+        "open_streams_for_session": 0
+      },
+      "then": [
+        {
+          "frame": "hello",
+          "id": null,
+          "data": {
+            "stream_epoch": "5f3a9c1e",
+            "last_event_id": 1042,
+            "replay_count": 0
+          }
+        },
+        {
+          "frame": "reset",
+          "id": null,
+          "data": {
+            "reason": "epoch_changed",
+            "stream_epoch": "5f3a9c1e",
+            "last_event_id": 1042
+          }
+        }
+      ],
+      "client": {
+        "refetch": true
+      }
+    },
+    {
+      "name": "ahead_of_server",
+      "given": {
+        "session": true,
+        "header": "5f3a9c1e-2000",
+        "query": null,
+        "epoch": "5f3a9c1e",
+        "cursor": 1042,
+        "min_id": 1,
+        "replay_max": 2000,
+        "open_streams_total": 0,
+        "open_streams_for_session": 0
+      },
+      "then": [
+        {
+          "frame": "hello",
+          "id": null,
+          "data": {
+            "stream_epoch": "5f3a9c1e",
+            "last_event_id": 1042,
+            "replay_count": 0
+          }
+        },
+        {
+          "frame": "reset",
+          "id": null,
+          "data": {
+            "reason": "ahead_of_server",
+            "stream_epoch": "5f3a9c1e",
+            "last_event_id": 1042
+          }
+        }
+      ],
+      "client": {
+        "refetch": true
+      }
+    },
+    {
+      "name": "too_far_behind_count",
+      "given": {
+        "session": true,
+        "header": "5f3a9c1e-10",
+        "query": null,
+        "epoch": "5f3a9c1e",
+        "cursor": 1042,
+        "min_id": 1,
+        "replay_max": 5,
+        "open_streams_total": 0,
+        "open_streams_for_session": 0
+      },
+      "then": [
+        {
+          "frame": "hello",
+          "id": null,
+          "data": {
+            "stream_epoch": "5f3a9c1e",
+            "last_event_id": 1042,
+            "replay_count": 0
+          }
+        },
+        {
+          "frame": "reset",
+          "id": null,
+          "data": {
+            "reason": "too_far_behind",
+            "stream_epoch": "5f3a9c1e",
+            "last_event_id": 1042
+          }
+        }
+      ],
+      "client": {
+        "refetch": true
+      }
+    },
+    {
+      "name": "too_far_behind_pruned",
+      "given": {
+        "session": true,
+        "header": "5f3a9c1e-10",
+        "query": null,
+        "epoch": "5f3a9c1e",
+        "cursor": 1042,
+        "min_id": 500,
+        "replay_max": 2000,
+        "open_streams_total": 0,
+        "open_streams_for_session": 0
+      },
+      "then": [
+        {
+          "frame": "hello",
+          "id": null,
+          "data": {
+            "stream_epoch": "5f3a9c1e",
+            "last_event_id": 1042,
+            "replay_count": 0
+          }
+        },
+        {
+          "frame": "reset",
+          "id": null,
+          "data": {
+            "reason": "too_far_behind",
+            "stream_epoch": "5f3a9c1e",
+            "last_event_id": 1042
+          }
+        }
+      ],
+      "client": {
+        "refetch": true
+      }
+    },
+    {
+      "name": "live_event_after_hello",
+      "given": {
+        "session": true,
+        "header": null,
+        "query": null,
+        "epoch": "5f3a9c1e",
+        "cursor": 1042,
+        "min_id": 1,
+        "replay_max": 2000,
+        "open_streams_total": 0,
+        "open_streams_for_session": 0
+      },
+      "then": [
+        {
+          "frame": "hello",
+          "id": null,
+          "data": {
+            "stream_epoch": "5f3a9c1e",
+            "last_event_id": 1042,
+            "replay_count": 0
+          }
+        },
+        {
+          "action": "publish_event",
+          "event_id": 1043
+        },
+        {
+          "frame": "event",
+          "id": "5f3a9c1e-1043",
+          "data": {
+            "id": 1043
+          }
+        }
+      ],
+      "client": {
+        "resume_from": 1043
+      }
+    },
+    {
+      "name": "refused_no_session",
+      "given": {
+        "session": false,
+        "header": null,
+        "query": null,
+        "epoch": "5f3a9c1e",
+        "cursor": 1042,
+        "min_id": 1,
+        "replay_max": 2000,
+        "open_streams_total": 0,
+        "open_streams_for_session": 0
+      },
+      "then": [
+        {
+          "frame": "bye",
+          "id": null,
+          "data": {
+            "reason": "session_expired"
+          }
+        }
+      ],
+      "client": {
+        "to_login": true,
+        "reconnect": "none"
+      }
+    },
+    {
+      "name": "refused_too_many",
+      "given": {
+        "session": true,
+        "header": null,
+        "query": null,
+        "epoch": "5f3a9c1e",
+        "cursor": 1042,
+        "min_id": 1,
+        "replay_max": 2000,
+        "open_streams_total": 0,
+        "open_streams_for_session": 4
+      },
+      "then": [
+        {
+          "frame": "bye",
+          "id": null,
+          "data": {
+            "reason": "too_many_streams"
+          }
+        }
+      ],
+      "client": {
+        "reconnect": "none"
+      }
+    },
+    {
+      "name": "bye_shutdown",
+      "given": {
+        "session": true,
+        "header": null,
+        "query": null,
+        "epoch": "5f3a9c1e",
+        "cursor": 1042,
+        "min_id": 1,
+        "replay_max": 2000,
+        "open_streams_total": 0,
+        "open_streams_for_session": 0
+      },
+      "then": [
+        {
+          "frame": "hello",
+          "id": null,
+          "data": {
+            "stream_epoch": "5f3a9c1e",
+            "last_event_id": 1042,
+            "replay_count": 0
+          }
+        },
+        {
+          "action": "server_close"
+        },
+        {
+          "frame": "bye",
+          "id": null,
+          "data": {
+            "reason": "shutdown"
+          }
+        }
+      ],
+      "client": {
+        "reconnect": "backoff"
+      }
+    },
+    {
+      "name": "bye_too_slow",
+      "given": {
+        "session": true,
+        "header": null,
+        "query": null,
+        "epoch": "5f3a9c1e",
+        "cursor": 1042,
+        "min_id": 1,
+        "replay_max": 2000,
+        "open_streams_total": 0,
+        "open_streams_for_session": 0
+      },
+      "then": [
+        {
+          "frame": "hello",
+          "id": null,
+          "data": {
+            "stream_epoch": "5f3a9c1e",
+            "last_event_id": 1042,
+            "replay_count": 0
+          }
+        },
+        {
+          "action": "overflow"
+        },
+        {
+          "frame": "bye",
+          "id": null,
+          "data": {
+            "reason": "too_slow"
+          }
+        }
+      ],
+      "client": {
+        "reconnect": "immediate",
+        "refetch": false
+      }
+    },
+    {
+      "name": "bye_session_expired",
+      "given": {
+        "session": true,
+        "header": null,
+        "query": null,
+        "epoch": "5f3a9c1e",
+        "cursor": 1042,
+        "min_id": 1,
+        "replay_max": 2000,
+        "open_streams_total": 0,
+        "open_streams_for_session": 0
+      },
+      "then": [
+        {
+          "frame": "hello",
+          "id": null,
+          "data": {
+            "stream_epoch": "5f3a9c1e",
+            "last_event_id": 1042,
+            "replay_count": 0
+          }
+        },
+        {
+          "action": "expire_session"
+        },
+        {
+          "frame": "bye",
+          "id": null,
+          "data": {
+            "reason": "session_expired"
+          }
+        }
+      ],
+      "client": {
+        "to_login": true,
+        "reconnect": "none"
+      }
+    }
+  ]
+}

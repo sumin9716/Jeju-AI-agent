@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "kind": "krx_calendar",
+  "defaults": {"open_time": "09:00", "close_time": "15:30"},
+  "years": [
+    {
+      "year": 2026,
+      "status": "final",
+      "source": "seed:krx_calendar.json",
+      "verified_on": "2026-12-22",
+      "closed": [
+        {"date": "2026-01-01", "kind": "holiday", "note": "신정"},
+        {"date": "2026-02-16", "kind": "holiday", "note": "설날 연휴"},
+        {"date": "2026-02-17", "kind": "holiday", "note": "설날"},
+        {"date": "2026-02-18", "kind": "holiday", "note": "설날 연휴"},
+        {"date": "2026-03-02", "kind": "holiday", "note": "삼일절 대체"},
+        {"date": "2026-05-01", "kind": "holiday", "note": "노동절"},
+        {"date": "2026-05-05", "kind": "holiday", "note": "어린이날"},
+        {"date": "2026-05-25", "kind": "holiday", "note": "부처님오신날 대체"},
+        {"date": "2026-06-03", "kind": "holiday", "note": "지방선거"},
+        {"date": "2026-07-17", "kind": "holiday", "note": "제헌절"},
+        {"date": "2026-08-17", "kind": "holiday", "note": "광복절 대체"},
+        {"date": "2026-09-24", "kind": "holiday", "note": "추석 연휴"},
+        {"date": "2026-09-25", "kind": "holiday", "note": "추석"},
+        {"date": "2026-10-05", "kind": "holiday", "note": "개천절 대체"},
+        {"date": "2026-10-09", "kind": "holiday", "note": "한글날"},
+        {"date": "2026-12-25", "kind": "holiday", "note": "성탄절"},
+        {"date": "2026-12-31", "kind": "year_end_closed", "note": "연말 휴장"}
+      ],
+      "special": [
+        {"date": "2026-01-02", "kind": "late_open", "open_time": "10:00", "close_time": "15:30", "note": "증시 개장식"},
+        {"date": "2026-11-19", "kind": "special", "open_time": "10:00", "close_time": "16:30", "note": "수능"}
+      ]
+    },
+    {
+      "year": 2027,
+      "status": "projected",
+      "source": "seed:krx_calendar.json",
+      "verified_on": null,
+      "closed": [
+        {"date": "2027-01-01", "kind": "holiday", "note": "신정"},
+        {"date": "2027-02-08", "kind": "holiday", "note": "설날 연휴"},
+        {"date": "2027-02-09", "kind": "holiday", "note": "설날 대체"},
+        {"date": "2027-03-01", "kind": "holiday", "note": "삼일절"},
+        {"date": "2027-05-03", "kind": "holiday", "note": "노동절 대체(미확정)"},
+        {"date": "2027-05-05", "kind": "holiday", "note": "어린이날"},
+        {"date": "2027-05-13", "kind": "holiday", "note": "부처님오신날"},
+        {"date": "2027-07-19", "kind": "holiday", "note": "제헌절 대체"},
+        {"date": "2027-08-16", "kind": "holiday", "note": "광복절 대체"},
+        {"date": "2027-09-14", "kind": "holiday", "note": "추석 연휴"},
+        {"date": "2027-09-15", "kind": "holiday", "note": "추석"},
+        {"date": "2027-09-16", "kind": "holiday", "note": "추석 연휴"},
+        {"date": "2027-10-04", "kind": "holiday", "note": "개천절 대체"},
+        {"date": "2027-10-11", "kind": "holiday", "note": "한글날 대체"},
+        {"date": "2027-12-27", "kind": "holiday", "note": "성탄절 대체"},
+        {"date": "2027-12-31", "kind": "year_end_closed", "note": "연말 휴장"}
+      ],
+      "special": [
+        {"date": "2027-01-04", "kind": "late_open", "open_time": "10:00", "close_time": "15:30", "note": "증시 개장식"},
+        {"date": "2027-11-18", "kind": "special", "open_time": "10:00", "close_time": "16:30", "note": "수능 예상"}
+      ]
+    }
+  ]
+}

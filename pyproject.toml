@@ -1,38 +1,137 @@
 [project]
-name = "jeju-data-navigator"
+name = "kiwoom-auto-invest-agent"
 version = "0.1.0"
-description = "제주데이터허브 데이터를 자연어로 탐색·분석·보고하는 AI Agent (제주 AI·빅데이터 활용 AI Agent 개발 챌린지)"
+description = "키움 REST API 기반 자동투자 에이전트 (asyncio · LangGraph · SQLite · APScheduler · FastAPI/React 운영 대시보드)"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.13"
 license = { text = "MIT" }
 dependencies = [
-  "anthropic>=2.6.0",
-  "pandas>=2.2",
-  "numpy>=1.26",
-  "openpyxl>=3.1",
-  "pyyaml>=6.0",
-  "python-dotenv>=1.0",
-  "requests>=2.31",
-  "streamlit>=1.40",
-  "plotly>=5.24",
-  "matplotlib>=3.9",
-  "tabulate>=0.9",
-  "Markdown>=3.5",
+  "httpx>=0.29,<0.30",
+  "websockets>=17.4,<18",
+  "pydantic>=2.14,<3",
+  "pydantic-settings>=2.16,<3",
+  "aiosqlite>=0.22.1,<0.23",
+  "langgraph>=1.3.5,<1.4",
+  "langgraph-checkpoint-sqlite>=3.2,<4",
+  "anthropic>=2.24,<3",
+  "apscheduler>=3.11.4,<4",
+  "fastapi>=0.168.4,<0.169",
+  "uvicorn[standard]>=0.58,<0.59",
+  "tzdata>=2026.1",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = [
+  "pytest>=9.2",
+  "pytest-asyncio>=1.5",
+  "pytest-timeout>=2.4",
+  "ruff>=0.17.8",
+  "mypy>=2.5",
+]
 
 [project.scripts]
-jeju-agent = "jeju_agent.cli:main"
+kiwoom-agent = "kiwoom_agent.app.cli:main"
 
 [build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
-[tool.setuptools.packages.find]
-include = ["jeju_agent*"]
+[tool.hatch.build.targets.wheel]
+packages = ["src/kiwoom_agent"]
+
+[tool.uv]
+# 브라우저용 파이썬에서만 필요한 의존성(httpx2-jsfetch)을 잠금에서 뺀다. 이 서비스가 돌 수 없는 곳이다.
+environments = ["sys_platform != 'emscripten'"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+timeout = 60
+addopts = "-q --strict-markers --strict-config --import-mode=importlib"
+# 예외 줄은 실제로 난 경고에만, 모듈 정규식과 범주를 좁혀 추가한다(요청 파일로만).
+filterwarnings = ["error"]
+# 마커는 testkit/pytest_plugin.py가 경로에서 붙인다. 테스트 파일에는 쓰지 않는다.
+markers = [
+  "guard: 정적 가드(L0)",
+  "unit: 단위(L1)",
+  "contract: 계약(L2)",
+  "integration: 실제 루프백 소켓·실 APScheduler·OS 프로세스(L3)",
+  "e2e: 조립 루트 전체 + 시뮬레이터, 시나리오 S01~S20(L4)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "RUF", "SIM", "PT", "TID251"]
+ignore = ["RUF001", "RUF002", "RUF003"]  # 한국어 주석·문자열의 전각/유사 문자 경고는 끈다
+
+# 시간·난수·스레드·태스크는 포트로만 얻는다. 같은 규칙의 AST 판은 tests/unit/guards/test_time_sources.py.
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"time.time" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"time.time_ns" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"time.monotonic" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"time.monotonic_ns" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"time.perf_counter" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"time.sleep" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"datetime.datetime.now" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"datetime.datetime.utcnow" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"datetime.datetime.today" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"datetime.date.today" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"asyncio.wait_for" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"asyncio.timeout" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"asyncio.timeout_at" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"asyncio.to_thread" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"asyncio.create_task" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"asyncio.ensure_future" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"uuid.uuid1" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"uuid.uuid4" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"os.urandom" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"secrets.token_hex" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"secrets.token_urlsafe" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"secrets.token_bytes" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"random.random" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"random.uniform" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"random.randint" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"random.randrange" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"random.choice" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"random.shuffle" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+"random.SystemRandom" = { msg = "Clock/WallClock/IdFactory/Rng 포트를 쓴다 (ARCHITECTURE 5.1)" }
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["B011", "TID251"]  # tests/는 AST 가드의 축소 목록(TIME)으로 막는다
+# 아래는 AST 가드 허용 표의 파일 전부다(같은 순서). 표와 어긋나면 test_time_sources.py가 실패한다.
+"src/kiwoom_agent/core/clock.py" = ["TID251"]
+"src/kiwoom_agent/runtime/watchdog.py" = ["TID251"]
+"src/kiwoom_agent/runtime/heartbeat.py" = ["TID251"]
+"src/kiwoom_agent/app/lifecycle.py" = ["TID251"]
+"src/kiwoom_agent/app/healthcheck.py" = ["TID251"]
+"src/kiwoom_agent/api/**" = ["TID251"]
+"src/kiwoom_agent/vtime/**" = ["TID251"]
+"src/kiwoom_agent/sim/front_server.py" = ["TID251"]
+"src/kiwoom_agent/broker/kiwoom/http.py" = ["TID251"]
+"src/kiwoom_agent/broker/kiwoom/ws.py" = ["TID251"]
+"src/kiwoom_agent/notify/telegram_client.py" = ["TID251"]
+"src/kiwoom_agent/llm/anthropic_model.py" = ["TID251"]
+"src/kiwoom_agent/llm/openai_compat.py" = ["TID251"]
+"src/kiwoom_agent/storage/**" = ["TID251"]
+"src/kiwoom_agent/broker/starterkit/adapter.py" = ["TID251"]
+"src/kiwoom_agent/llm/kit_model.py" = ["TID251"]
+"src/kiwoom_agent/api/auth.py" = ["TID251"]
+"src/kiwoom_agent/vtime/tracked_sqlite.py" = ["TID251"]
+"src/kiwoom_agent/core/ids.py" = ["TID251"]
+"src/kiwoom_agent/runtime/tasks.py" = ["TID251"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = ["src/kiwoom_agent"]
+plugins = ["pydantic.mypy"]
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["apscheduler.*"]
+ignore_missing_imports = true

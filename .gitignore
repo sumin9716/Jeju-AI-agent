@@ -1,39 +1,35 @@
-# Python
+# 파이썬·도구 캐시
+.venv/
 __pycache__/
 *.py[cod]
-*.egg-info/
-.venv/
-venv/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-build/
+.coverage
+
+# 빌드 산출물
+node_modules/
 dist/
+web/dist/
+web/e2e/shots/
 
-# Secrets / local config
-.env
-.streamlit/secrets.toml
+# 비밀: 실제 값이 든 env 파일은 커밋하지 않는다. .env.example은 카탈로그에서 만든 생성물이다.
+.env*
+!.env.example
 
-# Data that users download themselves and API cache
-data/raw/*
-!data/raw/.gitkeep
-data/cache/*
-!data/cache/.gitkeep
+# 원장과 실행 상태. 앞의 /가 없으면 이름이 같은 소스 디렉터리까지 조용히 가려진다.
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.db-wal
+*.db-shm
+/data/
+/state/
 
-# Generated outputs
-outputs/reports/*
-!outputs/reports/.gitkeep
-outputs/charts/*
-!outputs/charts/.gitkeep
-outputs/traces/*
-!outputs/traces/.gitkeep
-outputs/checks/*
-!outputs/checks/.gitkeep
-outputs/*.json
-outputs/*.md
-
-# OS / editor
-.DS_Store
-Thumbs.db
-.idea/
-.vscode/
+# 주최측 스타터킷은 재배포하지 않는다
+kit/*
+!kit/.gitkeep
