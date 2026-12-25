@@ -158,10 +158,16 @@ class KillResult(CommandResult):
     state: TradingState
     cancel_requested: int = Field(ge=0)
     cancel_confirmed: int = Field(ge=0)
+    cancel_pending: int = Field(default=0, ge=0)  # 요청했지만 기한까지 확인되지 않은 취소
+    orders_left: int = Field(default=0, ge=0)  # 돌려주는 시점에 원장에 살아 있는 주문 전부
+    # 지금은 취소를 보낼 수 없어 미뤘다(주문 경로 미준비, permits_cancel 거짓). 되는 대로 다시 한다
+    deferred: bool = False
 
 
 class IntentIdsResult(CommandResult):
     intent_ids: tuple[str, ...]
+    # 종목 → 청산 주문을 내지 못한 사유 코드. 비어 있어야 대상 전부를 처리한 것이다
+    skipped: dict[str, str] = Field(default_factory=dict)
 
 
 class CancelResult(CommandResult):
@@ -266,7 +272,7 @@ class TradingPause(CommandPayload):
 @_command(
     "trading.resume",
     StateResult,
-    "PAUSED → RUNNING. 전제: 브로커 세션 정상, 직전 FULL 대사가 CLEAN/HEALED",
+    "PAUSED → RUNNING. 전제: 브로커 세션 정상, 계좌 일치, 새로 돌린 FULL 대사가 CLEAN/HEALED",
     priority=1,
     ttl_s=30,
     sources=_OPERATOR_TG,

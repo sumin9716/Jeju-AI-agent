@@ -343,7 +343,7 @@ class JobRun(Value):
 # --------------------------------------------------------------------------- 감사·세션·산출물
 
 # `AuditEntry.action`의 값. api가 쓰고(로그인·로그아웃), trader의 감사 기록기가 쓰고(명령),
-# Telegram의 `/audit`과 대시보드가 같은 글자로 걸러 읽는다.
+# trader의 감사 감시기(로그인 알림)와 대시보드의 감사 화면이 같은 글자로 걸러 읽는다.
 AUDIT_ACTION_LOGIN: Final = "login"
 AUDIT_ACTION_LOGIN_LOCKOUT: Final = "login_lockout"  # 연속 실패로 잠김
 AUDIT_ACTION_LOGOUT: Final = "logout"

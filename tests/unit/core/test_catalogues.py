@@ -86,10 +86,10 @@ EVENT_RULES: dict[str, str] = {
     "intent.created": "info never",
     "intent.updated": "info never",
     "order.created": "info never",
-    "order.updated": "info payload",
+    "order.updated": "info payload throttle=600:order_id,state,needs_operator",
     "order.unknown": "error always",
     "order.resolved": "notice always",
-    "fill.recorded": "notice always",
+    "fill.recorded": "notice payload",
     "position.updated": "info never",
     "position.plan_updated": "info never",
     "account.updated": "debug never",
@@ -296,11 +296,14 @@ COMMAND_PAYLOADS: dict[str, str] = {
 }
 
 COMMAND_RESULTS: dict[str, str] = {
-    "trading.kill": "KillResult state:TradingState cancel_requested:int cancel_confirmed:int",
+    "trading.kill": (
+        "KillResult state:TradingState cancel_requested:int cancel_confirmed:int "
+        "cancel_pending:int? orders_left:int? deferred:bool?"
+    ),
     "trading.pause": "StateResult state:TradingState",
     "trading.resume": "StateResult state:TradingState",
     "trading.reset": "StateResult state:TradingState",
-    "trading.flatten": "IntentIdsResult intent_ids:(str,...)",
+    "trading.flatten": "IntentIdsResult intent_ids:(str,...) skipped:{str:str}?",
     "order.cancel": "CancelResult action_state:OrderActionState",
     "order.cancel_all": "CancelAllResult requested:int confirmed:int",
     "order.manual_exit": "ManualExitResult intent_id:str state:IntentState",
@@ -718,6 +721,8 @@ def test_notification_rule_is_the_only_interpretation(event_type: str) -> None:
             {"state": OrderState.UNKNOWN, "needs_operator": True},
             {"state": OrderState.FILLED, "needs_operator": False},
         ),
+        # 금액·비용만 고친 보정 행은 수량이 0이다. "0주 체결" 알림을 내지 않는다.
+        ("fill.recorded", {"qty": 3, "price": 70_000}, {"qty": 0, "price": None}),
         (
             "reconcile.finished",
             {"outcome": ReconcileOutcome.BLOCKING},
@@ -754,6 +759,7 @@ def test_every_payload_rule_has_a_case_above() -> None:
     assert with_predicate == {
         "scheduler.job_finished",
         "order.updated",
+        "fill.recorded",
         "reconcile.finished",
         "reconcile.diff_found",
         "broker.wire_drift",
@@ -786,6 +792,23 @@ def test_throttled_events_share_a_key_inside_the_window() -> None:
     # 필드가 없는 간격 제한은 타입 전체에 하나다.
     limited = _record("broker.rate_limited", event_id=5, ts=T0)
     assert re.fullmatch(r"evt:broker\.rate_limited:\d+", key(limited))
+
+
+def test_repeated_operator_alert_of_an_order_is_sent_once_per_window() -> None:
+    """거부되는 취소를 되풀이하면 `needs_operator`가 내려갔다 다시 선다. 알림은 한 번이다."""
+    name = "order.updated"
+    key = events.notification_dedupe_key
+    stuck: dict[str, Any] = {"state": OrderState.SUBMITTED, "needs_operator": True}
+    first = _record(name, event_id=1, ts=T0, order_id=17, **stuck)
+    again = _record(name, event_id=2, ts=T0 + timedelta(seconds=75), order_id=17, **stuck)
+    assert key(first) == key(again)
+    for other in (
+        _record(name, event_id=3, ts=T0 + timedelta(seconds=600), order_id=17, **stuck),
+        _record(name, event_id=4, ts=T0, order_id=18, **stuck),
+        _record(name, event_id=5, ts=T0, order_id=17, **{**stuck, "needs_operator": False}),
+        _record(name, event_id=6, ts=T0, order_id=17, **{**stuck, "state": OrderState.UNKNOWN}),
+    ):
+        assert key(other) != key(first)
 
 
 def test_daily_throttle_uses_the_kst_date() -> None:
@@ -1134,7 +1157,42 @@ def test_other_payload_bounds() -> None:
         "state": "KILLED",
         "cancel_requested": 2,
         "cancel_confirmed": 1,
+        "cancel_pending": 0,
+        "orders_left": 0,
+        "deferred": False,
     }
+
+
+def test_results_show_what_kill_and_flatten_left_behind() -> None:
+    """취소를 미뤘거나 건너뛴 종목이 있으면 결과에 그대로 실린다("0건 요청"으로 뭉개지 않는다)."""
+    stored = {"state": "KILLED", "cancel_requested": 0, "cancel_confirmed": 0}
+    old = commands.parse_command_result("trading.kill", stored)
+    assert commands.dump_command_result("trading.kill", old) == {
+        **stored,
+        "cancel_pending": 0,
+        "orders_left": 0,
+        "deferred": False,
+    }
+    kill = COMMAND_CATALOGUE["trading.kill"].result_model
+    left = kill(
+        state=TradingState.KILLED,
+        cancel_requested=0,
+        cancel_confirmed=0,
+        orders_left=2,
+        deferred=True,
+    )
+    dumped = commands.dump_command_result("trading.kill", left)
+    assert (dumped["orders_left"], dumped["deferred"]) == (2, True)
+    for field in ("cancel_pending", "orders_left"):
+        with pytest.raises(ValidationError):
+            kill(state=TradingState.KILLED, cancel_requested=0, cancel_confirmed=0, **{field: -1})
+    flatten = COMMAND_CATALOGUE["trading.flatten"].result_model
+    partial = flatten(intent_ids=("int:man:7:005930",), skipped={"000660": "live_order_exists"})
+    assert commands.dump_command_result("trading.flatten", partial) == {
+        "intent_ids": ["int:man:7:005930"],
+        "skipped": {"000660": "live_order_exists"},
+    }
+    assert flatten(intent_ids=()) == flatten(intent_ids=(), skipped={})
 
 
 def test_describe_commands_is_json_ready() -> None:

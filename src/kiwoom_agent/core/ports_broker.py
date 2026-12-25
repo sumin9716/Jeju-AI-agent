@@ -93,6 +93,10 @@ class BrokerPort(Protocol):
     async def ensure_session(self) -> None:
         """쓸 수 있는 세션(유효한 토큰)을 보장한다. 멱등이며 여러 번 불러도 발급은 간격당 한 번이다.
 
+        킷 구현(수준 B)은 토큰만으로 성공하지 않는다. 서버와 키를 킷이 고르므로, 킷 토큰의 계좌가
+        `KIWOOM_ENV`의 서버에 있음을 조회로 증명한 뒤에만 성공한다(서버 증명, 6.6절). 다른 서버의
+        것이면 `BrokerAuthFatal`이고, 확인하지 못했으면 그 조회의 오류다.
+
         Raises:
             BrokerAuthFatal: 자격 증명 자체가 거부됨(재시도 무의미, 래치).
             BrokerUnavailable: 발급 간격 때문에 지금은 발급할 수 없음.
@@ -146,7 +150,13 @@ class BrokerPort(Protocol):
         """그 시장의 종목 기준 정보 전체(모든 페이지). 종목 코드는 접두·접미가 제거된 6자다."""
         ...
 
-    async def place_order(self, request: OrderRequest, *, deadline_at: datetime) -> OrderAck:
+    async def place_order(
+        self,
+        request: OrderRequest,
+        *,
+        deadline_at: datetime,
+        may_send: Callable[[], bool] | None = None,
+    ) -> OrderAck:
         """주문 한 건을 **정확히 한 번** 보낸다. 내부 재시도·재인증 재전송이 없다.
 
         멱등이 아니다. 같은 요청을 다시 부르면 주문이 하나 더 나간다. 호출자는 부르기 전에
@@ -155,8 +165,14 @@ class BrokerPort(Protocol):
         `deadline_at`은 limiter 대기를 포함한 전체 기한이다. 차례가 오기 전에 기한이 지나면
         `BrokerNotSent`(사유 `limiter_timeout`)이고 요청은 나가지 않는다.
 
+        `may_send`를 주면 전송을 시작하기 바로 전(limiter·토큰 대기가 끝난 뒤, 그 확인과 POST 사이에
+        await 없음)에 한 번 부른다. 거짓이면 보내지 않고 `BrokerNotSent`(사유 `gate_closed`)를 낸다.
+        차례를 기다리는 동안 kill·정지·종료가 오거나, 주문 창이 끝나거나, VI·거래정지가 시작된
+        주문이 나가지 않게 한다. 동기 함수이고 I/O를 하지 않으며 예외를 내지 않는다.
+
         Raises:
-            BrokerNotSent: 서버에 닿지 않았음이 증명됨(호출자가 1회 다시 부를 수 있다).
+            BrokerNotSent: 서버에 닿지 않았음이 증명됨(호출자가 1회 다시 부를 수 있다. 사유가
+                `limiter_timeout`·`gate_closed`면 다시 부르지 않는다).
             BrokerAmbiguous: 닿았을 수 있음(전송 후 시간 초과, 응답 중 끊김, 5xx, 해석 불가 본문,
                 주문번호 없는 성공, 킷 예외). 주문은 UNKNOWN이 된다.
             BrokerActionMismatch: 응답 문구가 요청과 다른 동작을 명시했다(주문 결과는 UNKNOWN,
@@ -175,7 +191,7 @@ class BrokerPort(Protocol):
         """취소 요청 한 건을 정확히 한 번 보낸다. 접수는 취소 확정이 아니다(확정은 별도 관찰).
 
         오류 의미는 `place_order`와 같다. 애매한 결과 뒤에는 미체결을 다시 조회하고, 아직 살아
-        있을 때만 다시 부른다(최대 3회, 소유자는 실행 서비스).
+        있을 때만 다시 부른다(전송된 시도 기준 최대 3회. 세는 것과 간격은 실행 서비스의 일이다).
 
         Raises:
             BrokerActionMismatch: 응답 문구가 요청과 다른 동작을 명시했다(취소 결과는 UNKNOWN,
@@ -261,6 +277,8 @@ class CallRunnerPort(Protocol):
         `api_id`가 주문 화이트리스트에 없으면 보내지 않고 `ContractError`.
         반환값이 있으면 완전한 응답을 받은 것이고(`Delivery.RESPONDED`), 그 밖의 결과는
         `delivery`가 실린 브로커 오류다. `send`를 부르기 전에 끝나면 반드시 `BrokerNotSent`.
+        `send`가 낸 `BrokerNotSent`(사유 `gate_closed`)는 우리가 보내지 않기로 한 것이므로 서버의
+        실패로 세지 않는다(차단기와 무관하다).
         """
         ...
 

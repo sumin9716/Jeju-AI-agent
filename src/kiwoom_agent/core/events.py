@@ -596,9 +596,13 @@ def _order_needs_attention(payload: "OrderUpdated") -> bool:
 @_event(
     "order.updated",
     _S.INFO,
-    "주문 상태가 바뀌었다(거절·운영자 개입 필요만 알림. 접수 알림은 설정에 따라 발생시킨 쪽이)",
+    "주문 상태가 바뀌었다(거절·운영자 개입 필요만 알림, 같은 주문·상태는 10분에 한 번. "
+    "접수 알림은 설정에 따라 발생시킨 쪽이)",
     telegram=_T.PAYLOAD,
     notify_when=_order_needs_attention,
+    # 거부되는 취소를 kill·보호 청산이 되풀이하면 `needs_operator`가 내려갔다 다시 선다(5.10절).
+    throttle_s=600,
+    throttle_fields=("order_id", "state", "needs_operator"),
 )
 class OrderUpdated(EventPayload):
     order_id: int = Field(gt=0)
@@ -631,7 +635,17 @@ class OrderResolved(EventPayload):
 # =========================================================================== fill·position·account
 
 
-@_event("fill.recorded", _S.NOTICE, "체결을 기록했다", telegram=_T.ALWAYS)
+def _fill_has_quantity(payload: "FillRecorded") -> bool:
+    return payload.qty > 0
+
+
+@_event(
+    "fill.recorded",
+    _S.NOTICE,
+    "체결을 기록했다(수량이 있는 체결만 알림. 금액·비용 보정 행은 수량이 0이다)",
+    telegram=_T.PAYLOAD,
+    notify_when=_fill_has_quantity,
+)
 class FillRecorded(EventPayload):
     fill_id: int = Field(gt=0)
     order_id: int = Field(gt=0)

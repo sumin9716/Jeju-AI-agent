@@ -462,7 +462,9 @@ def test_no_setting_can_exceed_its_hard_limit(name: str) -> None:
     ("values", "blamed"),
     [
         ({"AGENT_DECISION_TTL_S": "59"}, "AGENT_DECISION_TTL_S"),
-        ({"LLM_DEADLINE_S": "106"}, "AGENT_DECISION_TTL_S"),
+        ({"LLM_DEADLINE_S": "106", "RISK_MAX_ACCOUNT_AGE_S": "121"}, "AGENT_DECISION_TTL_S"),
+        ({"LLM_DEADLINE_S": "76"}, "RISK_MAX_ACCOUNT_AGE_S"),
+        ({"RISK_MAX_ACCOUNT_AGE_S": "59"}, "RISK_MAX_ACCOUNT_AGE_S"),
         ({"AGENT_CYCLE_DEADLINE_S": "119"}, "AGENT_CYCLE_DEADLINE_S"),
         ({"AGENT_CYCLE_DEADLINE_S": "571"}, "AGENT_CYCLE_DEADLINE_S"),
         ({"AGENT_CYCLE_INTERVAL_MIN": "4"}, "AGENT_CYCLE_DEADLINE_S"),
@@ -472,12 +474,15 @@ def test_no_setting_can_exceed_its_hard_limit(name: str) -> None:
         ({"EXEC_EXIT_URGENT_REPRICE_AFTER_S": "4"}, "EXEC_EXIT_URGENT_REPRICE_AFTER_S"),
         ({"SCHED_PRE_CLOSE_BEFORE_CONT_END_MIN": "2"}, "SCHED_PRE_CLOSE_BEFORE_CONT_END_MIN"),
         ({"RISK_ENTRY_CUTOFF_BEFORE_CONT_END_MIN": "1"}, "RISK_ENTRY_CUTOFF_BEFORE_CONT_END_MIN"),
+        ({"RISK_ENTRY_CUTOFF_BEFORE_CONT_END_MIN": "11"}, "RISK_ENTRY_CUTOFF_BEFORE_CONT_END_MIN"),
         ({"SCHED_OPEN_CHECK_UNTIL_MIN": "1"}, "SCHED_OPEN_CHECK_UNTIL_MIN"),
         ({"RISK_MIN_STOP_PCT": "7"}, "RISK_MAX_STOP_PCT"),
         ({"RISK_MAX_ORDER_KRW": "50000"}, "RISK_MAX_ORDER_KRW"),
         ({"AGENT_UNIVERSE_MIN_SIZE": "41"}, "AGENT_UNIVERSE_MIN_SIZE"),
         ({"AGENT_UNIVERSE_ETF_QUOTA": "41"}, "AGENT_UNIVERSE_ETF_QUOTA"),
         ({"EXEC_UNKNOWN_MAX_AGE_S": "19"}, "EXEC_UNKNOWN_MAX_AGE_S"),
+        ({"EXEC_UNKNOWN_ABSENCE_WINDOW_S": "16"}, "EXEC_UNKNOWN_ABSENCE_WINDOW_S"),
+        ({"KIWOOM_ORDER_TOTAL_TIMEOUT_S": "15.5"}, "EXEC_UNKNOWN_ABSENCE_WINDOW_S"),
         ({"MARKETDATA_VI_HOLD_S": "181"}, "MARKETDATA_VI_HOLD_TIMEOUT_S"),
         ({"SYSTEM_CLOCK_SKEW_WARN_S": "31"}, "SYSTEM_CLOCK_SKEW_BLOCK_S"),
         ({"CONTROL_HEARTBEAT_STALE_S": "9"}, "CONTROL_HEARTBEAT_STALE_S"),
@@ -499,11 +504,41 @@ def test_no_setting_can_exceed_its_hard_limit(name: str) -> None:
         ({"TELEGRAM_API_BASE_URL": "https://user:pw@tg.example.com"}, "TELEGRAM_API_BASE_URL"),
         ({"KIWOOM_WIRE_TOKEN_EXPIRES_TZ": "PST"}, "KIWOOM_WIRE_TOKEN_EXPIRES_TZ"),
         ({"KIWOOM_WIRE_LIMIT_OVERRIDES": '{"alpha": -1}'}, "KIWOOM_WIRE_LIMIT_OVERRIDES"),
+        ({"KIWOOM_WIRE_LIMIT_OVERRIDES": '{"alpha": 0}'}, "KIWOOM_WIRE_LIMIT_OVERRIDES"),
         ({"KIWOOM_WIRE_LIMIT_OVERRIDES": "{broken"}, "KIWOOM_WIRE_LIMIT_OVERRIDES"),
+        ({"KIWOOM_BROKER_IMPL": "kit", "KIT_FACADE": "kit.api:client"}, "KIWOOM_ENV"),
     ],
 )
 def test_contradictions_are_reported_by_name(values: dict[str, str], blamed: str) -> None:
     assert trader_problem_names(values) == {blamed}
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "KIWOOM_WIRE_TOKEN_MIN_ISSUE_INTERVAL_S",
+        "KIWOOM_WIRE_WS_CONTROL_SPACING_MS",
+        "KIWOOM_WIRE_LIMIT_MOCK_PER_TR_MS",
+        "KIWOOM_WIRE_LIMIT_PROD_ACCOUNT_MS",
+        "KIWOOM_WIRE_LIMIT_PROD_QUOTE_MS",
+        "KIWOOM_WIRE_LIMIT_PROD_ORDER_MS",
+        "KIWOOM_WIRE_LIMIT_GLOBAL_MS",
+    ],
+)
+def test_wire_intervals_must_be_positive(name: str) -> None:
+    """0은 "끔"이 아니다. 브로커 조립이 거부할 값은 check-env에서 이미 걸려야 한다."""
+    assert trader_problem_names({name: "0"}) == {name}
+    assert getattr(trader({name: "1"}), name.lower()) == 1
+
+
+def test_safety_margins_accept_their_exact_boundaries() -> None:
+    """부재 증명의 창, 진입 마감, 계좌 나이는 "정확히 그 값"까지 허용한다."""
+    assert trader({"EXEC_UNKNOWN_ABSENCE_WINDOW_S": "17"}).exec_unknown_absence_window_s == 17
+    cutoff = trader({"RISK_ENTRY_CUTOFF_BEFORE_CONT_END_MIN": "12"})
+    assert (
+        cutoff.risk_entry_cutoff_before_cont_end_min == cutoff.sched_pre_close_before_cont_end_min
+    )
+    assert trader({"RISK_MAX_ACCOUNT_AGE_S": "60"}).risk_max_account_age_s == 60
 
 
 def test_the_time_chain_accepts_its_exact_boundaries() -> None:

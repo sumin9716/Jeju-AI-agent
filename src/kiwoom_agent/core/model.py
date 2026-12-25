@@ -3,17 +3,25 @@
 - `Value`: 모든 도메인 값의 기반. 불변(frozen)이고 모르는 필드를 거부한다. 계약에 없는 필드가
   조용히 섞여 들어오면 병렬로 일하는 다른 모듈이 그 필드에 기대게 되기 때문이다.
 - `WireModel`: 외부(LLM)가 만든 JSON을 읽는 모델. 모르는 키는 버린다.
-- `JsonPlain`: str·int·bool·None·list·dict만으로 된 값. float가 없다. 이벤트 payload, 명령
-  payload, kv 값, LangGraph 체크포인트 상태가 이 범위 안에 있어야 왕복이 보존된다.
+- `JsonPlain`: str·int·bool·None·list·dict만으로 된 값. float는 바꾸지 않고 **거부한다**. 이벤트
+  payload, 명령 payload, kv 값, LangGraph 체크포인트 상태가 이 범위 안에 있어야 왕복이 보존된다.
 """
 
 from collections.abc import Iterable
 from enum import StrEnum
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, Strict, StringConstraints
 
-type JsonPlain = bool | int | str | list[JsonPlain] | dict[str, JsonPlain] | None
+# 스칼라는 엄격하게 본다. 엄격하지 않으면 1.0이 True가, 2.0이 2가 되어 틀린 값이 조용히 저장된다.
+type JsonPlain = (
+    Annotated[bool, Strict()]
+    | Annotated[int, Strict()]
+    | Annotated[str, Strict()]
+    | list[JsonPlain]
+    | dict[str, JsonPlain]
+    | None
+)
 type JsonObject = dict[str, JsonPlain]
 
 # 종목 코드: 접두·접미를 뗀 6자(숫자 또는 대문자). 브로커 표기의 정규화는 어댑터가 한다.

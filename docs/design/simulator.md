@@ -11,9 +11,11 @@
 | W2-05 시뮬 시장 | `sim/config.py`, `sim/scenario.py`, `sim/universe.py`, `sim/market.py` | 1, 2, 3, 4, 5, 6, 16.2, 17, 18.1, 19, 21(A-01, A-03, A-07) | 4.3~4.5, 5.1, 5.2, 5.7, 6.9(`SIM_*`), 14.1, 14.2 | `settings.py`(`_SimSection`, `TraderSettings.from_mapping`, `agent_regime_proxies`), `enums.py`(`Market`, `InstrumentClass`, `InstrumentFlag`, `SessionPhase`, `CallLane`, `Side`, `DecisionStatus`, `Conviction`, `SizeBucket`, `EntryStyle`, `HoldingActionKind`, `MarketView`, `DataQuality`, `EvidenceTag`), `models_agent.py`(`CycleRequest`, `CycleContext`, `SlotMapRow`, `CycleDecision`, `EntryProposal`, `HoldingAction`, `DecisionOutcome`), `ports_services.py`(`DecisionModel`), `about.py`, `clock.py`, `timeutil.py`, `errors.py`(`ConfigError`); `broker/kiwoom/spec.py`(`QUERY_VENUE_ALT`만); `storage.md` 4.5절(시드 파일 형식) |
 | W2-06 시뮬 거래소 | `sim/exchange.py`, `sim/quota.py`, `sim/wirefmt.py` | 1, 2, 7, 8, 9, 17, 18.2, 19 | 4.3~4.5, 5.2, 7.1~7.3, 14.1 | `enums.py`(`Side`, `OrderType`, `InstrumentClass`, `SessionPhase`), `errors.py`(`ContractError`), `timeutil.py` |
 | W2-07 시뮬 지원 | `sim/faults.py`, `sim/journal.py`, `sim/front_inproc.py`, `sim/front_server.py` | 1, 2, 10, 11, 12, 17, 18.3, 19 | 4.3(규칙 7), 5.1(벽시계 허용 목록), 5.7, 8.4, 14.1 | `ports_broker.py`(`WsConnection`, `WsConnector`), `errors.py`(`WsClosed`), `clock.py`; `broker/kiwoom/spec.py`(`WS_URLS`만) |
-| W3-02 시뮬 파사드 | `sim/core.py`, `sim/rest_handlers.py` | 1, 2, 3, 4.2, 5.1, 6.6, 7~11, 13, 14, 17, 18.4, 19, 21 | 5.1(`Date` 헤더), 7.1~7.3, 14.1, 14.2, 부록 B | `ports_broker.py`(`BrokerPort` 메서드 설명), `models_market.py`, `models_trading.py`, `models_account.py`(왕복 대상 필드), `settings.py`(`KIWOOM_WIRE_*` 타입); **`broker/kiwoom/spec.py` 소스 전체**(설계는 `broker.md` 3절) |
-| W3-03 시뮬 WS·시나리오 | `sim/ws_hub.py`, `sim/scenarios/*.toml`(`demo_day.toml` 제외) | 1, 2, 3, 4.1, 6.6, 7.2(사건 타입), 10, 11.1, 13.1, 14.3(`reported_side`), 14.5, 15, 16, 17, 18.5, 19, 21 | 8.4, 14.1, 14.2, 14.5, 부록 B | `ports_broker.py`(`RealtimeSinks`), `models_trading.py`(`OrderEvent`), `models_account.py`(`BalanceEvent`), `models_market.py`(`Quote`, `BookTop`, `SessionEvent`, `ViEvent`); `broker/kiwoom/spec.py`의 WS 부분(설계는 `broker.md` 3.7절) |
-| W5-05 릴리스(이 문서 몫은 `sim/scenarios/demo_day.toml`뿐) | `sim/scenarios/demo_day.toml` | 4.1, 16.1, 16.2, 16.4, 18.5(`test_demo_day_story`), 19, 21(A-09, A-12) | 7.8(10번), 15 | — |
+| W3-02 시뮬 파사드 | `sim/core.py`, `sim/rest_handlers.py` | 1, 2, 3, 4.2, 4.4, 5.1, 6.6, 7~11, 13, 14, 15.1(이름만), 17, 18.4, 19, 21 | 5.1(`Date` 헤더), 7.1~7.3, 14.1, 14.2, 부록 B | `ports_broker.py`(`BrokerPort` 메서드 설명), `models_market.py`, `models_trading.py`, `models_account.py`(왕복 대상 필드), `settings.py`(`KIWOOM_WIRE_*` 타입); **`broker/kiwoom/spec.py` 소스 전체**(설계는 `broker.md` 3절) |
+| W3-03 시뮬 WS·시나리오 | `sim/ws_hub.py`, `sim/scenarios/*.toml`(`demo_day.toml` 제외) | 1, 2, 3, 4.1, 4.3, 5.1, 5.3, 6.4, 6.6, 7.2(사건 타입), 10, 11.1, 13.1, 14.3(접두 문자, `reported_side`), 14.5, 15, 16, 17, 18.5, 19, 21 | 8.4, 14.1, 14.2, 14.5, 부록 B | `ports_broker.py`(`RealtimeSinks`), `models_trading.py`(`OrderEvent`), `models_account.py`(`BalanceEvent`), `models_market.py`(`Quote`, `BookTop`, `SessionEvent`, `ViEvent`); `broker/kiwoom/spec.py`의 WS 부분(설계는 `broker.md` 3.7절) |
+| W5-05 릴리스(이 문서 몫은 (a) 묶음의 `sim/scenarios/demo_day.toml`뿐. `web/e2e/**`는 `frontend.md`, (b)는 `deploy.md`) | `sim/scenarios/demo_day.toml` | 4.1, 4.3, 16.1~16.4, 18.5(`test_demo_day_story`), 19, 21(A-09, A-12) | 7.8(10번), 15 | — |
+
+이 문서를 쓰는 쪽: W4-04(`app/simday.py`, `testkit/harness.py`, `testkit/invariants.py`)는 4.1절의 재생 규칙, 4.2·4.4절, 7.2절의 뷰(`CashView`, `HoldingView`, `SimOrder`, `SimFill`), 11.3절(`AuditReport`), 13.1절, 21절 A-05·A-10을, W4-01·W4-03은 13.1절의 표면 표와 21절 A-06을 읽으면 된다.
 
 ## 1. 범위
 
@@ -72,9 +74,11 @@
 | `faults.py`(W2-07) | `FaultSpecLike` (10.1절) | `scenario.FaultSpec`(W2-05) |
 | `journal.py`(W2-07) | `SimBackend`, `WsBackendSession` (11.1절) | `SimKiwoom`(W3-02), `ws_hub.WsSession`(W3-03) |
 | `ws_hub.py`(W3-03) | `HubHost` (15.1절) | `SimKiwoom`(W3-02) |
-| `core.py`(W3-02) | `HubPort` (13.1절) | `ws_hub.WsHub`(W3-03). 기본 구현은 `SimKiwoom.__init__` 안에서 **지연 import**한다 |
+| `core.py`(W3-02) | `HubPort` (13.1절) | `ws_hub.WsHub`(W3-03). 기본 팩토리가 조립할 때 `importlib.import_module`로 읽는다(13.1절 7번) |
 
 문자열 집합이 두 패키지에 걸치는 경우(결함 종류, 거부 코드)는 양쪽에 같은 값을 두고 W3-02의 테스트가 일치를 확인한다(18.4절 `test_shared_names.py`). 이전 웨이브의 모듈은 평범하게 import한다.
+
+같은 웨이브의 짝(W3-02와 W3-03)은 **상대의 파일이 없거나 반쯤 쓰인 상태에서도** 자기 검사가 끝나야 한다. 그래서 `HubHost`와 `HubPort`의 멤버는 양쪽 테스트가 이 문서에 적힌 이름 집합과 견주고(18.4절 `test_structural_protocols`, 18.5절 `test_hub_surface`), 실물끼리의 조립은 두 파일이 다 있을 때만 도는 18.5절의 `test_bundled_with_real_core`가 웨이브 끝의 합동 관문에서 확인한다.
 
 ### 2.5 라이브러리 사용 규칙 (연구 색인의 구속 문장)
 
@@ -280,7 +284,7 @@ DIALECT_CLIENT_SETTINGS: Final[Mapping[str, Mapping[str, str]]]
 | | `account_no` | 숫자 문자열(`"5012345678"`) | 계좌 확인 TR이 돌려주는 가짜 계좌번호 |
 | `[sim]` | `<SimConfig 필드>` | 필드 타입 | 3.2절 표의 설정 유래 7개를 뺀 필드만 |
 | `[universe]` | `symbols` | 코드 배열(시드 파일) | 유니버스를 직접 지정 |
-| `[[instrument]]` | `symbol`(필수), `name`, `market`, `instrument_class`, `prev_close`, `adv_krw`, `sigma_daily_bps`, `beta_pct`, `spread_ticks`(1~5), `flags`, `tradable`, `history`, `noise_pct`(0~100) | 5.1절 `SimInstrument`의 같은 이름 필드 | 종목 속성 덮어쓰기. `flags`는 `InstrumentFlag` 값 배열, `history`는 6.5절의 모양 이름 |
+| `[[instrument]]` | `symbol`(필수), `name`, `market`, `instrument_class`, `prev_close`, `adv_krw`, `sigma_daily_bps`, `beta_pct`, `spread_ticks`(1~5), `flags`, `tradable`, `history`, `noise_pct`(0~100) | 5.1절 `SimInstrument`의 같은 이름 필드 | 종목 속성 덮어쓰기. `flags`는 `InstrumentFlag` 값 배열(`preferred`·`other` 제외. 5.1절 6번), `history`는 6.5절의 모양 이름 |
 | `[[path]]` | `symbol`(필수), `kind`(필수), `id` | | 종목별 강제 경로. `kind`별 키는 아래. 시각은 정규 개장(09:00) 기준으로 적고 늦은 개장일에는 개장 지연만큼 밀린다(6.2절) |
 | | `gap` | `pct` | 시가 갭(전일 종가 대비 %) |
 | | `ramp` | `at`, `over_s`, `pct`, `volume_mult`(1) | `at`부터 `over_s`초에 걸쳐 기준선을 `pct`% 옮긴다 |
@@ -291,12 +295,26 @@ DIALECT_CLIENT_SETTINGS: Final[Mapping[str, Mapping[str, str]]]
 | `[[fault]]` | `id`, `kind`(필수), `api`, `symbol`, `side`, `nth`, `at`, `until`, `times`(1), `probability_pct`(100) + 종류별 매개변수 | 10.2절 | 결함 규칙. `kind`는 `FAULT_KINDS`의 하나, `api`는 `SimApi` 값 배열 |
 | `[[fill_script]]` | `id`, `symbol`, `side`, `nth`(1), `steps=[{after_s, qty 또는 pct}]`, `then`(`"stall"`\|`"model"`) | 7.5절 | 맞는 n번째 접수 주문의 체결을 대본대로. `pct`는 주문 수량 대비 % |
 | `[[external]]` | `id`, `at`, `kind`(`order`\|`holding`\|`cash`), `symbol`, `side`, `qty`, `price`, `delta_qty` 또는 `delta_pct`, `delta_krw`, `push`(true) | 7.7절 | 계좌 밖에서 일어난 변화 |
-| `[[operator]]` | `at`(필수), `action`(필수: `approve`\|`deny`\|`kill`\|`pause`\|`resume`\|`reset`), `symbol`, `within_s`(600), `reason` | | 운영자 행동(아키텍처 14.1절). 시뮬레이터는 **실어 나르기만** 한다(`Scenario.operator`). 소비자가 `at`에 해당 명령을 넣는다(21절 A-10) |
+| `[[operator]]` | `at`(필수), `action`(필수: `approve`\|`deny`\|`kill`\|`pause`\|`resume`\|`reset`), `symbol`, `within_s`(600), `reason` | | 운영자 행동(아키텍처 14.1절). `symbol`·`within_s`는 `approve`·`deny`에서만, `reason`(200자까지)은 `resume`·`reset`이 아닌 넷에서만 쓴다(다른 `action`에 적으면 오류). 시뮬레이터는 **실어 나르기만** 한다(`Scenario.operator`). 재생은 `app/simday.py`와 `testkit/harness.py`가 하고(W4-04) 한 행의 뜻은 아래 재생 규칙이 정한다 |
 | `[[llm]]` | `call` 또는 `at`(둘 중 하나), `status`(`"OK"`), `latency_s`(`SIM_LLM_LATENCY_S`), `market_view`(`"neutral"`), `data_quality`(`"ok"`), `entries`, `holdings`, `summary_ko`, `error` | 4.4절 | LLM 대본의 한 단계(아키텍처 14.1절) |
 | | `entries[]` | `symbol` 또는 `slot`, `conviction`(`"high"`), `size_bucket`(`"full"`), `entry_style`(`"marketable_limit"`), `stop_loss_pct`(3.0), `take_profit_pct`(7.0), `expected_move_pct`(5.0), `max_hold_days`(1), `thesis_ko`, `invalidation_ko`, `evidence`(`["momentum"]`) | `EntryProposal`의 같은 이름 필드 |
 | | `holdings[]` | `symbol` 또는 `slot`, `action`(필수), `new_stop_loss_pct`, `reason_ko` | `HoldingAction` |
 
-번들 시나리오(16절)는 `[[operator]]`·`[[llm]]`을 쓰지 않는다 — e2e의 판단 대본과 운영자 행동은 테스트가 쥔다(`testing.md` 9.3절). 두 표는 손으로 쓴 시나리오를 `sim day`로 돌릴 때를 위한 것이다.
+번들 시나리오(16절)는 `[[operator]]`·`[[llm]]`을 쓰지 않는다 — e2e의 판단 대본과 운영자 행동은 테스트가 쥔다(`testing.md` 9.3절). 두 표는 손으로 쓴 시나리오를 `sim day`나 `Harness`로 돌릴 때를 위한 것이다.
+
+**재생 규칙**(두 표의 뜻은 여기에서만 정한다. 재생하는 코드(`app/simday.py`, `testkit/harness.py`)와 그 시험은 W4-04의 몫이고 부록 A에 그 수용 기준으로 적혀 있다):
+
+1. `[[operator]]` 한 행은 명령 하나다. `at`에 원장의 `commands`에 넣고(HTTP를 거치지 않는다), 출처는 언제나 `CommandSource.DASHBOARD`다(여섯 동작을 모두 받는 출처는 이것뿐이다. core `COMMAND_CATALOGUE`). 행위자는 `dashboard:scenario`, `idempotency_key`는 `scenario-operator-<행 순번>`(1부터)이고, `new_command`의 `wall_now`는 그 실행이 trader에 준 `wall`의 시각이다(업무 시계와 다를 수 있고, 명령의 수명은 `wall`로 잰다). 같은 시각의 행은 적힌 순서대로 넣는다. `at`은 늦은 개장일에도 밀리지 않는다.
+
+| `action` | 명령 종류(`core/commands.py`) | payload |
+|---|---|---|
+| `approve` / `deny` | `approval.decide` | `approval_id` = 대기 중인 승인 요청 가운데 그 의도의 종목이 `symbol`인(적지 않았으면 전부) 가장 오래된 것, `verdict` = `action`과 같은 값의 `ApprovalVerdict`, `note` = `reason`. `at`에 맞는 요청이 없으면 업무 시계로 1초마다 다시 보면서 `within_s`초까지 기다려 처음 나타난 것에 쓰고, 끝까지 없으면 넣지 않는다. 한 요청에는 한 행만 쓴다 |
+| `kill` / `pause` | `trading.kill` / `trading.pause` | `reason_text` = `reason` |
+| `resume` | `trading.resume` | `expect_version` = 넣는 순간의 `TradingStateRecord.version` |
+| `reset` | `trading.reset` | `expect_version`은 위와 같고 `ack_reasons` = 넣는 순간의 `TradingStateRecord.reasons` |
+
+2. `[[llm]]`이 한 줄이라도 있으면 판단 모델은 `SimKiwoom.decision_model()`(4.4절)이다. `fallback`은 주지 않는다(`app/simday.py`는 `llm` 패키지를 import할 수 없다. 아키텍처 4.3절 규칙 6): 맞는 단계가 없는 호출은 "진입 없음·전부 `HOLD`"가 되고(4.4절 2번), 대본이 실패 상태를 연달아 내면 실제 모델일 때처럼 trader의 차단기가 다음 사이클부터 규칙 모델로 넘긴다(`agent.md`의 `build_model_set(override=…)`). trader 설정은 `sim day --llm fake`와 같은 둘(`LLM_MODE=llm`, 가짜 `LLM_API_KEY`)이어야 하므로, 재생하는 쪽은 설정을 만들기 전에 `load_scenario`로 시나리오를 먼저 읽는다.
+3. `[[operator]]`에 `approve`나 `deny`가 한 줄이라도 있으면 trader 설정은 `APPROVAL_MODE=manual`이다. 기본값 `auto`에서는 승인 요청이 생기지 않아 그 행을 쓸 곳이 없다. 실행에 직접 준 `APPROVAL_MODE`가 있으면 그것이 이긴다. 이 설정과 2번의 두 설정은 `testing.md` 7.1.1절의 `script_settings`가 만든다.
 
 ### 4.2 자료형과 적재 API
 
@@ -340,7 +358,7 @@ def scenario_digest(scenario: Scenario) -> str                      # 정규화 
 
 ### 4.4 `ScenarioDecisionModel` (LLM 대본 재생기)
 
-`app/simday.py`는 `testkit`의 가짜를 import할 수 없으므로(아키텍처 4.3절), 시나리오의 `[[llm]]`을 재생하는 `DecisionModel` 구현은 `sim`에 둔다. e2e는 이것을 쓰지 않는다(`testkit.fakes.ScriptedDecisionModel`). 소비자는 `LLM_MODE=llm`으로 두고 이 모델을 `TraderOverrides.decision_model`로 넘긴다(21절 A-10). 규칙 모델이 아니므로 사이클 게이트의 "변화 없음" 생략이 적용된다 — 그래서 단계는 호출 순번(`call`)보다 시각(`at`)으로 적는 쪽이 안전하다.
+`app/simday.py`는 `testkit`의 가짜를 import할 수 없으므로(아키텍처 4.3절), 시나리오의 `[[llm]]`을 재생하는 `DecisionModel` 구현은 `sim`에 둔다. e2e는 이것을 쓰지 않는다(`testkit.fakes.ScriptedDecisionModel`). 소비자(W4-04)는 `LLM_MODE=llm`으로 두고 이 모델을 `TraderOverrides.decision_model`로 넘긴다(4.1절 재생 규칙 2번). 규칙 모델이 아니므로 사이클 게이트의 "변화 없음" 생략이 적용된다 — 그래서 단계는 호출 순번(`call`)보다 시각(`at`)으로 적는 쪽이 안전하다.
 
 ```python
 class ScenarioDecisionModel:                       # core.ports_services.DecisionModel 구현
@@ -409,7 +427,7 @@ trader의 유니버스는 `storage/seeds/universe_seed.json`의 후보를 브로
 3. 시뮬 전용 종목 2개를 덧붙인다(trader의 시드에 없는 종목이 필요한 시험용): `9X0010`(`STOCK`, `KOSDAQ`), `9X0020`(`ETF`, `KOSPI`). 시드와 겹치면 생략.
 4. 별칭: 코드가 `0`으로 끝나는 주식은 순서대로 `@S01`, `@S02`, …(클라이언트는 끝자리가 0이 아닌 주식 코드를 우선주로 표시하므로 이야기 종목이 될 수 없다. `broker.md` 6.3절), 그 밖의 주식은 `@R01`, …, ETF·ETN은 `@E01`, …, 국면 대용은 추가로 `@P1`, `@P2`(설정 순서), 시뮬 전용은 `@X01`, `@X02`.
 5. 속성: 주식 i번째(0부터)는 `STOCK_PROFILES[i % 8]`, ETF j번째는 `ETF_PROFILES[j % 4]`. 가격은 `round_tick(가격 × (100 + 7 × (순번 // 표 길이)) // 100)`. 시드에 `market`이 있으면 그것이 이긴다. 이름은 시드 이름이 있으면 `"모의 " + 이름`, 없으면 `"모의종목 " + 별칭[1:]`(화면이 실제 시세로 오인되지 않게).
-6. `scenario.instruments`의 덮어쓰기를 적용한다(참조를 먼저 푼다: `$역할` → `scenario.roles`의 값 → `@별칭` → 코드). `prev_close`는 호가 단위에 맞아야 하고 100원 이상이어야 한다. 아니면 `ScenarioError`.
+6. `scenario.instruments`의 덮어쓰기를 적용한다(참조를 먼저 푼다: `$역할` → `scenario.roles`의 값 → `@별칭` → 코드). `prev_close`는 호가 단위에 맞아야 하고 100원 이상이어야 한다. `flags`에 `preferred`·`other`는 쓸 수 없다(클라이언트가 코드 끝자리와 모르는 표기에서 만드는 값이라 시뮬레이터가 보낼 표기가 없다). 아니면 `ScenarioError`.
 7. `lower_limit, upper_limit = price_limits(prev_close, instrument_class)`. 기본 `flags = frozenset()`, `tradable = True`, `history = "random"`, `noise_pct = 100`, `spread_ticks = 1`.
 
 | `STOCK_PROFILES` | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
@@ -516,7 +534,8 @@ class SimSession:
 
 1. 체결이 난 쪽 `b`(틱 테스트): 그 틱까지 **마지막으로 가격이 바뀐** 체결이 오름이었거나 아직 바뀐 적이 없으면 `b = 1`(매도 호가에서 체결: `ask1 = p`, `bid1`은 `p`에서 `next_down`을 `s`번), 내림이었으면 `b = 0`(매수 호가에서 체결: `bid1 = p`, `ask1`은 `p`에서 `next_up`을 `s`번). `bid1 < lower_limit`이면 `b = 0`으로, `ask1 > upper_limit`이면 `b = 1`로 다시 계산한다. 틱별 `b`는 테이프를 만들 때 함께 적어 둔다. 결과: 가격이 그대로이거나 오르는 동안 매수 호가(`p − s`틱)에 건 대기 주문은 체결되지 않는다(대기 주문을 쓰는 시나리오가 결정적이 된다).
 2. 2~`book_levels`단계는 `next_up`·`next_down`으로 한 칸씩. 제한폭을 넘는 단계는 없다(단계 수가 줄어든다).
-3. 잔량: `minute = k × dt // 60`, `w = stable_u64(seed, "depth", symbol, minute, side, i) / 2⁶⁴`, `qty_i = max(1, round(adv_shares × DEPTH_FRAC × (0.6 + 0.2·i) × (0.5 + w)))`. 잔량은 분 단위로만 바뀐다(프레임 수를 줄인다).
+3. 잔량: `minute = k × dt // 60`, `w = stable_u64(seed, "depth", symbol, minute, side, i) / 2⁶⁴`, `qty_i = max(1, round(adv_shares × DEPTH_FRAC × (0.6 + 0.2·i) × (0.5 + w)))`. 잔량은 분 단위로만 바뀐다. 값이 그대로여도 호가 **프레임은 틱마다 나간다**(15.4절) — 클라이언트의 신선도 판정은 값의 변화가 아니라 받은 시각을 본다.
+4. 비용: `Market`은 종목마다 마지막에 계산한 단계들을 `(p, b, minute)`와 함께 하나만 들고 있다가, 셋이 같으면 `at`만 바꿔 돌려준다. 해시와 호가 단위 계산은 가격이나 분이 바뀔 때만 든다.
 
 `display_book(symbol, at)`는 같은 계산을 **언제나** 한다(개장 전이면 `p = prev_close`, `k = −1`; VI·정지·종가 단일가·장 종료 뒤에는 마지막 가격). REST 호가 TR 전용이다 — 클라이언트의 REST 호가 파서는 네 값이 비면 계약 오류로 보기 때문에(`broker.md` 6.3절) 조회에는 항상 값을 준다. 매칭과 WS 호가 프레임은 `book()`만 쓴다.
 
@@ -578,7 +597,7 @@ class Market:
     def first_time(self, symbol: str, pred: Callable[[Print], bool], *, after: datetime | None = None) -> datetime | None: ...
 ```
 
-- 모르는 종목은 `KeyError`(호출자가 먼저 `instrument()`로 확인한다). 모든 메서드는 동기이고 부작용이 없다(테이프 보관 제외).
+- 모르는 종목은 `KeyError`(호출자가 먼저 `instrument()`로 확인한다). 모든 메서드는 동기이고 부작용이 없다(테이프와 마지막 호가 단계의 보관 제외).
 - `events_between`은 `after < at ≤ until`의 사건을 `(at, 종류 순서, 종목 코드)` 순으로 준다. 단계 전환은 종목과 무관하게, VI·정지는 `symbols`에 든 종목만(테이프가 없으면 만든다).
 - `first_time`은 테스트의 기대값 계산용(오라클)이다: 예 `first_time("@S01의 코드", lambda p: p.price <= stop)`.
 - 비용: 종목 하나의 테이프는 틱 `N`개에 난수 4개씩. 기본값에서 4,560틱이고 감시 종목 40개면 한 번에 약 0.3초다(지연 생성이라 감시·조회된 종목만 든다).
@@ -938,7 +957,7 @@ class FaultPlan:
 
 `TransportFault`가 되는 것은 `connect_refused`, `reset_before`, `drop_response`, `reset_after` 넷뿐이다. 나머지 HTTP 결함은 `SimKiwoom`이 응답을 고쳐 `SimResponse`로 돌려준다(13.3절).
 
-`orders_swapped`에 대하여(아키텍처 14.2절도 아래와 같이 적는다 — 20절 CR-SIM-02): "매수 api-id를 매도로 처리한다"를 글자 그대로 하면 첫 매수는 팔 것이 없어 평범한 업무 거부로 끝난다(클라이언트의 방향 검사는 **성공 응답**에서만 돈다. `broker.md` 6.3절). 그래서 상태는 요청대로 두고 클라이언트가 **보는 것**만 뒤집는다. 통과 조건("첫 주문의 응답 문구·체결 방향에서 정지")은 그대로이고, 내부 계좌가 일관되므로 7.8절의 불변식도 유지된다.
+`orders_swapped`에 대하여(아키텍처 14.2절도 아래와 같이 적는다): "매수 api-id를 매도로 처리한다"를 글자 그대로 하면 첫 매수는 팔 것이 없어 평범한 업무 거부로 끝난다(클라이언트의 방향 검사는 **성공 응답**에서만 돈다. `broker.md` 6.3절). 그래서 상태는 요청대로 두고 클라이언트가 **보는 것**만 뒤집는다. 통과 조건("첫 주문의 응답 문구·체결 방향에서 정지")은 그대로이고, 내부 계좌가 일관되므로 7.8절의 불변식도 유지된다.
 
 ## 11. `sim/journal.py` (W2-07) — 전면 계약, 요청 일지, 예절 감사
 
@@ -1093,7 +1112,7 @@ class MemWsConnection:                                        # core.ports_broke
 
 ### 12.2 `sim/front_server.py` (W2-07) — `SimServer` (실소켓)
 
-소켓에서만 보이는 동작(전송 분류, 닫힘, 침묵, keep-alive)을 시험하는 통합 테스트(`tests/integration/kiwoom_http`, `kiwoom_ws`)와 `kiwoom-agent dev`가 쓴다. `VirtualClock`과 함께 쓰지 않는다(실제 I/O가 가상 시간을 멈춘다). 벽시계 호출(`asyncio.timeout`)은 이 파일에서만 허용된다.
+소켓에서만 보이는 동작(전송 분류, 닫힘, 침묵, keep-alive)을 시험하는 통합 테스트(`tests/integration/kiwoom_http`, `kiwoom_ws`)가 쓴다. 이 서버를 띄우는 명령은 없다: `kiwoom-agent dev`와 `sim day`는 프로세스 내 전면(12.1절)을 쓴다(아키텍처 14.1절, `ops.md` 8.1절 전송 선택 (c)). `ops.md` 8.1절의 (b) — `KIWOOM_ENV=sim`에 `KIWOOM_REST_BASE_URL`과 `KIWOOM_WS_URL`을 **둘 다** 준 경우 — 는 테스트나 개발자의 스크립트가 따로 띄운 이 서버의 `rest_base_url`·`ws_url`에 trader가 실제 소켓으로 붙는 길이다. `VirtualClock`과 함께 쓰지 않는다(실제 I/O가 가상 시간을 멈춘다). 벽시계 호출(`asyncio.timeout`)은 이 파일에서만 허용된다.
 
 ```python
 class SimServer:
@@ -1170,7 +1189,8 @@ class SimKiwoom:        # journal.SimBackend, exchange.Timeline, ws_hub.HubHost�
     # Timeline · HubHost
     def now(self) -> datetime: ...;  def monotonic(self) -> float: ...
     def call_after(self, delay_ms: int, action: Callable[[], None], *, label: str) -> None: ...
-    def call_at(self, at: datetime, action: Callable[[], None], *, label: str) -> None: ...
+    def schedule_at(self, at: datetime, action: Callable[[], None], *, label: str) -> None: ...
+        # call_after의 절대 시각판. 이벤트 루프의 타이머 메서드와 같은 이름은 가드 TIME이 어느 수신자에서든 막는다(testing.md 3.4.2절)
     def token_error(self, token: str) -> SimErr | None: ...          # None = 유효
     def token_key(self, token: str) -> str | None: ...
     def error_reply(self, err: SimErr) -> tuple[int, str]: ...       # WS 오류 응답의 (결과 코드, 문구). 14.5절
@@ -1183,8 +1203,9 @@ class SimKiwoom:        # journal.SimBackend, exchange.Timeline, ws_hub.HubHost�
     def decision_model(self, *, fallback: DecisionModel | None = None) -> ScenarioDecisionModel: ...
 
 def build_sim(settings: TraderSettings, *, clock: Clock, scenario: Scenario | None = None,
-              seed_rows: Sequence[SeedRow] | None = None) -> SimKiwoom
+              seed_rows: Sequence[SeedRow] | None = None, hub_factory: HubFactory | None = None) -> SimKiwoom
     # scenario가 없으면 load_scenario(settings.sim_scenario). SimConfig.from_settings(settings)를 쓴다.
+    # hub_factory는 SimKiwoom에 그대로 넘긴다(W3-02의 테스트가 가짜 허브를 넣는 자리. 조립 루트는 주지 않는다).
     # 동기 함수다: 네트워크·await·시계 읽기가 없고, 패키지 자원 파일 둘(시나리오 TOML, 시드 JSON)만 읽는다.
 def inproc_fronts(sim: SimKiwoom) -> tuple[SimTransport, MemWsConnector]      # (SimTransport(sim), MemWsConnector(sim))
 @contextlib.asynccontextmanager
@@ -1196,13 +1217,12 @@ async def running(sim: SimKiwoom) -> AsyncIterator[SimKiwoom]
 
 | 쓰는 쪽 | 이름 |
 |---|---|
-| 조립 루트(`app/trader.py`, `KIWOOM_ENV=sim`의 기본 배선) | `sim.core.build_sim`, `inproc_fronts`, `SimKiwoom.run`·`wait_started`·`stop` |
-| `app/simday.py`, `testkit/harness.py` | 위 + `sim.core.running`, `SimKiwoom.role`, `sim.scenario.load_scenario`·`parse_scenario`·`Scenario` |
+| 조립 루트(`app/trader.py`, `KIWOOM_ENV=sim`의 기본 배선. `kiwoom-agent dev`의 trader와 `doctor`도 이 길이다) | `sim.core.build_sim`, `inproc_fronts`, `SimKiwoom.run`·`wait_started`·`stop` |
+| `app/simday.py`, `testkit/harness.py` | 위 + `sim.core.running`, `SimKiwoom.role`, `sim.scenario.load_scenario`·`parse_scenario`·`Scenario`, 재생(4.1절)에는 `SimKiwoom.scenario`의 `operator`·`llm`과 `SimKiwoom.decision_model()` |
 | `testkit/invariants.py`(`sim_facts`) | `SimKiwoom.received_orders()`·`audit()`·`digest()`·`issued_token_values()`, `exchange.holdings()`·`cash()`·`open_orders()`·`fills()`, `market.vi_windows()` |
 | 계약·통합 테스트(W5-01) | `sim.config.DIALECTS`·`DIALECT_CLIENT_SETTINGS`, `sim.front_server.SimServer`, `sim.rest_handlers.reject_code_of`, `SimKiwoom.journal`, `SimKiwoom.faults.add` |
-| `app/cli.py`(`dev`) | `sim.core.build_sim`, `sim.front_server.SimServer` |
 
-`run()`을 누가 띄우는가: 조립 루트는 `Supervisor.spawn`(재시작 없음, 필수)으로, 테스트·`simday`는 `running()`으로. 첫 브로커 호출 전에 `await sim.wait_started()`가 끝나 있어야 한다.
+`run()`을 누가 띄우는가: 조립 루트(와 `KIWOOM_ENV=sim`으로 도는 `doctor`)는 `Supervisor.spawn`(재시작 없음, 필수)으로, 테스트·`simday`는 `running()`으로. 첫 브로커 호출 전에 `await sim.wait_started()`가 끝나 있어야 한다.
 
 `received_orders()`는 일지에서 만든다(`seq` 순): 주문·취소 TR의 `HTTP_REQUEST` 행마다 하나(`accepted` = 같은 `req`의 `ORDER_ACCEPTED`·`CANCEL_ACCEPTED`가 있다, `order_no` = 그 번호. 응답이 유실·지연된 요청도 들어간다. `delivery == "not_sent"`인 결함으로 끝난 요청은 뺀다), 그리고 외부 주문의 `ORDER_ACCEPTED(external=True)`마다 하나(`external=True`, `req=None`). 취소 행의 `side`·`price`는 원주문(`exchange.order(orig_order_no)`)의 값이고, `qty`는 요청 수량(잔량 전부면 0)이다. 읽을 수 없었던 값은 `None`으로 남는다.
 
@@ -1214,13 +1234,13 @@ async def running(sim: SimKiwoom) -> AsyncIterator[SimKiwoom]
 4. `faults = FaultPlan(풀린 시나리오.faults, day=config.trade_date, rng_for=…)`. `ValueError`는 `ScenarioError`로 바꾼다.
 5. `quota = QuotaBook(window_ms=…, limits=…)`(8절의 `limits` 규칙), `tokens = TokenBook(ttl_s=config.token_ttl_s, rng=rng_stream(config.seed, "token"))`.
 6. `exchange = Exchange(market, self, ExchangeParams(…), cash_krw=시나리오 값 또는 config.initial_cash_krw, holdings=…, sink=self._on_exchange_event)`. 체결 대본을 `add_fill_script`로 건다.
-7. `hub = (hub_factory or 기본)(self)`. 기본 팩토리는 이 시점에 `kiwoom_agent.sim.ws_hub.WsHub`를 지연 import한다.
+7. `hub = (hub_factory or _default_hub)(self)`. `_default_hub(sim) -> HubPort`는 이 모듈의 함수다: 불린 때에 `importlib.import_module("kiwoom_agent.sim.ws_hub")`로 모듈을 읽고 `WsHub(sim, config=…, dialect=…, market=…, faults=…, journal=…, account_no=…)`를 `HubPort`로 주석한 변수에 담아 돌려준다. `from … import` 문은 함수 안에도 두지 않는다 — 같은 웨이브의 `ws_hub.py`가 아직 없으면 `mypy --follow-imports=silent`도 그 줄에서 실패한다(실측). 모듈 이름은 리터럴로 적는다(가드가 평범한 import로 검사한다).
 
 `_on_exchange_event`: 일지에 `ORDER_ACCEPTED`·`ORDER_FILL`·`CANCEL_APPLIED`를 남기고 `hub.on_exchange_event`로 넘긴다.
 
 ### 13.2 타임라인과 펌프
 
-타임라인은 `(due: datetime, prio: int, seq: int, label, action)`의 최소 힙이다. `prio`: 단계 전환 0, 시각형 결함·외부 변화 1, 틱 2, 그 밖(`call_after`·`call_at`) 3. 같은 시각이면 이 순서, 그다음 등록 순서다. 항목을 넣을 때마다 `asyncio.Event`(wake)를 켠다.
+타임라인은 `(due: datetime, prio: int, seq: int, label, action)`의 최소 힙이다. `prio`: 단계 전환 0, 시각형 결함·외부 변화 1, 틱 2, 그 밖(`call_after`·`schedule_at`) 3. 같은 시각이면 이 순서, 그다음 등록 순서다. 항목을 넣을 때마다 `asyncio.Event`(wake)를 켠다.
 
 `run()`:
 
@@ -1306,7 +1326,7 @@ HANDLERS: Final[Mapping[SimApi, Callable[[HandlerCtx], HandlerResult]]]
 - 요청 읽기: `ctx.args[Req.name] = body[Req.key]`. `Req.switch`가 없는 키가 본문에 없으면 `BAD_REQUEST`(누락). `Req.fixed`가 있으면 값이 같아야 한다(다르면 `BAD_REQUEST`). 선언되지 않은 키는 무시한다.
 - `render`(성공): `TrSpec.scalars`의 `F`마다 `result.scalars`에 그 이름이 있으면 `body[F.keys[i]] = 값`(`i`는 0. 체결가 필드만 `dialect.fills_price_key_index`), `TrSpec.extra_top`의 키는 빈 문자열, 목록 TR이면 `body[TrSpec.list_key] = [행…]`(행도 같은 규칙, `TrSpec.rows`). 값이 `str`이 아니면 `wirefmt.fmt_value(F.kind.value, 값, 스타일)` — 스타일은 `CASH`·`HOLDINGS`가 `PADDED`, 나머지가 `PLAIN`이고, 부호 있는 시세 값은 처리기가 `wirefmt.signed`로 미리 문자열을 만든다. 끝에 봉투(`spec.K_RETURN_CODE` = 0, `spec.K_RETURN_MSG` = `result.message`)를 붙인다.
 - 응답 헤더: `spec.H_API_ID`(요청 값 되돌림), `spec.H_CONT_YN`(`CONT_YES`·`CONT_NO`), `spec.H_NEXT_KEY`, `spec.H_DATE`, `spec.H_CONTENT_TYPE` = `spec.CONTENT_TYPE_JSON`. 인증 헤더는 `spec.H_AUTHORIZATION`의 값 `f"{spec.AUTH_SCHEME} {토큰}"`.
-- `check_spec_bindings()`(`SimKiwoom` 생성 때 한 번): (1) 위 16개 상수와 이 파일·`ws_hub.py`가 쓰는 `spec` 이름이 전부 있다. (2) 모든 `TrSpec`의 `required` 필드에 14.3절의 생산자가 있다. (3) 14.5절의 모든 오류 문구에서 `spec`의 정규식이 넣은 코드·한도·TR id를 그대로 뽑아낸다. (4) 시뮬레이터 전용 코드가 `spec`의 어떤 코드 집합과도 겹치지 않는다. 하나라도 어긋나면 `SimInternalError`(어느 이름인지 전부 나열). `spec.py`가 바뀌면 시뮬레이터가 조용히 어긋나지 않고 시작에서 멈춘다.
+- `check_spec_bindings()`(`SimKiwoom` 생성 때 한 번): (1) 위 16개 상수와 이 파일·`ws_hub.py`가 쓰는 `spec` 이름이 전부 있다. (2) 모든 `TrSpec`의 `required` 필드에 14.3절의 생산자가 있다. (3) 14.5절의 모든 오류 문구에서 `spec`의 정규식이 넣은 코드·한도·TR id를 그대로 뽑아내고, 접두를 붙인 `spec.PROBE_SYMBOL`(14.3절)에서 `spec.RE_SYMBOL`이 원 코드를 돌려준다. (4) 시뮬레이터 전용 코드가 `spec`의 어떤 코드 집합과도 겹치지 않는다. 하나라도 어긋나면 `SimInternalError`(어느 이름인지 전부 나열). `spec.py`가 바뀌면 시뮬레이터가 조용히 어긋나지 않고 시작에서 멈춘다.
 
 ### 14.3 TR별 내용
 
@@ -1320,17 +1340,19 @@ HANDLERS: Final[Mapping[SimApi, Callable[[HandlerCtx], HandlerResult]]]
 | `BOOK` | 종목 | `market.display_book`(6.4절. 언제나 값이 있고 `bid1 < ask1`)의 `ask1`, `ask1_qty`, `bid1`, `bid1_qty`(가격은 `signed`), `book_time`(+ `spec`이 선언한 상위 단계가 있으면 `book_levels`까지) | `BookTop` 전 필드 |
 | `MINUTE_BARS` | 종목, 분 단위 항목이 고정값 | 목록(**최신이 먼저**, 페이지 `chart_page_size`): `bar_time` = 봉의 시작 시각, `open`·`high`·`low`·`close` = `signed(값, prev_close 대비 방향)`, `volume` | `Bar(MIN_1)`의 `start_at`, OHLC, `volume` |
 | `DAILY_BARS` | 종목, 기준 일자(그 날짜 이하의 봉. 비면 오늘) | 목록(최신이 먼저): `bar_date`, OHLC(부호 없음), `volume`, `turnover_mn` = `million_krw(거래대금)` | `Bar(DAY_1)`, `turnover_krw` |
-| `INSTRUMENTS` | 시장 구분: `spec.MARKET_CODE[KOSPI]` → `market == KOSPI`인 전 종목, `MARKET_CODE[KOSDAQ]` → `KOSDAQ`, `spec.MARKET_CODE_ETF` → 종류가 `ETF`·`ETN`인 종목, 그 밖 → 빈 목록 | 목록(코드순, 페이지 `page_size`): `symbol`, `name`(`ETN`이면 `spec.NAME_ETN`을, `spac` 표시면 `NAME_SPAC`을 포함하게 한다), `prev_close`, `audit`·`state`·`warning` = `flags`를 `spec`의 어휘표(`AUDIT_FLAGS`, `STATE_FLAGS`, `WARNING_FLAGS`)에서 **거꾸로 찾은** 표기(표시가 없으면 `AUDIT_NORMAL`과 빈 `state`), `tradable`이 거짓이거나 **조회 시각에** `market.is_halted`면 `state`에 `TRADING_HALT`의 표기, `listed_on` = 거래일 − 3650일(`new_listing` 표시면 거래일) | `Instrument.symbol`, `name`, `market`, `instrument_class`, `tradable`, `flags`, `prev_close` |
+| `INSTRUMENTS` | 시장 구분: `spec.MARKET_CODE[KOSPI]` → `market == KOSPI`인 전 종목, `MARKET_CODE[KOSDAQ]` → `KOSDAQ`, `spec.MARKET_CODE_ETF` → 종류가 `ETF`·`ETN`인 종목, 그 밖 → 빈 목록 | 목록(코드순, 페이지 `page_size`): `symbol`, `name`(`ETN`이면 `spec.NAME_ETN`을, `spac` 표시면 `NAME_SPAC`을 포함하게 한다), `prev_close`, `audit`·`state`·`warning` = 종목 표시를 `spec`의 어휘표에서 **거꾸로 찾은** 표기(표 아래 주), `listed_on` = 거래일 − 3650일(`new_listing` 표시면 거래일) | `Instrument.symbol`, `name`, `market`, `instrument_class`, `tradable`, `flags`, `prev_close` |
 | `BUY` / `SELL` | 거래소 구분 = `_WIRE.order_venue`(아니면 `UNSUPPORTED`), 종목 = 6자리 원 코드, 수량 = 0으로 시작하지 않는 양의 정수 문자열(아니면 `BAD_REQUEST`), 유형 = 지정가·시장가 코드(아니면 `UNSUPPORTED`), 단가: 지정가는 양의 정수 문자열, 시장가는 `dialect.market_price_value`의 모양(14.4절) | `exchange.place`. 성공: `order_no`(+ 선언돼 있으면 거래소 구분 되돌림), 문구 = 그 쪽의 낱말(`spec.WORD_BUY`·`WORD_SELL`)**만** 든 성공 문장(반대쪽 낱말과 `WORD_CANCEL` 등 다른 동작 낱말이 들어가면 클라이언트의 동작 검사가 발화한다). 거부: `SimErr(reject.code.value)`. `faults.orders_swapped(at)`이면 `place`는 요청대로 하고 **문구만 반대쪽 낱말**을 쓴다(10.2절) | `OrderAck.broker_order_no`, `raw_action_text` |
 | `CANCEL` | 거래소 구분, 원주문번호(빈 값이면 `BAD_REQUEST`), 종목, 수량 = `_WIRE.cancel_all_qty_value`(잔량 전부) 또는 양의 정수 | `exchange.cancel`. 성공: `order_no`(취소 접수 번호), `orig_order_no`, `canceled_qty`(요청 값 그대로), 문구에 `spec.WORD_CANCEL` | `CancelAck.broker_order_no`, `orig_order_no` |
 | `CASH` | 고정 항목 | `deposit` = `deposit_krw`, `orderable` = `orderable_cash_only` = `orderable_krw`, `d2_estimated` = `deposit_krw`, `unsettled_debt` = 0 | `CashBalance` 전 필드 |
-| `HOLDINGS` | 고정 항목 | 스칼라 `total_eval`, `total_purchase`. 목록(코드순, 페이지 `page_size`, 수량 > 0): `symbol`(접두 문자 없이. 표 아래 주), `name`, `qty`, `sellable_qty`, `avg_cost` = `purchase_amount_krw // qty`, `eval_price` = `last_price` | `HoldingsSnapshot`, `Holding` 전 필드 |
+| `HOLDINGS` | 고정 항목 | 스칼라 `total_eval`, `total_purchase`. 목록(코드순, 페이지 `page_size`, 수량 > 0): `symbol`(접두 문자를 붙인다. 표 아래 주), `name`, `qty`, `sellable_qty`, `avg_cost` = `purchase_amount_krw // qty`, `eval_price` = `last_price` | `HoldingsSnapshot`, `Holding` 전 필드 |
 | `OPEN_ORDERS` | 요청 모양 = `dialect.open_orders_shape`(`spec.OPEN_ALL` + 빈 종목 / `spec.OPEN_BY_SYMBOL` + 종목), 조회 거래소(14.4절) | 목록(주문번호 내림차순, 페이지 `page_size`): `exchange.open_orders()`(외부 주문 포함)의 `order_no`, `orig_order_no`(없음), `symbol`, `qty` = `shown_qty`, `remaining_qty`, `price`(시장가면 `None`), `side_text`(`WORD_BUY`·`WORD_SELL`), `order_time`, `filled_amount` | `BrokerOrder` 전 필드(`filled_qty` = `qty − remaining_qty`) |
 | `FILLS` | 조회 거래소 | 목록(체결번호 내림차순, 페이지 `page_size`): `exchange.fills()`의 **체결 건마다 한 행**: `order_no`, `symbol`, `filled_qty` = 그 건의 수량, `fill_price` = 그 건의 가격, `order_qty` = 주문의 `shown_qty`, `remaining_qty` = **그 체결 직후의** 잔량(`shown_qty` − 그 건까지의 누적 체결량. 마지막 건의 값이 지금의 잔량이다. 같은 주문의 행들이 서로 달라져 클라이언트의 페이지 경계 중복 제거에 걸리지 않는다), `side_text`, `fee`·`tax` = 그 건의 값, `orig_order_no`(없음) | 주문번호로 합친 `BrokerFill.cum_filled_qty`, `filled_amount_krw`, `avg_price`, `fee_krw`, `tax_krw` = `SimOrder`의 누적 값 |
-| `ORDER_HISTORY` | 일자(`trade_date`가 아니면 빈 목록) | 목록(주문번호순): 그날의 모든 주문 기록(취소 기록·외부 주문·만료 포함): `order_no`, `symbol`(접두 문자 없이), `qty`, `remaining_qty`, `filled_qty`, `price`, `fill_price`, `orig_order_no`, `side_text`, `change_text`(취소 기록이면 `WORD_CANCEL`), `order_time`(`wirefmt.hh_mm_ss` — 클라이언트는 두 시각 표기를 모두 읽어야 한다) | `BrokerOrder`(`is_cancel_or_modify` 포함) |
+| `ORDER_HISTORY` | 일자(`trade_date`가 아니면 빈 목록) | 목록(주문번호순): 그날의 모든 주문 기록(취소 기록·외부 주문·만료 포함): `order_no`, `symbol`(접두 문자를 붙인다), `qty`, `remaining_qty`, `filled_qty`, `price`, `fill_price`, `orig_order_no`, `side_text`, `change_text`(취소 기록이면 `WORD_CANCEL`), `order_time`(`wirefmt.hh_mm_ss` — 클라이언트는 두 시각 표기를 모두 읽어야 한다) | `BrokerOrder`(`is_cancel_or_modify` 포함) |
 | `ACCOUNT_IDENTITY` | — | `account_no` = `[account].account_no` | `AccountIdentity.fingerprint` |
 
-종목 접두 문자: 실제 서버는 계좌 TR 행의 종목 코드 앞에 한 글자를 붙인다고 알려져 있지만, 그 글자는 `spec.py`가 이름으로 내보내지 않는 와이어 값이라 시뮬레이터는 붙이지 않는다(클라이언트의 제거 로직은 `broker`의 코덱 단위 테스트가 맡는다. 21절 A-01).
+종목 표시(`INSTRUMENTS`): 표시 집합은 `flags`에서 `new_listing`·`spac`(표의 `listed_on`·`name`으로 나간다)을 뺀 것이고, `tradable`이 거짓이거나 **조회 시각에** `market.is_halted`면 `TRADING_HALT`를 더한다. `state` = `STATE_FLAGS`에 있는 것 전부(표 순서, `STATE_SEPARATOR`로 잇는다. 없으면 빈 값). `audit` = `AUDIT_FLAGS` 순서로 처음 맞는 것(없으면 `AUDIT_NORMAL`). `warning` = `WARNING_FLAGS`에서 값이 집합에 든 첫 키, 없으면 값이 `None`인 키다(빈 값이 아니라 그 키를 보낸다. 클라이언트는 이 항목을 값 전체로 견준다).
+
+종목 접두 문자: `HOLDINGS`와 `ORDER_HISTORY`의 행은 종목 코드 앞에 종류 한 글자가 붙는다(`broker.md` 3.3절의 표시와 같다). 종목이 `ETN`이면 `spec.SYMBOL_PREFIX_ETN`, 그 밖에는 `spec.SYMBOL_PREFIX_STOCK`이다(유니버스에 ELW는 없다). 15.4절 `ORDER` 프레임의 `symbol` 값도 같은 규칙이다(`ws_hub.py`가 자기 파일에서 한 줄로 만든다). `OPEN_ORDERS`·`FILLS`·시세 TR과 그 밖의 프레임에는 붙이지 않고, 거래소 접미(`SYMBOL_SUFFIX_*`)는 어디에도 붙이지 않는다. 클라이언트가 접두를 떼지 못하면 계약 오류나 첫 대사의 차이로 드러난다. 요청의 종목은 언제나 접두 없는 6자리다(접두가 붙어 오면 모르는 종목이다).
 
 보고되는 쪽: `reported_side(order) = 반대쪽 if faults.orders_swapped(order.accepted_at) else order.side`. 미체결·체결·주문 내역의 `side_text`와 15.4절의 주문 프레임이 이 값을 쓴다(평소에는 `order.side`와 같다).
 
@@ -1354,7 +1376,7 @@ HANDLERS: Final[Mapping[SimApi, Callable[[HandlerCtx], HandlerResult]]]
 | `token_expires_tz` | `TOKEN_ISSUE` | 만료 시각을 KST로 표기 | UTC로 표기(실제 만료 순간은 같다) |
 | `expired_token_signal` | `error_response(TOKEN_EXPIRED)` | `body_code` | `top_code`·`http_401`(14.5절). 결함 `token_expire`의 `signal`이 방언 값보다 우선 |
 | `paging_first_request` | 연속 조회 1번 | 첫 요청에 헤더 필수 | 첫 요청에 헤더 금지 |
-| `market_price_value` | `BUY`·`SELL`의 시장가 단가 | 키가 있고 빈 문자열 | `zero`: 0으로 읽히는 문자열. `omit`: 키 없음 |
+| `market_price_value` | `BUY`·`SELL`의 시장가 단가 | 키가 있고 빈 문자열 | 값이 `spec.MARKET_PRICE_LITERALS[이 필드의 값]`과 같아야 한다(기본 `empty`도 같은 표다). 그 값이 `None`이면(`omit`) 키가 없어야 한다 |
 | `fills_price_key_index` | `FILLS` | 체결가를 첫 번째 키로 | 두 번째 키로(첫 번째 키는 응답에 없다) |
 | `open_orders_shape` | `OPEN_ORDERS` | 전 종목 모양만 | 종목별 모양만(그 종목 행만 돌려준다) |
 | `query_venue` | `OPEN_ORDERS`·`FILLS`의 조회 거래소 | 비어 있지 않은 값은 다 받는다 | `_WIRE.query_venue_code`(통합 값)를 `BAD_REQUEST`로 거부 |
@@ -1450,7 +1472,7 @@ PING 주기, 끊는 순서, 등록 간격 문턱, WS 오류 코드는 **시뮬�
 | `FrameType` | 언제 | 값 | 왕복 대상 |
 |---|---|---|---|
 | `TICK` | `push_market`의 체결마다, 그 종목을 등록한 세션에 | `price` = `signed(가격, prev_close 대비 방향)`, `time` = 체결 시각, `change_pct` = `rate2`, `cum_volume` | `Quote.price`, `change_pct`, `volume`, `at` |
-| `BOOK` | 같은 때, 호가가 있고 직전에 보낸 것과 (가격·잔량이) 달라졌을 때만 | `ask1`, `bid1`(`signed`), `ask1_qty`, `bid1_qty`, `time`(+ 선언된 상위 단계) | `BookTop` |
+| `BOOK` | `TICK`과 같은 때, 그 바로 뒤에. **직전과 값이 같아도 보낸다**. `market.book(symbol, at)`이 `None`일 때(VI·정지·종가 단일가)만 없다 | `ask1`, `bid1`(`signed`), `ask1_qty`, `bid1_qty`, `time` = 그 틱의 시각(+ 선언된 상위 단계) | `BookTop` |
 | `SESSION` | 단계 전환 넷(`OPENING_AUCTION`, `CONTINUOUS`, `CLOSING_AUCTION`, `POST_CLOSE` 진입) | `code` = `spec.SESSION_CODE_PHASE`에서 그 단계로 가는 첫 코드, `time` | `SessionEvent.phase`, `code`, `exchange_time` |
 | `VI` | VI 시작, 해제(`release_frame`이 거짓이면 해제는 보내지 않는다) | `symbol`, `time` = 사건 시각, `release_time` = 시작 프레임은 해제 **예정** 시각(`start_at + duration_s`. 실제 해제는 무작위 연장과 격자 올림만큼 늦다), 해제 프레임은 그 시각 자신, `kind` = 빈 값(발동·해제를 구분하는 값은 `spec.py`에 이름이 없다. 21절) | `ViEvent.symbol`, `release_at`(클라이언트는 발동·해제를 구분하지 못한다: 두 프레임 모두 "`release_at`까지 보류"로 읽힌다) |
 | `ORDER` | `OrderAccepted` / `OrderFilled` / `OrderCanceled` | 아래 표 | `OrderEvent` |
@@ -1461,7 +1483,7 @@ PING 주기, 끊는 순서, 등록 간격 문턱, WS 오류 코드는 **시뮬�
 | 논리 이름 | 접수 | 체결 | 취소 확인 |
 |---|---|---|---|
 | `order_no` / `orig_order_no` | 주문번호 / 없음 | 같음 | 취소 기록의 번호 / 원주문번호 |
-| `account`, `symbol`, `time` | 계좌번호, 종목, 사건 시각 | 같음 | 같음 |
+| `account`, `symbol`, `time` | 계좌번호, 종목(접두 문자를 붙인다. 14.3절), 사건 시각 | 같음 | 같음 |
 | `side_code` | `reported_side`(14.3절)의 `spec.WS_SIDE_BUY`·`WS_SIDE_SELL` | 같음 | 원주문의 것 |
 | `kind_text` | 그 쪽의 낱말(`WORD_BUY`·`WORD_SELL`) | 같음 | 쪽 낱말 + `WORD_CANCEL` |
 | `status_text` | "접수"를 뜻하는 문구(`spec.WS_STATUS_FILLED`를 포함하지 않는다) | `WS_STATUS_FILLED` | "확인"을 뜻하는 문구(포함하지 않는다) |
@@ -1474,12 +1496,16 @@ PING 주기, 끊는 순서, 등록 간격 문턱, WS 오류 코드는 **시뮬�
 
 보내는 순서와 묶기:
 
-1. `push_market`은 세션마다 종목 코드순으로 `TICK` 항목, 이어서 (바뀌었으면) `BOOK` 항목을 모은다. 항목마다 `faults.ws_push(frame=…, symbol=…)`를 먼저 적용한다(버림·중복·지연). 남은 항목을 `ws_frame_batch_max`개씩 한 프레임으로 묶는다(클라이언트는 배열을 순회해야 한다).
+1. `push_market`은 세션마다 종목 코드순으로 `TICK` 항목, 이어서 그 종목의 `BOOK` 항목을 모은다(그 세션이 등록한 타입만). 항목마다 `faults.ws_push(frame=…, symbol=…)`를 먼저 적용한다(버림·중복·지연). 남은 항목을 `ws_frame_batch_max`개씩 한 프레임으로 묶는다(클라이언트는 배열을 순회해야 한다).
 2. `ORDER`·`BALANCE`·`SESSION`·`VI`는 항목 하나짜리 프레임으로, 사건이 온 순서대로 보낸다. 계좌 프레임은 그 타입을 등록한 모든 `LIVE` 세션에 간다(계좌는 하나다).
 3. `push_delay`된 프레임은 `host.call_after`로 나중에 큐에 넣는다. `ws_silent` 창에서는 큐에 넣지 않고 버린다.
 4. 일지: `ORDER`·`BALANCE`·`SESSION`·`VI`는 `WS_PUSH` 행, `TICK`·`BOOK`은 계수기(`push_tick`, `push_book`)만.
 
 외부 주문(`external=True`)의 사건도 같은 프레임으로 나간다(클라이언트가 모르는 주문번호의 프레임 — F19).
+
+**시세·호가의 주기(보장)**: 연속 매매 구간에 등록된 종목은 `tick_interval_s`(기본 5초)마다 `TICK`과 `BOOK`을 한 번씩 함께 받는다. 그러므로 등록 뒤 첫 틱을 받고 나면 클라이언트가 가진 시세와 호가의 나이(받은 시각 기준)는 어느 순간에도 `tick_interval_s`를 넘지 않는다(등록할 때 현재 값을 따로 보내지는 않는다. 가속 시계에서는 이벤트 루프의 지연이 배속만큼 커져 조금 넘을 수 있다). 예외는 넷이다: VI·정지 창(체결도 호가도 없다), 거래량이 0인 틱(기본 유니버스에는 없다. 18.1절의 테스트가 지킨다), 결함 창(`feed_freeze`, `ws_silent`, `push_drop`, `push_delay`), 연결이 없는 동안. 누가 여기에 기대는지는 21절 A-13에 있다.
+
+비용(실측, CPU 시간. 서버의 호가 계산·직렬화 + 클라이언트의 해석·모델 생성): 호가를 값이 바뀔 때만 보낼 때보다 하루에 감시 14종목(`quiet_day`)이 약 0.7초, 44종목(`demo_day`)이 약 3초 더 든다(호가 항목은 각각 약 1만 → 6만 4천, 4만 4천 → 20만 개). 가상 하루의 실제 시간 상한(`testing.md`의 `DAYRUN_MAX_WALL_S`) 안에서 감당한다.
 
 ## 16. 번들 시나리오 (`sim/scenarios/*.toml`)
 
@@ -1542,7 +1568,7 @@ at = "11:00:00"
 3. 역할 종목(`$target`, `$other`, `$third`, `$near_limit`)과 국면 대용 ETF는 `noise_pct = 0`, `beta_pct = 0`이다. 가격이 seed와 무관하게 대본(갭 + `ramp`)만 따르므로 테스트가 시각과 가격을 정확히 기대할 수 있다. seed는 거래량 잡음과 나머지 종목에만 작용한다.
 4. 역할 종목의 `prev_close`·`adv_krw`는 `[[instrument]]`로 **명시**한다(시드 순서나 프로파일 표가 바뀌어도 아래 검산이 유지된다).
 5. `[sim] universe_max = 10`: 시드의 앞 10행(전부 끝자리 0인 주식. 21절 A-03) + 국면 대용 2 + 시뮬 전용 2. 후보 수가 `AGENT_SHORTLIST_SIZE`(12)를 넘지 않아 순위 컷이 역할 종목을 밀어내지 않는다.
-6. 늦은 개장일(`D_LATE_OPEN`)에는 모든 경로 시각이 한 시간 밀린다(6.2절 3번). 결함·외부 변화·체결 대본의 시각은 밀리지 않는다. 휴장일에는 체결도 프레임도 없고 주문은 `MARKET_CLOSED`다.
+6. 늦은 개장일(`D_LATE_OPEN`)에는 모든 경로 시각이 한 시간 밀린다(6.2절 3번). 결함·외부 변화·체결 대본·운영자 행동·LLM 대본의 시각은 밀리지 않는다. 휴장일에는 체결도 프레임도 없고 주문은 `MARKET_CLOSED`다.
 
 `quiet_day`의 내용(`[scenario] name = "quiet_day"`, `title_ko = "조용한 날"`, `[sim] universe_max = 10`, `[roles]`는 기본값이라 적지 않는다):
 
@@ -1627,7 +1653,7 @@ at = "11:00:00"
 
 `demo_day`도 `DAY_MIN_ROUND_TRIPS`(1건)와 I1~I14를 만족해야 한다. 결함 넷은 모두 "주입됨"으로 표시되어 예절 감사가 깨끗하다.
 
-기본 설정(`APPROVAL_MODE=auto`)에서 이 시나리오가 화면에 보장하는 것: 보유 포지션(09:30~11:10 무렵, 13:10~14:13 무렵), 주문·체결이 있는 의도(진입 2, 보호 청산 2), 사이클마다의 판단 기록. **대기 중인 승인은 시나리오가 만들 수 없다**(trader 설정이다). 실행 환경이 `APPROVAL_MODE=manual_above`나 `manual`을 주면 두 이야기의 진입 제안이 승인 요청이 되고, 승인되지 않으면 `APPROVAL_TTL_S` 뒤 만료되어 그 제안의 진입은 없다(가격 경로는 승인과 무관하게 흐른다. 첫 이야기의 진입 조건은 09:30~10:40, 둘째는 13:10~14:00의 사이클에서 성립한다). 21절 A-12.
+기본 설정(`APPROVAL_MODE=auto`)에서 이 시나리오가 화면에 보장하는 것: 보유 포지션(09:30~11:10 무렵, 13:10~14:13 무렵), 주문·체결이 있는 의도(진입 2, 보호 청산 2), 사이클마다의 판단 기록. **이 시나리오에는 대기 중인 승인이 없다**: 승인 방식을 `manual`로 바꾸는 것은 `[[operator]]`의 `approve`·`deny` 행인데(4.1절 재생 규칙 3번) `demo_day`에는 그런 행이 없고, `sim day`는 `APPROVAL_MODE`를 프로세스 환경에서 읽지 않는다(`testing.md` 7.1.2절). `Harness`의 `settings`처럼 설정을 직접 주는 실행이 `APPROVAL_MODE=manual_above`나 `manual`을 쓰면 두 이야기의 진입 제안이 승인 요청이 되고, 승인되지 않으면 `APPROVAL_TTL_S` 뒤 만료되어 그 제안의 진입은 없다(가격 경로는 승인과 무관하게 흐른다. 첫 이야기의 진입 조건은 09:30~10:40, 둘째는 13:10~14:00의 사이클에서 성립한다). 21절 A-12.
 
 ## 17. 실패 처리
 
@@ -1664,12 +1690,12 @@ F는 아키텍처 16절의 행이다. 시뮬레이터 자신의 실패는 "조�
 | 파일(조리법) | 사례: 단언 |
 |---|---|
 | `test_config.py` (P) | `test_from_settings_reads_sim_settings`: `SIM_*` 6개와 `AGENT_REGIME_PROXIES`가 필드로 온다 · `test_with_overrides_collects_problems`: 모르는 이름·타입·범위 오류 셋이 한 `ConfigError`에 · `test_dialect_names`: `DIALECTS`의 키 = 아키텍처 14.2절의 13개, 각 방언이 기본과 다른 필드 = 3.3절 표 · `test_dialect_client_settings_valid`: `DIALECT_CLIENT_SETTINGS`의 키 집합 = `DIALECTS`의 키, 값을 `make_settings(**값)`에 넣어 검증 통과 · `test_rng_stream_stable`: 같은 `(seed, name)` → 같은 수열, 이름이 다르면 다르다, 첫 값 골든 · `test_stable_u64_golden` · `test_api_lane_total`: `SimApi` 16개 전부에 차선 |
-| `test_scenario.py` (P) | `test_unknown_table_or_key_rejected` · `test_all_problems_collected`(오류 3개 → `problems` 3개) · `test_time_pct_rate_parsing`: `"09:10"`·`"09:10:05"`, `"0.0035"` → 3500 ppm, `"0.00355"` → 오류 · `test_roles_default_and_override`, `test_role_value_cannot_be_role` · `test_extends_merge`(`tmp_path` 파일): 단일 표 키 단위, `[[instrument]]`는 `symbol`로 병합, 같은 `id` 대체, `disabled` 삭제, 깊이 4·순환 → 오류, `name`·`title_ko` 비상속 · `test_default_ids`(`p1`, `f1`, …) · `test_fault_kind_and_params_checked` · `test_fill_step_needs_exactly_one_of_qty_pct` · `test_external_delta_exclusive` · `test_digest_stable_and_sensitive` · `test_load_by_path_and_unknown_name`(문구에 번들 이름 목록) |
+| `test_scenario.py` (P) | `test_unknown_table_or_key_rejected` · `test_all_problems_collected`(오류 3개 → `problems` 3개) · `test_time_pct_rate_parsing`: `"09:10"`·`"09:10:05"`, `"0.0035"` → 3500 ppm, `"0.00355"` → 오류 · `test_roles_default_and_override`, `test_role_value_cannot_be_role` · `test_extends_merge`(`tmp_path` 파일): 단일 표 키 단위, `[[instrument]]`는 `symbol`로 병합, 같은 `id` 대체, `disabled` 삭제, 깊이 4·순환 → 오류, `name`·`title_ko` 비상속 · `test_default_ids`(`p1`, `f1`, …) · `test_fault_kind_and_params_checked` · `test_fill_step_needs_exactly_one_of_qty_pct` · `test_external_delta_exclusive` · `test_operator_fields_by_action`(`symbol`·`within_s`는 `approve`·`deny`에서만, `reason`은 `resume`·`reset`에서 오류) · `test_digest_stable_and_sensitive` · `test_load_by_path_and_unknown_name`(문구에 번들 이름 목록) |
 | `test_scenario_model.py` (V) | `test_step_by_call_then_time` · `test_non_candidate_entry_dropped_and_noted` · `test_every_holding_gets_action`(대본에 없는 보유 → `HOLD`) · `test_latency_uses_clock`(가상 시간이 `latency_s`만큼 흐른다) · `test_timeout_when_latency_exceeds_deadline` · `test_non_ok_status_returned` · `test_no_step_uses_fallback_or_default_hold` · `test_model_call_shape`(`provider="script"`, 버전은 `core.about`의 값) |
-| `test_universe.py` (P) | `test_tick_table_boundaries`(표 기반: 1,999·2,000·4,995·5,000·19,990·20,000·49,950·50,000·199,900·200,000·499,500·500,000 / ETF 1,995·2,000) · `test_next_down_at_boundary`(2,000 → 1,999) · `test_price_limits`(152,000 → (106,400, 197,600); 12,480 → (8,740, 16,220)) · `test_aliases`: 끝자리 0 주식 `@S`, 그 밖 `@R`, 국면 대용 `@P1`·`@P2`(ETF), 시뮬 전용 `@X01`·`@X02` · `test_profiles_cycle_and_scale` · `test_instrument_override_validation`(틱에 안 맞는 `prev_close` → `ScenarioError`) · `test_resolve_scenario`(`$역할`·`@별칭`·코드, 못 풀면 오류) · `test_packaged_seed_supports_bundled_scenarios`: 실제 시드 파일의 앞 10행이 끝자리 0인 6자리 코드다(A-03의 감시) |
+| `test_universe.py` (P) | `test_tick_table_boundaries`(표 기반: 1,999·2,000·4,995·5,000·19,990·20,000·49,950·50,000·199,900·200,000·499,500·500,000 / ETF 1,995·2,000) · `test_next_down_at_boundary`(2,000 → 1,999) · `test_price_limits`(152,000 → (106,400, 197,600); 12,480 → (8,740, 16,220)) · `test_aliases`: 끝자리 0 주식 `@S`, 그 밖 `@R`, 국면 대용 `@P1`·`@P2`(ETF), 시뮬 전용 `@X01`·`@X02` · `test_profiles_cycle_and_scale` · `test_instrument_override_validation`(틱에 안 맞는 `prev_close`, `flags`의 `preferred`·`other` → `ScenarioError`) · `test_resolve_scenario`(`$역할`·`@별칭`·코드, 못 풀면 오류) · `test_packaged_seed_supports_bundled_scenarios`: 실제 시드 파일의 앞 10행이 끝자리 0인 6자리 코드다(A-03의 감시) |
 | `test_market_session.py` (P) | `test_phase_table`(6.1절 표의 경계마다) · `test_closed_on_weekend_and_closed_days`(`D_SAT`, `D_HOLIDAY`) · `test_late_open`(`D_LATE_OPEN`: 개장 10:00, `n_ticks` = 3,840) · `test_grid_roundtrip`(`grid_index(grid_instant(k)) == k`) |
-| `test_market_tape.py` (P) | `test_same_seed_same_tape` · `test_generation_order_independent` · `test_all_prices_on_tick_within_limits`(기본 유니버스 전부) · `test_noise_zero_follows_script`(`noise_pct = 0`: 시가 152,500, `ramp` 끝 가격 정확) · `test_ramp_split_and_jump_single_tick` · `test_jump_exempt_from_vi_and_resets_refs` · `test_volume_curve_sums_to_one`, `test_noise_scale_zero_volume_exact` · `test_paths_shift_on_late_open` · `test_dynamic_vi`(5초에 +4% `ramp` → `dynamic` 창, 창 안 체결 없음, 끝에 합산 거래량의 단일가 1건) · `test_static_vi` · `test_scripted_vi_exact_duration_and_pct` · `test_halt_window`(체결 없음, `is_halted`, `HALT_START`·`HALT_END` 사건) · `test_limit_clamp`(+40% → 상한가) |
-| `test_market_views.py` (P) | `test_book_tick_rule`(오른 뒤·변화 전: `ask1 == last`; 내린 뒤: `bid1 == last`) · `test_passive_bid_below_last_while_non_decreasing` · `test_book_none_in_vi_halt_auction` · `test_display_book_always_valid`(`bid1 < ask1`, 개장 전·VI·장 종료 뒤) · `test_depth_changes_per_minute_only` · `test_minute_bars`(시작 시각 기준, 단일가가 개장·종료 분에, 당일만) · `test_day_stat_matches_bruteforce` · `test_history_dates_skip_closed_days`(`trade_date = D_LATE_OPEN`의 마지막 일봉이 2026-12-30) · `test_history_shapes_golden`: `breakout_base`(152,000 → 20일 고가 152,700, RSI 60.8 ± 0.2, ATR 1.76% ± 0.03), `pullback_base`(20일 고가 156,600, RSI 49.1 ± 0.2, ATR 1.89% ± 0.03) — 지표는 테스트 파일 안의 작은 Wilder 구현으로 계산 · `test_events_between_and_first_time` |
+| `test_market_tape.py` (P) | `test_same_seed_same_tape` · `test_generation_order_independent` · `test_all_prices_on_tick_within_limits`(기본 유니버스 전부. 같은 테이프에서 VI·정지 창 밖의 연속 매매 틱마다 거래량이 1 이상인 것도 단언한다 — 15.4절의 주기 보장이 여기에 기댄다) · `test_noise_zero_follows_script`(`noise_pct = 0`: 시가 152,500, `ramp` 끝 가격 정확) · `test_ramp_split_and_jump_single_tick` · `test_jump_exempt_from_vi_and_resets_refs` · `test_volume_curve_sums_to_one`, `test_noise_scale_zero_volume_exact` · `test_paths_shift_on_late_open` · `test_dynamic_vi`(5초에 +4% `ramp` → `dynamic` 창, 창 안 체결 없음, 끝에 합산 거래량의 단일가 1건) · `test_static_vi` · `test_scripted_vi_exact_duration_and_pct` · `test_halt_window`(체결 없음, `is_halted`, `HALT_START`·`HALT_END` 사건) · `test_limit_clamp`(+40% → 상한가) |
+| `test_market_views.py` (P) | `test_book_tick_rule`(오른 뒤·변화 전: `ask1 == last`; 내린 뒤: `bid1 == last`) · `test_passive_bid_below_last_while_non_decreasing` · `test_book_none_in_vi_halt_auction` · `test_display_book_always_valid`(`bid1 < ask1`, 개장 전·VI·장 종료 뒤) · `test_depth_changes_per_minute_only`(가격이 그대로인 같은 분의 두 틱: 단계는 같고 `at`은 각자의 시각) · `test_minute_bars`(시작 시각 기준, 단일가가 개장·종료 분에, 당일만) · `test_day_stat_matches_bruteforce` · `test_history_dates_skip_closed_days`(`trade_date = D_LATE_OPEN`의 마지막 일봉이 2026-12-30) · `test_history_shapes_golden`: `breakout_base`(152,000 → 20일 고가 152,700, RSI 60.8 ± 0.2, ATR 1.76% ± 0.03), `pullback_base`(20일 고가 156,600, RSI 49.1 ± 0.2, ATR 1.89% ± 0.03) — 지표는 테스트 파일 안의 작은 Wilder 구현으로 계산 · `test_events_between_and_first_time` |
 
 ### 18.2 W2-06
 
@@ -1700,25 +1726,25 @@ F는 아키텍처 16절의 행이다. 시뮬레이터 자신의 실패는 "조�
 
 | 파일(조리법) | 사례: 단언 |
 |---|---|
-| `test_core_assembly.py` (P) | `test_build_sim_from_settings`(이름·경로 시나리오, 방언, 현금 = `SIM_INITIAL_CASH_KRW`) · `test_scenario_overrides_and_account_rates` · `test_roles_resolved`(`role("target")` = 코드, 모르는 역할 `KeyError`) · `test_bad_scenario_is_scenario_error`(풀리지 않는 참조, 모르는 결함 매개변수) · `test_no_time_read_in_init`(시계 가짜의 `now` 호출 0회) · `test_structural_protocols`(`SimKiwoom`이 `SimBackend`·`Timeline`·`HubHost`를, `Market`·`SimInstrument`·`BookSnap`·`Print`가 `exchange`의 뷰를, `scenario.FaultSpec`이 `FaultSpecLike`를 만족 — `runtime_checkable`이 아니므로 멤버 이름 집합으로 확인) |
+| `test_core_assembly.py` (P) | `test_build_sim_from_settings`(`hub_factory`는 `FakeHub`. `SIM_SCENARIO`는 `tmp_path`에 쓴 TOML의 **경로**, 방언, 현금 = `SIM_INITIAL_CASH_KRW`. 번들 이름은 W3-03의 파일이 있어야 하므로 18.5절이 본다) · `test_default_hub_is_loaded_lazily`(`sys.modules`에 `WsHub`만 가진 가짜 모듈을 `monkeypatch.setitem`으로 넣는다: `hub_factory` 없이 만들면 그 클래스가 15.1절 생성자의 인자 이름 그대로 불린다) · `test_scenario_overrides_and_account_rates` · `test_roles_resolved`(`role("target")` = 코드, 모르는 역할 `KeyError`) · `test_bad_scenario_is_scenario_error`(풀리지 않는 참조, 모르는 결함 매개변수) · `test_no_time_read_in_init`(시계 가짜의 `now` 호출 0회) · `test_structural_protocols`(`SimKiwoom`이 `SimBackend`·`Timeline`을, `Market`·`SimInstrument`·`BookSnap`·`Print`가 `exchange`의 뷰를, `scenario.FaultSpec`이 `FaultSpecLike`를 만족 — `runtime_checkable`이 아니므로 멤버 이름 집합으로 확인. `HubHost`는 `ws_hub`를 import하지 않고 15.1절의 이름 여섯 `now`, `monotonic`, `call_after`, `token_error`, `token_key`, `error_reply`를 테스트에 적어 견준다) |
 | `test_core_pump.py` (V) | `test_run_twice_raises`, `test_stop_idempotent_and_closes_hub` · `test_phase_events_at_instants` · `test_ticks_only_for_interested_symbols` · `test_timeline_order_same_instant`(prio 0 < 1 < 2 < 3, 그다음 등록 순서) · `test_past_script_items_dropped_with_note` · `test_token_expire_and_repeat_after_issue` · `test_quota_limit_window_restores` · `test_external_holding_pct_and_note_when_zero` · `test_close_expires_orders` · `test_item_exception_fails_run`(`SimInternalError`) · `test_same_inputs_same_digest`(같은 호출 순서 두 번 → `digest()` 같음) |
 | `test_core_http.py` (V) | 13.3절 순서: `test_unknown_path_404`, `test_unknown_api` · `test_before_faults_not_processed`(주문 0건) · `test_auth_before_quota_before_dispatch` · `test_quota_reject_journaled_with_injected_flag` · `test_after_faults_processed`(`drop_response`: 주문은 접수됨) · `test_drop_response_process_after_ms` · `test_delay_adds_to_latency` · `test_abandoned_when_cancelled`(상태는 반영, 일지 `HTTP_ABANDONED`) · `test_date_header_is_virtual_time` · `test_handler_exception_500_and_run_fails` · `test_received_orders_view`(수락·거부·유실·`not_sent` 제외·외부 주문) · `test_issued_token_values_not_in_journal` |
-| `test_rest_handlers.py` (V) | TR마다(16개) "요청 → 응답의 논리 이름 → 값"을 `spec.TR`로 되읽어 시뮬레이터 상태와 비교(왕복 대상, 14.3절 표) · `test_book_always_four_values` · `test_minute_bars_newest_first_bar_start` · `test_instruments_market_filter_and_halt_state`(정지 창 안에서만 정지 표기) · `test_order_request_validation`(거래소·유형·수량 형식·시장가 단가 모양) · `test_cancel_all_qty_value` · `test_fills_one_row_per_fill_and_sums` · `test_open_orders_shown_qty_after_partial_cancel` · `test_order_history_includes_cancel_external_expired` · `test_paging`(첫 요청 헤더 규칙, 다음 키 왕복, 다른 TR의 키 → `BAD_REQUEST`, 끝 표시) · `test_orders_swapped_reports_opposite`(상태는 요청대로, 문구·`side_text`만 반대) |
+| `test_rest_handlers.py` (V) | TR마다(16개) "요청 → 응답의 논리 이름 → 값"을 `spec.TR`로 되읽어 시뮬레이터 상태와 비교(왕복 대상, 14.3절 표) · `test_book_always_four_values` · `test_minute_bars_newest_first_bar_start` · `test_instruments_market_filter_and_halt_state`(정지 창 안에서만 정지 표기) · `test_instrument_vocab_round_trip`(`STATE_FLAGS`의 표시 하나씩, 전부, 빈 집합 → 세 항목 → `spec`의 표로 되읽으면 같은 집합. 표시가 없을 때도 `warning`은 빈 값이 아니다) · `test_account_rows_prefix_symbol`(`HOLDINGS`·`ORDER_HISTORY` 행만 접두가 붙고 `ETN`은 다른 글자다. `spec.RE_SYMBOL`의 둘째 그룹 = 원 코드. `OPEN_ORDERS`·`FILLS`는 원 코드 그대로) · `test_order_request_validation`(거래소·유형·수량 형식·시장가 단가 모양) · `test_cancel_all_qty_value` · `test_fills_one_row_per_fill_and_sums` · `test_open_orders_shown_qty_after_partial_cancel` · `test_order_history_includes_cancel_external_expired` · `test_paging`(첫 요청 헤더 규칙, 다음 키 왕복, 다른 TR의 키 → `BAD_REQUEST`, 끝 표시) · `test_orders_swapped_reports_opposite`(상태는 요청대로, 문구·`side_text`만 반대) |
 | `test_rest_dialects.py` (V) | 방언 12개 각각: 기본과 다른 지점이 14.4절 표대로다(표 기반) · 요청 모양 방언은 **양방향 엄격**(`paging_omit`에 헤더를 보내면 `BAD_REQUEST`, 기본에 안 보내면 `BAD_REQUEST`; `market_price_zero`, `open_orders_alt`, `venue_krx_only`, `token_with_api_id`도 같다) · `test_rc_string_everywhere` · `test_err_http200` · `test_token_utc_same_instant` · `test_limits_strict_all_one` |
 | `test_rest_errors.py` (P) | `SimErr`마다 `error_response`의 HTTP 상태·본문을 `spec`의 정규식·코드 집합으로 되읽는다 · `test_expired_signal_three_shapes` · `test_quota_text_carries_limit_and_api` · `test_sim_codes_distinct`(`SIM_REJECT_CODES`·`SIM_WS_CODES`의 값이 서로 다르고 `spec`의 코드 집합과 겹치지 않는다) · `test_reject_code_of` · `test_check_spec_bindings_passes`, `test_check_spec_bindings_reports_all`(monkeypatch로 `spec`의 이름 하나를 지우면 그 이름이 문구에) |
-| `test_shared_names.py` (P) | `{k.value for k in FaultKind} == scenario.FAULT_KINDS` · `RejectCode` 값 ⊂ `SimErr` 값이고 이름이 같다 · `ExchangeParams`의 기본값 = `SimConfig`의 같은 이름 기본값 · `quota`·`faults`·`journal`이 받는 `api` 문자열 = `SimApi` 값 · `API_LANE[a]` = 그 TR의 `spec.TR[…].lane` · `API_LANE`의 차선별 TR 수(`AUTH` 2, `QUOTE` 5, `ORDER` 3, `ACCOUNT` 6) |
-| `test_spec_binding.py` (P) | `sim/*.py` 전부의 AST에서 문자열 상수를 모아 `spec.ALL_WIRE_NAMES`와의 교집합에서 `spec`이 선언한 논리 이름(`F.name`, `Req.name`, FID 표의 키 — 와이어 키와 글자가 같을 수 있다)을 뺀 것이 비어 있다 · `sim/` 안에서 `broker.kiwoom`의 import는 `spec`뿐이고 `rest_handlers.py`·`ws_hub.py`·`config.py`·`front_server.py`에만 있다 · `float` 리터럴은 `market.py`에만 있다(2.6절) |
+| `test_shared_names.py` (P) | `{k.value for k in FaultKind} == scenario.FAULT_KINDS` · `SimDialect.market_price_value`의 선택지 = `spec.MARKET_PRICE_LITERALS`의 키 · `RejectCode` 값 ⊂ `SimErr` 값이고 이름이 같다 · `ExchangeParams`의 기본값 = `SimConfig`의 같은 이름 기본값 · `quota`·`faults`·`journal`이 받는 `api` 문자열 = `SimApi` 값 · `API_LANE[a]` = 그 TR의 `spec.TR[…].lane` · `API_LANE`의 차선별 TR 수(`AUTH` 2, `QUOTE` 5, `ORDER` 3, `ACCOUNT` 6) |
+| `test_spec_binding.py` (P) | `sim/*.py`를 **파일마다 한 사례**로(매개변수 id = 파일 이름) 검사한다. 환경 변수 `CHECK_OWN`이 있으면(`scripts/check.sh --own`) 그 경로에 들지 않은 파일의 위반은 가드처럼 `note:` 줄로 찍기만 한다(`testing.md` 3.4절의 자기 범위 판정. 구문 오류도 그 파일의 위반이다): 같은 웨이브의 `ws_hub.py`는 없거나 반쯤 쓰였을 수 있고 그 사례는 W3-03의 수용이다(19절). AST에서 문자열 상수를 모아 `spec.ALL_WIRE_NAMES`와의 교집합에서 `spec`이 선언한 논리 이름(`F.name`, `Req.name`, FID 표의 키 — 와이어 키와 글자가 같을 수 있다)을 뺀 것이 비어 있다 · `sim/` 안에서 `broker.kiwoom`의 import는 `spec`뿐이고 `rest_handlers.py`·`ws_hub.py`·`config.py`·`front_server.py`에만 있다 · `float` 리터럴은 `market.py`에만 있다(2.6절) |
 
 ### 18.5 W3-03
 
-허브 테스트는 가짜 `HubHost`(`FakeHost`: 수동 시계, `call_after` 목록, 토큰 표, `error_reply` 고정 값)와 실물 `Market`·`FaultPlan`·`Journal`을 쓴다. 프레임은 `spec`의 키·FID 표로 되읽는다.
+허브 테스트는 가짜 `HubHost`(`FakeHost`: 수동 시계, `call_after` 목록, 토큰 표, `error_reply` 고정 값)와 실물 `Market`·`FaultPlan`·`Journal`을 쓴다. 프레임은 `spec`의 키·FID 표로 되읽는다. W3-02의 파일을 import하는 시험은 `test_bundled_with_real_core` 하나뿐이다.
 
 | 파일(조리법) | 사례: 단언 |
 |---|---|
-| `test_ws_hub_session.py` (P) | 15.2절 상태표의 행마다 1건(표 기반): 연결 거부, LOGIN 성공·실패·시간 초과, 같은 토큰의 둘째 LOGIN이 첫 세션을 밀어냄, LOGIN 전 등록, PING 주기·정확한 되돌림·다른 텍스트·유예 초과로 끊김, `ws_no_ping`·`ws_silent`, 시각형 결함 셋, 큐 넘침, `client_closed` 멱등 · `test_next_frame_drains_then_raises` · `test_ping_interval_below_half_watchdog`(`ws_ping_interval_s × 2 < 60`) · `test_rc_string_dialect_in_replies` |
+| `test_ws_hub_session.py` (P) | `test_hub_surface`(`sim.core`를 import하지 않고 멤버 이름으로 확인: `WsHub`에 13.1절 `HubPort`의 일곱 `connect`, `on_exchange_event`, `on_market_event`, `push_market`, `on_timed_fault`, `registered_symbols`, `close_all`이 있다. `WsSession`이 `journal.WsBackendSession`을 만족한다. `HubHost`의 멤버는 15.1절의 여섯 그대로다) · 15.2절 상태표의 행마다 1건(표 기반): 연결 거부, LOGIN 성공·실패·시간 초과, 같은 토큰의 둘째 LOGIN이 첫 세션을 밀어냄, LOGIN 전 등록, PING 주기·정확한 되돌림·다른 텍스트·유예 초과로 끊김, `ws_no_ping`·`ws_silent`, 시각형 결함 셋, 큐 넘침, `client_closed` 멱등 · `test_next_frame_drains_then_raises` · `test_ping_interval_below_half_watchdog`(`ws_ping_interval_s × 2 < 60`) · `test_rc_string_dialect_in_replies` |
 | `test_ws_hub_reg.py` (P) | 15.3절 1~6번: 모르는 타입, 계좌 항목 모양(방언 둘), 모르는 종목, 간격 위반(249 ms / 250 ms), 상한(100 / 101종목), 유지·교체(그룹 단위), 해지, 일지 `WS_REG`의 `gap_ms`·`frames`·`n_items` · `test_registered_symbols_union` |
-| `test_ws_hub_frames.py` (P) | 프레임 종류마다 논리 이름 → 값(15.4절 표)과 왕복 대상 · `test_tick_batching`(`ws_frame_batch_max` 단위, 코드순) · `test_book_only_when_changed` · `test_session_frames_four_transitions` · `test_vi_start_and_release`(`release_frame=false`면 해제 없음) · `test_order_frames_accept_fill_cancel`(수량 항목들, 취소 0주도 프레임) · `test_ws_no_fill_qty_dialect` · `test_orders_swapped_side` · `test_external_order_frames` · `test_push_faults_drop_duplicate_delay` · `test_account_frames_to_all_live_sessions` · `test_no_frames_while_silent_or_closed` |
-| `test_scenarios_bundled.py` (P) | `test_bundled_names`: `bundled_scenarios()` ⊇ 16.1절의 17개(`demo_day`는 있으면 함께 검사) · `test_each_loads_resolves_and_builds`(매개변수화: `load_scenario` → `build_universe`(실제 시드) → `resolve_scenario` → `FaultPlan` 생성이 전부 성공, `name` = 파일 이름, 금지 표(`[session]`, `[universe]`, `[[llm]]`, `[[operator]]`, `cash_krw`) 없음, 역할 넷이 풀린다) · `test_rows_match_design`(16.1절의 `id`가 그 종류·시각·종목으로 있다) · `test_quiet_day_properties`(기본 seed, `D0`: 16.2절 표의 성질 — 파일 안의 작은 피처 계산기로 `vwap_pct > 0`, 이탈 ≤ 1%, `brk20_pct < 0`, 전 종목 `rvol < 1.4`, 단조, `$near_limit` 6.50%) · `test_normal_day_story`(09:30 진입 조건 충족, 익절가 11:10:50 도달, 09:50~10:40 최저가 = 1.0230·P) · `test_demo_day_story`(파일이 있을 때: 13:10 조건 충족, 14:13:50 손절가 도달, `@S01`·`@S05` 밖의 종목은 `rvol < 1.5`) · `test_late_open_and_holiday`(`D_LATE_OPEN`에서 `normal_day`의 첫 `ramp`가 10:20에 시작, `D_HOLIDAY`에서 체결 0건) |
+| `test_ws_hub_frames.py` (P) | 프레임 종류마다 논리 이름 → 값(15.4절 표)과 왕복 대상 · `test_tick_batching`(`ws_frame_batch_max` 단위, 코드순) · `test_book_with_every_tick`(가격·잔량이 그대로인 틱에도 그 종목의 `TICK` 바로 뒤에 `BOOK`이 오고 `time`은 그 틱의 시각이다. `book()`이 `None`이면 `TICK`만 온다) · `test_session_frames_four_transitions` · `test_vi_start_and_release`(`release_frame=false`면 해제 없음) · `test_order_frames_accept_fill_cancel`(수량 항목들, 취소 0주도 프레임, 종목에 접두 문자) · `test_ws_no_fill_qty_dialect` · `test_orders_swapped_side` · `test_external_order_frames` · `test_push_faults_drop_duplicate_delay` · `test_account_frames_to_all_live_sessions` · `test_no_frames_while_silent_or_closed` |
+| `test_scenarios_bundled.py` (P) | `test_bundled_names`: `bundled_scenarios()` ⊇ 16.1절의 17개(`demo_day`는 있으면 함께 검사) · `test_each_loads_resolves_and_builds`(매개변수화: `load_scenario` → `build_universe`(실제 시드) → `resolve_scenario` → `FaultPlan` 생성이 전부 성공, `name` = 파일 이름, 금지 표(`[session]`, `[universe]`, `[[llm]]`, `[[operator]]`, `cash_krw`) 없음, 역할 넷이 풀린다) · `test_rows_match_design`(16.1절의 `id`가 그 종류·시각·종목으로 있다) · `test_quiet_day_properties`(기본 seed, `D0`: 16.2절 표의 성질 — 파일 안의 작은 피처 계산기로 `vwap_pct > 0`, 이탈 ≤ 1%, `brk20_pct < 0`, 전 종목 `rvol < 1.4`, 단조, `$near_limit` 6.50%) · `test_normal_day_story`(09:30 진입 조건 충족, 익절가 11:10:50 도달, 09:50~10:40 최저가 = 1.0230·P) · `test_demo_day_story`(파일이 있을 때: 13:10 조건 충족, 14:13:50 손절가 도달, `@S01`·`@S05` 밖의 종목은 `rvol < 1.5`) · `test_late_open_and_holiday`(`D_LATE_OPEN`에서 `normal_day`의 첫 `ramp`가 10:20에 시작, `D_HOLIDAY`에서 체결 0건) · `test_bundled_with_real_core`(매개변수화: 번들 이름마다 `build_sim(make_settings(SIM_SCENARIO=이름), clock=<고정 시각 가짜>)`가 `hub_factory` 없이 실물 `WsHub`로 만들어진다. `sim/core.py`가 아직 없거나 `CHECK_OWN`이 있는데 그 파일을 담지 않으면 건너뛴다. 그 밖에는 반드시 돈다: 파일이 있는데 import가 깨졌으면 건너뛰지 않고 실패한다 — `pytest.importorskip`은 안쪽 import의 실패까지 건너뛰므로 쓰지 않는다) |
 
 `test_quiet_day_properties`·`test_demo_day_story`의 `rvol` 단언이 기본 seed에서 깨지면(잡음 종목의 드문 꼬리) 그 종목에 `[[path]] kind="volume"`(`volume_mult = 0.8`, 하루 전체) 행을 더하고 `docs/modules/W3-03.md`에 적는다. `demo_day`의 검사는 W3-03 웨이브에서는 파일이 없어 건너뛰고 W5-05가 파일을 넣으면 같은 테스트가 돌아간다(W5-05는 테스트 파일을 고치지 않는다).
 
@@ -1728,50 +1754,54 @@ F는 아키텍처 16절의 행이다. 시뮬레이터 자신의 실패는 "조�
 
 | 패키지 | 파일(부록 A와 같다) | 중요 | 크기(파일별) | 900줄을 넘으면 나눌 곳 | 같은 웨이브에서 필요한 것 |
 |---|---|---|---|---|---|
-| W2-05 | `sim/config.py`, `scenario.py`, `universe.py`, `market.py` | 아니오(주문·돈을 만지지 않는다. 테이프·설정·대본) | 약 1,550 (260 / 540 / 250 / 500) | **넘는다.** (a) `config.py` + `scenario.py`, (b) `universe.py` + `market.py`. (b)는 (a)의 `SimConfig`, `rng_stream`, `stable_u64`, `SIM_CLOSED_DAYS`, `SIM_LATE_OPEN_DAYS`, `Scenario`, `InstrumentSpec`, `PathSpec`, `ScenarioError`를 import하므로 (a) 다음에 만든다(20절 CR-SIM-01) | 없음 |
+| W2-05 | `sim/config.py`, `scenario.py`, `universe.py`, `market.py` | 아니오(주문·돈을 만지지 않는다. 테이프·설정·대본) | 약 1,550 (260 / 540 / 250 / 500) | **넘는다.** (a) `config.py` + `scenario.py`, (b) `universe.py` + `market.py`. (b)는 (a)의 `SimConfig`, `rng_stream`, `stable_u64`, `SIM_CLOSED_DAYS`, `SIM_LATE_OPEN_DAYS`, `Scenario`, `InstrumentSpec`, `PathSpec`, `ScenarioError`를 import하므로 (a) 다음에 만든다(부록 A의 분할 표시와 같다) | 없음 |
 | W2-06 | `sim/exchange.py`, `quota.py`, `wirefmt.py` | 예(주문 매칭, 예수금·보유, 수수료·세금, 토큰) | 약 830 (530 / 130 / 170) | — | import는 없다. `exchange`의 뷰 Protocol을 W2-05의 `Market`·`SimInstrument`·`BookSnap`·`Print`가 만족해야 한다(멤버는 7.1절). `ExchangeParams` 기본값 = `SimConfig` 기본값(3.2절) |
 | W2-07 | `sim/faults.py`, `journal.py`, `front_inproc.py`, `front_server.py` | 예(일지·감사가 "재전송 없음"의 심판, 비밀을 남기지 않는 규칙, 전송 결함) | 약 1,050 (300 / 330 / 130 / 290) | **넘는다.** (a) `faults.py` + `journal.py`, (b) 전면 2파일(부록 A의 분할 표시와 같다). (b)는 (a)의 `SimBackend`, `SimRequest`, `SimResponse`, `WsBackendSession`, `TransportFault`, `FaultKind`를 import한다 | import는 없다. `FaultSpecLike`를 W2-05의 `scenario.FaultSpec`이 만족, `FaultKind` 값 = `scenario.FAULT_KINDS`, `api` 문자열 = `SimApi` 값(18.4절이 확인) |
-| W3-02 | `sim/core.py`, `rest_handlers.py` | 예(주문 TR, 인증, 계좌 조회) | 약 980 (430 / 550) | **넘는다.** 파일 경계: (a) `rest_handlers.py`, (b) `core.py`. `rest_handlers`는 `SimKiwoom`을 타입으로만 본다(`TYPE_CHECKING`) | W3-03의 `ws_hub.WsHub(host, *, config, dialect, market, faults, journal, account_no)`가 `HubPort`(13.1절)를 만족. 지연 import이고 테스트는 가짜 허브를 쓴다 |
-| W3-03 | `sim/ws_hub.py`, `sim/scenarios/*.toml`(`demo_day.toml` 제외. 16.1절의 17개) | 예(주문·잔고 프레임, LOGIN 인증) | 약 480 + TOML 17개(약 260줄) | — | W3-02의 `SimKiwoom`이 `HubHost`(15.1절)를 만족. 테스트는 가짜 호스트를 쓴다 |
-| W5-05(일부) | `sim/scenarios/demo_day.toml` | 아니오 | TOML 약 60줄 | — | — |
+| W3-02 | `sim/core.py`, `rest_handlers.py` | 예(주문 TR, 인증, 계좌 조회) | 약 980 (430 / 550) | **넘는다.** 파일 경계: (a) `rest_handlers.py`, (b) `core.py`(부록 A와 같은 순서). `rest_handlers`는 `SimKiwoom`을 타입으로만 본다(`TYPE_CHECKING`) | W3-03의 `ws_hub.WsHub(host, *, config, dialect, market, faults, journal, account_no)`가 `HubPort`(13.1절)를 만족. 파일은 필요 없다: 기본 팩토리는 `importlib.import_module`이고(13.1절 7번) 테스트는 가짜 허브를 쓰므로, `ws_hub.py`가 없어도 이 패키지의 `ruff`·`mypy`·`pytest`가 끝난다 |
+| W3-03 | `sim/ws_hub.py`, `sim/scenarios/*.toml`(`demo_day.toml` 제외. 16.1절의 17개) | 예(주문·잔고 프레임, LOGIN 인증) | 약 480 + TOML 17개(약 260줄) | — | W3-02의 `SimKiwoom`이 `HubHost`(15.1절)를 만족. 파일은 필요 없다: 테스트는 가짜 호스트를 쓰고, 실물과의 조립(`test_bundled_with_real_core`)은 합동 관문의 몫이다 |
+| W5-05(일부) | `sim/scenarios/demo_day.toml`(부록 A의 (a) 묶음) | 아니오 | TOML 약 60줄 | — | 같은 웨이브에는 없음. 앞선 웨이브에서 W3-03(부모 시나리오, `test_scenarios_bundled.py`), W4-03·W4-04(`sim day`) |
 
-수용 검사(전부 네트워크 없이 돈다. 공통: `ruff check`·`ruff format --check`를 자기 파일과 `tests/unit/sim`의 자기 테스트에, `mypy --follow-imports=silent`를 자기 파일에, `TZ=Pacific/Kiritimati pytest tests/unit/guards` 통과):
+수용 검사(전부 네트워크 없이 돈다). 웨이브 2와 3에서는 여러 패키지가 `sim` 영역을 나눠 가지므로 공통 검사는 부록 A 규칙 6의 **패키지 범위의 검사** `scripts/check.sh --own <자기 src 파일들> <자기 테스트 파일들>`이다(`testing.md` 3.5절: 준 파일만의 `ruff`·`mypy`·`pytest`와 자기 경로의 가드). 영역 전체(`scripts/check.sh sim`)는 웨이브 끝의 **합동 관문**에서만 본다(그 안의 가상 하루 단계는 `app/simday.py`가 생기는 W4-04 전에는 건너뛴다). 패키지별:
 
 | 패키지 | 검사 |
 |---|---|
 | W2-05 | 18.1절의 7개 파일 통과 · `python -c "from kiwoom_agent.sim.config import DIALECTS, DIALECT_CLIENT_SETTINGS; assert len(DIALECTS) == 13 == len(DIALECT_CLIENT_SETTINGS)"` · 기본 유니버스 전 종목의 테이프 생성이 2초 안(60종목, 5초 격자) |
 | W2-06 | 18.2절의 6개 파일 통과 · `test_cash_conservation_random_walk`가 1초 안 · `wirefmt.py`·`quota.py`·`exchange.py`에 `spec`·`httpx`·`websockets` import 없음(가드) |
 | W2-07 | 18.3절의 5개 파일 통과 · `httpx`는 `front_inproc.py`에만, `websockets`와 벽시계는 `front_server.py`에만(가드 A7·TIME) · `python -c "import kiwoom_agent.sim.front_server"`가 소켓을 열지 않는다 |
-| W3-02 | 18.4절의 8개 파일 통과 · `check_spec_bindings()`가 실제 `spec.py`로 통과 · 인라인 시나리오 하루(08:30~15:40, 등록 종목 5개, 주문 20건)를 `@virtual`로 돌려 실제 2초 안, `audit().clean`, 불변식 무위반, 같은 입력 두 번의 `digest()`가 같다(`test_same_inputs_same_digest`) |
-| W3-03 | 18.5절의 4개 파일 통과 · 17개 TOML이 `test_each_loads_resolves_and_builds`를 통과 · `test_quiet_day_properties`, `test_normal_day_story` 통과 |
+| W3-02 | 18.4절의 8개 파일 통과(`sim/ws_hub.py`와 번들 TOML이 없거나 반쯤 쓰였어도 전부 통과한다) · `check_spec_bindings()`가 실제 `spec.py`로 통과 · 인라인 시나리오 하루(08:30~15:40, 등록 종목 5개, 주문 20건)를 `@virtual`로 돌려 실제 2초 안, `audit().clean`, 불변식 무위반, 같은 입력 두 번의 `digest()`가 같다(`test_same_inputs_same_digest`) |
+| W3-03 | 18.5절의 4개 파일 통과(`sim/core.py`가 없거나 반쯤 쓰였어도 통과한다) · 17개 TOML이 `test_each_loads_resolves_and_builds`를 통과 · `test_quiet_day_properties`, `test_normal_day_story` 통과 · `pytest tests/unit/sim/test_spec_binding.py -k ws_hub` 통과(그 파일은 W3-02의 것이다. 아직 없으면 합동 관문이 본다) |
 | W5-05(일부) | `demo_day.toml`을 넣은 뒤 `tests/unit/sim/test_scenarios_bundled.py` 통과 · `kiwoom-agent sim day --scenario demo_day --json`이 I1~I14 무위반, 왕복 1건 이상(`testing.md`의 하루 실행) |
+
+웨이브 3의 합동 관문은 W3-02와 W3-03이 다 끝난 뒤 `CHECK_OWN` 없이 `tests/unit/sim` 전체를 돌린다. 각자의 검사에서 남의 몫으로 넘긴 두 가지, `test_spec_binding.py`의 `ws_hub.py` 사례와 `test_bundled_with_real_core`가 여기서 판정된다.
 
 ## 20. 계약 변경 요청
 
-차단 요청은 없다. core와 아키텍처만으로 구현할 수 있다.
+열린 요청은 없다. core(`CONTRACT_VERSION` 1.2.0)와 아키텍처만으로 구현할 수 있다. 요청으로 풀지 않고 **한계로 받아들인 것**은 다음과 같다.
 
-| id | 대상 | 변경 | 이유 | 심각도 |
-|---|---|---|---|---|
-| CR-SIM-01 | 아키텍처 부록 A의 W2-05·W2-07·W3-02 행 | 크기 칸을 약 1,550 / 1,050 / 980으로 고치고, 분할 칸에 19절의 분할 지점을 적는다(W2-05: `config.py`+`scenario.py` → `universe.py`+`market.py` 순서. W3-02: `rest_handlers.py` / `core.py`). 파일 소유는 그대로다 | 14.1절이 시나리오에 운영자 행동·LLM 대본까지 요구하고(4절), 17절이 가격 과정·매칭·방언을 이 문서에 맡겨 추정(900 / 950 / 800)보다 커졌다. 한 엔지니어가 약 900줄을 넘기지 않게 하려면 순서 있는 분할이 필요하다 | nice_to_have |
-| CR-SIM-02 | 아키텍처 14.2절의 결함 시나리오 `orders_swapped` 문장 | "매수 api-id를 매도로 처리한다" → "매수·매도 주문의 **보고**(응답 문구, 실시간 프레임의 쪽)를 뒤집는다. 계좌 상태는 요청대로 처리한다" | 글자 그대로면 첫 매수가 팔 것이 없어 평범한 업무 거부가 되고, 클라이언트의 방향 검사(성공 응답에서만 돈다)가 시험되지 않는다(10.2절). 통과 조건은 그대로다 | nice_to_have |
-
-**결정(계약 스튜어드, `CONTRACT_VERSION` 1.1.0)**: 둘 다 수락됐다. CR-SIM-01: 부록 A의 W2-05(1,550, (a) `config.py` + `scenario.py` → (b) `universe.py` + `market.py`), W2-07(1,050, (a) `faults.py` + `journal.py` → (b) 전면 2파일), W3-02(980, `rest_handlers.py` → `core.py`). CR-SIM-02: 아키텍처 14.2절의 `orders_swapped` 문장이 10.2절과 같다(보고만 뒤바뀌고 계좌는 요청대로 처리).
+| 한계 | 결과 | 메우는 길 |
+|---|---|---|
+| VI 프레임의 발동과 해제를 가르는 값이 `spec.py`에 이름으로 없다(needs the official spec) | `kind`를 빈 값으로 보낸다(15.4절). 클라이언트가 두 프레임을 구분하는 경로는 시뮬레이터로 시험되지 않는다 | 공식 스펙을 읽은 뒤 `spec.py`에 이름이 생기면 15.4절의 `VI` 행과 `ws_hub.py`를 고친다 |
+| 거래정지를 알리는 실시간 프레임이 없다(있는지 모른다) | 정지는 종목 기준 정보의 재조회, 틱의 끊김, 주문 거부로만 보인다(21절 A-08) | 위와 같다 |
+| 실소켓 전면은 연결 거부를 만들지 못한다 | `connect_refused`를 `reset_before`로 실현한다(12.2절) | 통합 테스트가 닫힌 포트로 시험한다 |
+| `[[operator]]`는 원장에 명령을 직접 넣는다(4.1절) | 로그인·Origin·CSRF·`expect.profile` 검사는 지나지 않는다 | api의 계약 테스트와 웹 스모크의 몫이다 |
+| 유량 창, 거부 코드, PING·LOGIN 시간, 등록 간격은 시뮬레이터의 발명이다 | 여기서 통과해도 실제 서버에서 다를 수 있다 | 21절 끝의 목록, 아키텍처 14.6절의 탐침 |
 
 ## 21. 다른 영역에 대한 가정
 
 | id | 문서 · 패키지 | 기대하는 것 |
 |---|---|---|
-| A-01 | `broker.md` · W0-04 (`broker/kiwoom/spec.py`) | 14.2·14.5·15.1절이 이름으로 부르는 상수가 전부 있다: `TR`(16개 `API_*` 키, `TrSpec`의 `path`·`lane`·`request`·`scalars`·`rows`·`list_key`·`extra_top`), `Kind`, `Req`, `F`, `resolve_wire(env, overrides)`, `PATH_TOKEN`, `PATH_REVOKE`, `H_*`, `CONT_YES`·`CONT_NO`, `K_RETURN_CODE`·`K_RETURN_MSG`, `AUTH_SCHEME`, `SIM_CREDENTIALS`, `MARKET_CODE`, `MARKET_CODE_ETF`, `OPEN_ALL`·`OPEN_BY_SYMBOL`, `QUERY_VENUE_ALT`, 어휘표(`AUDIT_NORMAL`, `AUDIT_FLAGS`, `WARNING_FLAGS`, `STATE_FLAGS`, `NAME_SPAC`, `NAME_ETN`), 코드 집합(`REAUTH_CODES`, `FATAL_AUTH_CODES`, `RATE_CODES`, `RATE_GLOBAL_CODES`, `BUSY_CODES`, `CLIENT_BUG_CODES`, `AUTH_HEADER_HINT_CODES`, `MISSING_INPUT_CODES`, `SYMBOL_REJECT_CODES`, `UNSUPPORTED_CODES`, `HTTP_UNAUTHORIZED`, `HTTP_TOO_MANY`), 정규식(`RE_GATEWAY_CODE`, `RE_BUSINESS_CODE`, `RE_WS_CODE`, `RE_QUOTA_N`, `RE_QUOTA_API`), 낱말(`WORD_BUY`, `WORD_SELL`, `WORD_CANCEL`), WS 이름(15.1절의 목록, `WS_ACCOUNT_ITEMS`, `WS_SESSION_ITEMS`, `WS_SIDE_BUY`·`WS_SIDE_SELL`, `WS_REJECT_NONE`, `WS_STATUS_FILLED`, `SESSION_CODE_PHASE`, `WS_URLS`), `ALL_WIRE_NAMES`. 코드 집합의 차집합(14.5절)이 비지 않는다. 논리 이름(`F.name`, FID 표의 키)은 `broker.md` 3절의 것이며 다르면 W3-02·W3-03이 `spec.py`에 맞춘다. `spec.py`가 이름으로 내보내지 않아 시뮬레이터가 **재현하지 않는 것** 둘: 계좌 TR 행의 종목 접두 문자(14.3절), VI 프레임의 발동·해제 구분 값(15.4절). 둘 다 클라이언트 코덱의 단위 테스트가 맡는다. `spec.py`에 이름이 생기면 W3-02·W3-03이 요청 파일로 해당 표에 한 줄을 더한다(권고: 접두 문자는 종류별 상수로) |
+| A-01 | `broker.md` · W0-04 (`broker/kiwoom/spec.py`) | 14.2·14.5·15.1절이 이름으로 부르는 상수가 전부 있다: `TR`(16개 `API_*` 키, `TrSpec`의 `path`·`lane`·`request`·`scalars`·`rows`·`list_key`·`extra_top`), `Kind`, `Req`, `F`, `resolve_wire(env, overrides)`, `PATH_TOKEN`, `PATH_REVOKE`, `H_*`, `CONT_YES`·`CONT_NO`, `K_RETURN_CODE`·`K_RETURN_MSG`, `AUTH_SCHEME`, `SIM_CREDENTIALS`, `MARKET_CODE`, `MARKET_CODE_ETF`, `OPEN_ALL`·`OPEN_BY_SYMBOL`, `QUERY_VENUE_ALT`, `MARKET_PRICE_LITERALS`, 종목 표기(`SYMBOL_PREFIX_STOCK`, `SYMBOL_PREFIX_ETN`, `RE_SYMBOL`, `PROBE_SYMBOL`), 어휘표(`AUDIT_NORMAL`, `AUDIT_FLAGS`, `WARNING_FLAGS`, `STATE_FLAGS`, `STATE_SEPARATOR`, `NAME_SPAC`, `NAME_ETN`), 코드 집합(`REAUTH_CODES`, `FATAL_AUTH_CODES`, `RATE_CODES`, `RATE_GLOBAL_CODES`, `BUSY_CODES`, `CLIENT_BUG_CODES`, `AUTH_HEADER_HINT_CODES`, `MISSING_INPUT_CODES`, `SYMBOL_REJECT_CODES`, `UNSUPPORTED_CODES`, `HTTP_UNAUTHORIZED`, `HTTP_TOO_MANY`), 정규식(`RE_GATEWAY_CODE`, `RE_BUSINESS_CODE`, `RE_WS_CODE`, `RE_QUOTA_N`, `RE_QUOTA_API`), 낱말(`WORD_BUY`, `WORD_SELL`, `WORD_CANCEL`), WS 이름(15.1절의 목록, `WS_ACCOUNT_ITEMS`, `WS_SESSION_ITEMS`, `WS_SIDE_BUY`·`WS_SIDE_SELL`, `WS_REJECT_NONE`, `WS_STATUS_FILLED`, `SESSION_CODE_PHASE`, `WS_URLS`), `ALL_WIRE_NAMES`. 코드 집합의 차집합(14.5절)이 비지 않는다. 논리 이름(`F.name`, FID 표의 키)은 `broker.md` 3절의 것이며 다르면 W3-02·W3-03이 `spec.py`에 맞춘다. `spec.py`가 이름으로 내보내지 않아 시뮬레이터가 **재현하지 않는 것**은 하나다: VI 프레임의 발동·해제 구분 값(15.4절, 20절). 이 행의 이름은 지금의 `spec.py`에 전부 있다(W0-04가 고칠 것은 없다) |
 | A-02 | `broker.md` · W2-01~W2-04, W3-01 | 조회·주문 클라이언트가 `SimTransport` 하나를 함께 쓴다(`aclose` 두 번). WS 클라이언트는 PING을 글자 그대로 되돌리고, 계좌 묶음을 먼저 등록하고, 제어 메시지 간격이 250 ms 이상이다(기본 300 ms). `KIWOOM_ENV=sim`에서 자격 증명이 없으면 `spec.SIM_CREDENTIALS`를 보낸다. `SIM`의 TR당 간격 기본값(1,100 ms)이 시뮬레이터의 `ACCOUNT` 창(1초 1건)을 넘지 않는다. (`broker.md`가 시뮬레이터에 건 가정 A-S1·A-S2에 대한 답: 토큰 TR은 자격 증명의 값이 아니라 모양만 본다(14.3절), `H_DATE`는 가상 시각의 IMF-fixdate(13.3절 11번), `SimTransport.aclose`는 멱등(12.1절), PING 주기 25초 < 워치독 60초의 절반) |
 | A-03 | `storage.md` · W0-03 (`storage/seeds/universe_seed.json`, `fee_schedules`·`tax_schedules` 시드) | 시드는 4.5절 형식(`candidates[].symbol`)이고 **앞 10행이 끝자리 0인 주식 코드**다(16.2절 5번. 18.1절의 테스트가 감시). `AGENT_REGIME_PROXIES`의 두 코드가 trader 유니버스에 들어간다. `env = sim`의 수수료·세율 시드가 3.2절 기본값(0.0035, 10원 절사, 주식 매도 0.0020, ETF 0)과 같다(`storage.md`의 가정 S-1과 같은 약속) |
-| A-04 | `testing.md` · W1-04, W1-06, W1-10 | 18절 첫머리의 testkit 이름이 그 시그니처로 있다. `@virtual` 아래에서 사용자 정의 `httpx.AsyncBaseTransport`와 `asyncio.StreamReader`(소켓 없음)를 쓸 수 있다. 가드 RANDOM이 `random.Random(seed)` 생성을 허용한다(`sim/config.py::rng_stream`). `scripts/check.sh`의 패키지 영역 이름 `sim`이 하루 실행 단계 `sim`과 겹치는 문제는 `testing.md`가 정한다(그래서 19절은 명령을 풀어 적었다) |
+| A-04 | `testing.md` · W0-06(`scripts/check.sh`), W1-04, W1-06, W1-10 | 18절 첫머리의 testkit 이름이 그 시그니처로 있다. `@virtual` 아래에서 사용자 정의 `httpx.AsyncBaseTransport`와 `asyncio.StreamReader`(소켓 없음)를 쓸 수 있다. 가드 RANDOM이 `random.Random(seed)` 생성을 허용한다(`sim/config.py::rng_stream`). `scripts/check.sh sim`은 패키지 검사 뒤에 가상 하루를 돌리고, `app/simday.py`가 없으면 하루 단계만 건너뛴다(`testing.md` 3.5절). 웨이브 도중의 완료 판정은 `scripts/check.sh --own`이고(19절), 그것이 주는 `CHECK_OWN`을 18.4절의 `test_spec_binding.py`와 18.5절의 `test_bundled_with_real_core`가 읽는다 |
 | A-05 | `testing.md` · W4-04, W5-01~W5-04 | `simday.build_sim`은 `sim.core.build_sim(settings, clock=clock)`을 부르고 전면은 `inproc_fronts(sim)`으로 만든다(SIM-1·SIM-2). `sim_facts`는 13.1절의 표면 표만 쓴다(SIM-3: `ReceivedOrder` → `SimOrderFact` — 값이 `None`인 행(형식이 깨진 요청)을 어떻게 셀지는 `testing.md`가 정한다 — , `AuditReport.violations`(주입 아님)·`injected`(주입) → `audit`). `Harness.role(name)` = `SimKiwoom.role(name)`(SIM-4). 계약 테스트의 정렬 실행은 `DIALECT_CLIENT_SETTINGS[d]`를 설정에 더한다(SIM-6). `SimServer`의 실소켓 동작(포트 0, 결함의 소켓 실현, `stop()` 5초)은 `tests/integration/kiwoom_http`·`kiwoom_ws`가 시험한다(SIM-5). e2e는 trader 설정과 판단 대본을 스스로 준다(시나리오에는 없다). **S15(a)의 `near_limit` 제안**은 판단 모델로는 만들 수 없다 — 상한가 8% 안의 종목은 등락률이 +20%를 넘어 에이전트의 후보 선별(E9·E10)에서 빠지고 검증기가 후보 밖 슬롯을 버린다(`agent.md` 5.4·6.1절). 그 테스트는 `IntentSink.propose`에 초안을 직접 넣어야 한다. S02는 16.1절의 "둘에 하나" 폭주를 전제로 한다 |
-| A-06 | `ops.md` · W4-01, W4-03 | `KIWOOM_ENV=sim`이고 전송 덮어쓰기가 없을 때의 배선(`ops.md`의 가정 A-SIM-1에 대한 답): `sim = build_sim(settings, clock=clock)` → `http, ws = inproc_fronts(sim)` → 루프 `sim.pump`(진입 코루틴 `sim.run`, 인자 없음, 필수·재시작 없음. `ops.md` A-ALL-2의 꼴)를 `Supervisor`로 띄움 → `await sim.wait_started()` → 첫 브로커 호출. 이 순서는 `ops.md` 8.1절의 전송 선택 (c)에 해당하고, (b)(루프백 주소의 `SimServer`에 실제 소켓으로 붙는 경우)에는 trader 프로세스 안에 시뮬레이터가 없다. 종료 때 브로커 스택을 닫은 뒤 `sim.stop()`. 시뮬레이터는 주입된 `Rng`를 쓰지 않고 `SIM_SEED`의 이름 붙은 흐름만 쓴다. `ScenarioError`·`ConfigError`·`SimInternalError`는 시작 실패로 다룬다. `kiwoom-agent dev`는 `build_sim` + `SimServer`(실제 시계)를 쓴다. `sim day --serve`는 대시보드만 실소켓이고 브로커 전면은 프로세스 내 것이다 |
+| A-06 | `ops.md` · W4-01, W4-03 | `KIWOOM_ENV=sim`이고 전송 덮어쓰기가 없을 때의 배선(`ops.md`의 가정 A-SIM-1에 대한 답): `sim = build_sim(settings, clock=clock)` → `http, ws = inproc_fronts(sim)` → 루프 `sim.pump`(진입 코루틴 `sim.run`, 인자 없음, 필수·재시작 없음. `ops.md` A-ALL-2의 꼴)를 `Supervisor`로 띄움 → `await sim.wait_started()` → 첫 브로커 호출. 이 순서는 `ops.md` 8.1절의 전송 선택 (c)에 해당하고, (b)(루프백 주소의 `SimServer`에 실제 소켓으로 붙는 경우)에는 trader 프로세스 안에 시뮬레이터가 없다. 종료 때 브로커 스택을 닫은 뒤 `sim.stop()`. 시뮬레이터는 주입된 `Rng`를 쓰지 않고 `SIM_SEED`의 이름 붙은 흐름만 쓴다. `ScenarioError`·`ConfigError`·`SimInternalError`는 시작 실패로 다룬다. `kiwoom-agent dev`도 이 배선 그대로다(프로세스 내 전면. 시계는 `SIM_CLOCK`이 정하고 `dev`는 `scaled`). `SimServer`를 띄우는 명령은 없다(12.2절). `sim day --serve`는 대시보드만 실소켓이고 브로커 전면은 프로세스 내 것이다 |
 | A-07 | `agent.md` · W2-08(규칙 모델), W2-19(피처·선별), `marketdata.md` · W3-04 | 피처는 **완결된 일봉만**(오늘 봉 제외) 쓰고, 분봉은 당일 것만 와도 동작한다(6.5절). `rvol`의 일중 곡선이 6.2절의 `VOLUME_CURVE`와 같은 점들이다(`agent.md` 5.2절). 16.2~16.4절의 검산은 `agent.md` 3.4·5.2·5.4·5.5절의 식과 `core/settings.py`의 기본값을 전제로 한다 — 그 식이 바뀌면 `test_scenarios_bundled.py`의 계산기와 시나리오를 함께 고친다(요청 파일) |
-| A-08 | `marketdata.md` · W3-04 | 거래정지는 실시간 프레임으로 오지 않는다. `SymbolStatus.halted`는 (1) 종목 기준 정보 TR의 정지 표기(정지 창 동안에만 나온다), (2) 주문의 `HALTED` 거부, (3) 체결·호가 프레임의 끊김 가운데에서 만들어야 한다. S14(11:00 정지 → 11:10 제안 0건)를 주문 없이 통과하려면 (1)을 장중에 다시 읽어야 한다. VI 프레임은 발동·해제 모두 "`release_at`까지 보류"로 읽힌다(15.4절). 실시간 프레임 하나에 항목이 여럿 온다. WS 시세에는 전일 종가·거래대금이 없다 |
+| A-08 | `marketdata.md` · W3-04 | 거래정지는 실시간 프레임으로 오지 않는다. `SymbolStatus.halted`는 (1) 종목 기준 정보 TR의 정지 표기(정지 창 동안에만 나온다), (2) 주문의 `HALTED` 거부, (3) 체결·호가 프레임의 끊김 가운데에서 만들어야 한다. S14(11:00 정지 → 11:10 요청의 `excluded`에 `X`, 11:10:20 직접 제안은 B10으로 거절, 주문 0건)는 (1)의 장중 재조회로 통과한다: `marketdata.md` 4.8절의 `recheck_once`가 `MARKETDATA_STATUS_RECHECK_INTERVAL_S`(300초)마다 다시 읽으므로 늦어도 11:05 남짓에 정지를 안다. VI 프레임은 발동·해제 모두 "`release_at`까지 보류"로 읽힌다(15.4절). 실시간 프레임 하나에 항목이 여럿 온다. WS 시세에는 전일 종가·거래대금이 없다 |
 | A-09 | `deploy.md` · W4-05, `testing.md` · W0-06(`pyproject.toml`) | 패키지 데이터에 `sim/scenarios/*.toml`과 `storage/seeds/*.json`이 들어간다(`importlib.resources`로 읽는다). `demo` 프로필은 `KIWOOM_ENV=sim`, `LLM_MODE=rules`, `--scenario ${DEMO_SCENARIO:-demo_day}`다 |
-| A-10 | `ops.md`·`testing.md` · W4-03, W4-04 | 시나리오의 `[[llm]]`·`[[operator]]`를 재생하는 소비자는 **선택**이다: 쓰려면 `sim.decision_model(fallback=규칙 모델)`을 `TraderOverrides.decision_model`로 넘기고, `Scenario.operator`의 각 항목을 그 시각에 해당 명령으로 넣는다. 번들 시나리오와 어떤 수용 검사도 여기에 기대지 않는다. (지금의 `testing.md`에는 이 재생이 없다. 아키텍처 14.1절이 시나리오에 넣으라고 한 "운영자 행동·LLM 대본"을 실제로 재생하려면 W4-04가 요청 파일로 더해야 한다 — 그때까지 두 표는 스키마와 자료형으로만 있다.) 실제 LLM으로 `sim day`를 돌릴 때의 지연(`SIM_LLM_LATENCY_S`)은 `agent.md`의 가정 A-SIM-1대로 `simday`가 `clock.hold`로 준다(시뮬레이터는 관여하지 않는다) |
+| A-10 | `testing.md` 7절 · W4-04, `ops.md` 8.1절 · W4-01, `agent.md` · W2-09 | 시나리오의 `[[operator]]`·`[[llm]]`은 `app/simday.py`와 `testkit/harness.py`가 4.1절의 재생 규칙대로 재생한다(아키텍처 14.1절, 부록 A의 W4-04 수용 기준). 시뮬레이터가 주는 것은 `SimKiwoom.scenario.operator`(종목이 코드로 풀린 행)와 `SimKiwoom.decision_model()`뿐이다. 번들 시나리오와 16절의 이야기는 이 재생에 기대지 않는다. 실제 LLM으로 `sim day`를 돌리는 명령은 v1에 없다: `--llm`이 받는 값은 `rules`와 `fake`뿐이고(아키텍처 14.6절) `TraderOverrides.hold`는 언제나 `None`이다. 그 자리는 나중을 위해 남긴다(`agent.md`의 가정 A-SIM-1과 같다). 대본의 지연은 `clock.sleep`이다(4.4절 3번) |
 | A-11 | `risk.md` · W2-18(`risk/pricing.py`), `execution.md` · W3-09 | 대기 진입(`PASSIVE_LIMIT`)의 매수 가격은 매수 최우선 호가 이하다(가격이 줄지 않는 동안 체결되지 않는다는 16.2절의 성질이 여기에 기댄다). 시장성 지정가는 아키텍처 10절의 식(`ask1 + N틱`과 bps 상한 중 작은 쪽)이다. 주문 수량 형식은 0으로 시작하지 않는 정수 문자열이다 |
-| A-12 | `frontend.md`(스모크), `deploy.md` · W4-05(`demo` 프로필), W5-05 | `frontend.md`의 가정 A-SIM-1에 대한 답: `demo_day`는 기본 설정에서 보유 포지션, 주문·체결이 있는 의도, 판단이 기록된 실행을 보장한다(16.4절). **대기 중인 승인**은 그 실행의 환경이 `APPROVAL_MODE=manual_above`(또는 `manual`)를 줄 때만 생기며 시나리오 파일로는 만들 수 없다. 그 모드로 돌릴 때 누가 승인하는지(사람, 스모크 스크립트, A-10의 `[[operator]]` 재생)와 `APPROVAL_TTL_S`·`--wall`의 조합은 그 실행을 정의하는 문서가 정한다 |
+| A-12 | `frontend.md`(스모크), `deploy.md` · W4-05(`demo` 프로필), W5-05 | `demo_day`는 기본 설정에서 왕복 2건(주문·체결이 있는 의도, 청산된 포지션)과 판단이 기록된 실행을 보장한다(16.4절). 보유 포지션은 그 시간대에만 있고 **대기 중인 승인은 없다**(`[[operator]]`에 `approve`나 `deny`가 없는 시나리오는 모두 그렇다. 그런 행이 있으면 `APPROVAL_MODE=manual`로 돈다, 4.1절 재생 규칙 3번). 두 문서가 이 답에 맞춰져 있다: `frontend.md`의 가정 A-SIM-1(청산된 포지션으로 검사하고 승인은 있을 때만), `deploy.md` 7.5절(`demo`는 승인 대기를 만들지 않는다). 승인 화면이 필요한 실행은 설정(`APPROVAL_MODE`, `APPROVAL_TTL_S`)과 승인할 주체(사람 또는 `[[operator]]`)를 그 실행을 정의하는 문서가 정한다 |
+| A-13 | `risk.md` · W3-06, `execution.md` · W3-09 | `risk.md`의 가정 A-SIM-1에 대한 답: 등록된 종목의 시세와 호가는 연속 매매 동안 **함께** `SIM_TICK_INTERVAL_S`(5초)마다 온다(15.4절의 보장과 예외 넷). 나이는 5초를 넘지 않고 B12는 5초를 **넘을 때만** 거절하므로, 경계값인 기본 간격에서도 푸시만으로 통과한다(간격을 줄이거나 한도를 올리지 않는다). 사이클 슬롯 + 8초에 끝나는 판단이면 나이는 3초다. `IntentSink.propose`는 한도의 절반(2.5초)보다 오래된 값을 게이트 전에 REST로 새로 받으므로(아키텍처 7.4절 8번) 진입 초안마다 현재가·호가 TR이 한 번씩 더 나갈 수 있고, 그 조회가 실패해도 B12는 통과한다. 거꾸로 실서버처럼 호가가 뜸한 종목이나 가속 시계에서 5초를 조금 넘긴 값은 그 확보가 지킨다 — 시뮬레이터의 주기를 실서버의 근거로 쓰지 않는다. `SIM_TICK_INTERVAL_S`를 `RISK_MAX_QUOTE_AGE_BUY_S`보다 크게 주면 이 보장이 없어지고 확보에만 기댄다. 그래서 틱을 늦출 때는 두 값을 함께 올린다(`testing.md` 2.3절) |
 
 미확정(공식 스펙이 필요하다 — "needs the official spec"): 실제 서버의 유량 창 크기와 거부 뒤 벌칙, 거래정지·단일가 전환을 알리는 실시간 타입의 존재, VI 프레임의 발동·해제 구분 값, 주문 거부의 실제 코드 값, WS PING 주기와 LOGIN 제한 시간, 토큰 재발급 간격 제한, 모의투자의 수수료·세금 절사 규칙. 이 문서의 해당 값은 전부 `SimConfig`·방언·`SIM_*_CODES`의 한 곳에 모여 있어 스펙을 읽은 뒤 그 표만 고치면 된다.

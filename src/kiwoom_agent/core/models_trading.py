@@ -221,9 +221,15 @@ class IntentFilter(Value):
 
 
 class ReservedTotals(Value):
-    """열린 의도가 쥐고 있는 예약의 합."""
+    """열린 의도가 쥐고 있는 예약의 합과, 계좌 스냅샷이 아직 모르는 매수 지출.
 
-    cash_krw: KrwNonNeg = 0
+    두 현금 값은 겹치지 않는다: 의도가 종결되면 예약은 0이 되고, 그때부터 같은 매수를
+    `spent_cash_krw`로 센다. 한 번의 조회가 둘을 같은 시점에서 읽으므로 그 사이에 빠지는 돈이 없다.
+    """
+
+    cash_krw: KrwNonNeg = 0  # 열린 매수 의도의 예약 합
+    # 기준 시각 뒤에 접수돼 이미 종결된 매수 주문의 체결 금액 + 수수료. 기준 시각을 안 주면 0
+    spent_cash_krw: KrwNonNeg = 0
     qty_by_symbol: dict[Symbol, QtyPos] = Field(default_factory=dict)
 
 
@@ -391,7 +397,8 @@ class OrderAction(Value):
     id: int = Field(default=0, ge=0)
     order_id: int = Field(gt=0)
     action: OrderActionKind = OrderActionKind.CANCEL
-    attempt: int = Field(ge=1, le=3)
+    # 주문 안의 일련번호(미전송 시도 포함). 재시도 상한은 실행 서비스가 전송된 시도만 세어 정한다
+    attempt: int = Field(ge=1)
     reason: CancelReason
     state: OrderActionState
     broker_order_no: str | None = None  # 취소 접수 번호
@@ -651,6 +658,8 @@ class RiskView(Value):
     account_age_s: int | None = Field(default=None, ge=0)  # 스냅샷이 없으면 None
     equity_krw: Krw = 0
     available_cash_krw: KrwNonNeg = 0  # funds.py의 가용 현금(예약·완충 반영)
+    # 0에서 자르기 전의 값(음수일 수 있다). P7은 여기에 자기 의도의 예약을 되돌려 더한다
+    cash_headroom_krw: Krw = 0
     exposure_krw: KrwNonNeg = 0  # 보유 평가액 합
     reserved_cash_krw: KrwNonNeg = 0  # 열린 매수 의도의 예약 합
     unsettled_debt_krw: KrwNonNeg = 0

@@ -22,10 +22,14 @@ _UTC_TEXT_FORMAT: Final = "%Y-%m-%dT%H:%M:%S.%fZ"
 
 
 def to_utc(value: datetime) -> datetime:
-    """aware datetime → UTC. naive면 ValueError."""
+    """aware datetime → UTC. naive이거나 옮기면 표현 범위를 벗어나는 시각이면 ValueError."""
     if value.tzinfo is None or value.utcoffset() is None:
         raise ValueError("naive datetime은 허용하지 않는다")
-    return value.astimezone(UTC)
+    try:
+        return value.astimezone(UTC)
+    except OverflowError as error:
+        # 모델 검증은 ValueError만 검증 오류로 바꾼다. 그대로 두면 외부 입력 하나가 요청을 깬다.
+        raise ValueError("UTC로 옮길 수 없는 시각이다") from error
 
 
 def to_kst(value: datetime) -> datetime:

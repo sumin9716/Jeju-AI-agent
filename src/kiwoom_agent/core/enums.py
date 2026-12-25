@@ -429,6 +429,7 @@ class OrderReason(StrEnum):
     RESEND_EXHAUSTED = "resend_exhausted"
     KILL_BEFORE_SEND = "kill_before_send"
     SHUTDOWN_BEFORE_SEND = "shutdown_before_send"
+    MARKET_BEFORE_SEND = "market_before_send"  # 기다리는 사이 주문 창 끝·VI·거래정지
     RECOVERY_NOT_SENT = "recovery_not_sent"  # 시작 복구에서 PENDING_SUBMIT으로 발견
     RECOVERY_UNKNOWN = "recovery_unknown"  # 시작 복구에서 SUBMITTING으로 발견
     SHUTDOWN_INFLIGHT = "shutdown_inflight"  # 종료 T6에서 전송 중이던 주문

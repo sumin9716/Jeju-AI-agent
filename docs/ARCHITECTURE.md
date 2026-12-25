@@ -2,7 +2,7 @@
 
 - 문서 상태: **확정(binding)**. 구현자는 이 문서와 `docs/design/*.md` 상세 문서만 읽고 구현한다. 제안서 6종과 심사 3종은 읽지 않는다.
 - 기준일: 2026-12-22 (KST). 대상 저장소: `/home/user/Jeju-AI-agent` (패키지 `kiwoom_agent`, src 레이아웃).
-- 계약 버전: `CONTRACT_VERSION = "1.1.0"` (`src/kiwoom_agent/core/about.py`). 이 문서와 `core/` 코드가 어긋나면 **필드 목록·시그니처는 `core/` 코드가, 설계 결정은 이 문서가** 우선한다.
+- 계약 버전: `CONTRACT_VERSION = "1.2.0"` (`src/kiwoom_agent/core/about.py`). 이 문서와 `core/` 코드가 어긋나면 **필드 목록·시그니처는 `core/` 코드가, 설계 결정은 이 문서가** 우선한다.
 - 표기: 산문은 한국어, 식별자·경로·테이블/컬럼명·enum 값은 영어. 시각은 별도 표기가 없으면 KST. `O` = 그날 장 시작, `CE` = 접속매매 종료(continuous end), `C` = 장 종료.
 - 사실 등급: 키움 관련 사실은 전부 **잠정**이다(공식 명세를 읽지 못했다, 2.3절). 이 문서에서 "잠정"이라고 쓴 값은 반드시 설정 스위치를 가진다(부록 B).
 
@@ -62,7 +62,7 @@
 | R1 | Python 3.13 asyncio + Docker, 클라우드 VM 1대 | 단일 이벤트 루프 프로세스 2개, Compose 한 파일(15절) |
 | R2 | 키움 연동: 스타터킷의 인증·시세·주문 골격 위에 rate limiter와 retry 계층을 얹고 WebSocket으로 시장을 본다. 킷이 아직 없으므로 같은 포트 뒤에 자체 얇은 클라이언트를 두고 어댑터 이음매를 유지 | `BrokerPort` + `CallRunner`(limiter·retry·breaker)가 구현체와 무관하게 감싼다. `KiwoomBroker`(기본), `StarterKitBroker`(이음매), `KiwoomRealtime` (6.3, 6.6절) |
 | R3 | 에이전트: 스타터킷 템플릿 우선, 직접 작성 시 LangGraph(체크포인트로 중단·재개) + Pydantic 구조화 출력 | `DecisionModel` 포트(킷 템플릿을 감싸는 `kit` 제공자 포함), LangGraph `cycle` 그래프, 승인 대기 `interrupt`와 재시작 후 재개(11절) |
-| R4 | 기록: SQLite에 주문·체결·판단 근거 저장(설계서·발표 재사용), 매 사이클 보유·현금을 API와 대사 | 원장 50개 테이블(9절), 사이클 시작 시 `ensure_fresh` 대사(7.3, 7.4절), `export` |
+| R4 | 기록: SQLite에 주문·체결·판단 근거 저장(설계서·발표 재사용), 매 사이클 보유·현금을 API와 대사 | 원장 50개 테이블(9절), 사이클마다 전체 대사 한 번(`ensure_fresh(0)`, 7.3·7.4절), `export` |
 | R5 | 운영: APScheduler 장전/장중/마감 루프, Telegram 알림, 풀스택 운영 대시보드 | 일정표(12절), outbox 기반 Telegram(6.4절), FastAPI + React SPA(13절) |
 
 ### 2.2 해커톤 환경
@@ -109,7 +109,7 @@
 
 | 제약 | 내용 |
 |---|---|
-| 크기 | 작업 패키지 74개(계약 웨이브 6개 + 구현 웨이브 68개), 6개 웨이브(부록 A). 패키지 하나는 한 사람이 한 번에 만들고 테스트할 크기다: 로직 중심은 프로덕션 코드 700줄 안팎, 선언적·기계적 패키지는 1,000줄 안팎까지(추정치, 분할 지점은 부록 A). 구현 패키지 68개는 예산(50~70개) 안이고, 설계 단계가 쓰는 계약 웨이브 6개를 합치면 74개다. 예산에 맞추려고 범위를 잘랐고(18.3절), 68개 가운데 32개는 900줄 이상으로 추정되어 파일 경계의 분할 지점을 미리 정했으며, 그래도 넘치면 자를 순서(삭감 대기 목록)를 정해 두었다. |
+| 크기 | 작업 패키지 74개(계약 웨이브 6개 + 구현 웨이브 68개), 6개 웨이브(부록 A). 패키지 하나는 한 사람이 한 번에 만들고 테스트할 크기다: 로직 중심은 프로덕션 코드 700줄 안팎, 선언적·기계적 패키지는 1,000줄 안팎까지(추정치, 분할 지점은 부록 A). 구현 패키지 68개는 예산(50~70개) 안이고, 설계 단계가 쓰는 계약 웨이브 6개를 합치면 74개다. 예산에 맞추려고 범위를 잘랐고(18.3절), 68개 가운데 34개는 900줄 이상으로 추정되어 파일 경계의 분할 지점을 미리 정했으며, 그래도 넘치면 자를 순서(삭감 대기 목록)를 정해 두었다. |
 | 네트워크 | 테스트·시뮬레이터는 루프백만 쓴다. 실제 브로커·LLM·Telegram을 부르는 테스트는 없다. |
 | 비밀 | 앱 키·시크릿·토큰·Telegram 토큰·대시보드 비밀번호·LLM 키는 로그·이벤트·DB·API 응답·오류 메시지에 절대 나타나지 않는다. `.env`는 커밋하지 않는다. |
 | 시간 | 벽시계를 직접 읽는 코드는 허용 목록(5.1절) 밖에 없다. |
@@ -165,7 +165,7 @@ flowchart LR
   AG -->|HTTPS| LLM
   TG -->|HTTPS long-poll| TGS
   TR -->|"거래 상태 전부 쓰기"| DB
-  AP -->|"commands · audit_log · auth_sessions만 쓰기, 나머지 읽기"| DB
+  AP -->|"commands · audit_log · auth_sessions · 자기 heartbeats 행만 쓰기, 나머지 읽기"| DB
   AG --- CK
   BR --- STV
   OP -->|"브라우저"| API
@@ -200,10 +200,10 @@ flowchart LR
 
 | # | 인터록 | 동작 |
 |---|---|---|
-| I-1 | 실거래 관문 | `prod` + `live`는 `LIVE_TRADING_ACK=I-UNDERSTAND-REAL-MONEY`가 없으면 시작 거부(종료 코드 78). |
-| I-2 | 환경·호스트·키 일치 | `KIWOOM_ENV`가 호스트 기본값과 키 쌍(`KIWOOM_MOCK_*` / `KIWOOM_PROD_*`)을 결정한다. `KIWOOM_REST_BASE_URL`·`KIWOOM_WS_URL`을 덮어쓸 때 호스트명이 환경과 맞지 않으면 시작 거부. `core/settings.py`는 와이어 값을 모르므로(W-1) 이름에 기대지 않는 규칙으로 판정한다: 평문 연결은 루프백만, `sim`은 루프백만, `mock`의 호스트명에는 `mock`이 있어야 하고 `prod`의 호스트명에는 없어야 한다. |
+| I-1 | 실거래 관문 | `prod` + `live`는 `LIVE_TRADING_ACK=I-UNDERSTAND-REAL-MONEY`가 없으면 시작 거부(종료 코드 78). 이 관문은 `KIWOOM_ENV`의 말을 믿으므로, 수준 B(6.6절)에서는 I-2의 서버 증명이 함께 있어야 성립한다. |
+| I-2 | 환경·호스트·키 일치 | `KIWOOM_ENV`가 호스트 기본값과 키 쌍(`KIWOOM_MOCK_*` / `KIWOOM_PROD_*`)을 결정한다. `KIWOOM_REST_BASE_URL`·`KIWOOM_WS_URL`을 덮어쓸 때 호스트명이 환경과 맞지 않으면 시작 거부. `core/settings.py`는 와이어 값을 모르므로(W-1) 이름에 기대지 않는 규칙으로 판정한다: 평문 연결은 루프백만, `sim`은 루프백만, `mock`의 호스트명에는 `mock`이 있어야 하고 `prod`의 호스트명에는 없어야 한다. 수준 B(6.6절)에서는 서버와 키를 **킷이** 고르므로 이 규칙만으로는 부족하다: 킷 토큰의 계좌가 `KIWOOM_ENV` 서버의 것임을 증명하기 전에는 대사도 주문도 하지 않는다(서버 증명, 6.6절). 킷은 `sim`과 함께 쓸 수 없다(시작 거부). |
 | I-3 | 프로필 격리 | 원장·체크포인트·토큰 캐시·쿠키 이름이 프로필별로 다르다. 원장의 `kv meta/profile`이 실행 프로필과 다르면 시작 거부. |
-| I-4 | 계좌 지문 고정 | 첫 인증 때 계좌번호의 해시를 `kv meta/account`에 고정한다. 이후 불일치 → `KILLED`(`account_mismatch`). |
+| I-4 | 계좌 지문 고정 | 첫 인증 때 계좌번호의 해시를 `kv meta/account`에 고정한다(`KIWOOM_ACCOUNT_NO`가 있으면 고정하기 전에 그것과 대조한다). 불일치 → `KILLED`(`account_mismatch`). 지문을 얻지 못해도 시작할 수는 있지만(7.7.1절 9단계), 수준 B에서는 그때도 I-2의 서버 증명이 먼저다. |
 | I-5 | 단일 trader | `flock`. 토큰·WS 세션의 소유자는 하나. |
 | I-6 | 초기 상태 | `mock`/`prod`의 새 원장은 `PAUSED`로 시작한다(`TRADING_INITIAL_STATE`). 운영자가 `trading.resume`을 해야 진입한다. `sim`은 `RUNNING`. |
 | I-7 | 카나리 | `RISK_CANARY_MODE=auto`: `mock`은 대사로 확인된 왕복 1회 전까지 주문 1주·포지션 1개·하루 진입 주문 4건. `prod`는 명시적으로 끌 때까지 유지. `sim`은 꺼짐. |
@@ -475,7 +475,7 @@ src/kiwoom_agent/
     api_main.py                    build_api_app(settings, overrides) → ApiApp (조립 루트)
     lifecycle.py                   시작 단계, ShutdownCoordinator, 신호 처리
     cli.py                         kiwoom-agent 명령(migrate, trader, api, dev, sim, doctor, export, backup, restore, admin, calendar)
-    doctor.py                      적합성 탐침 P1~P10, --capture, --ledger, --kit
+    doctor.py                      적합성 탐침 P1~P12, --capture, --ledger, --kit
     simday.py                      run_day: 가상 시계 하루, 시연 페이싱
     healthcheck.py                 python -m kiwoom_agent.app.healthcheck trader|api
   testkit/                                                                                X
@@ -521,10 +521,11 @@ deploy/
   build.sh  check.sh  preflight.sh 이미지 빌드 / 정적 검사 실행 / 배포 전 점검(해석된 구성에서 두 env 파일 대조)
   tests/                           compose_check.py와 스크립트의 테스트
 .env.example                       같은 렌더러가 만든 전체 카탈로그 예시(로컬 개발용, 저장소 루트)
+pyproject.toml  uv.lock            의존성, ruff·mypy·pytest 설정 / 잠금 파일(W0-06)
 compose.yaml                       저장소 루트(15절)
 .dockerignore  .gitignore          *.sqlite3*, .env*(.gitignore는 !.env.example 예외), kit/* 포함
 kit/                               당일 받은 스타터킷을 넣는 자리(.gitkeep만 커밋)
-scripts/check.sh                   scripts/check.sh <area>: ruff + mypy + 해당 테스트
+scripts/check.sh                   scripts/check.sh <area>: ruff + mypy + 해당 테스트. --own <경로>…: 자기 파일만(부록 A 규칙 6)
 scripts/verify_release.sh          이미지 빌드, demo 프로필 기동, SIGTERM 종료 코드 검증(W5-05)
 
 docs/
@@ -564,10 +565,10 @@ docs/
 | `pyproject.toml`, `uv.lock`, `tests/conftest.py`, `.gitignore`, `.dockerignore`, `scripts/check.sh` | W0-06 | 웨이브 0 이후 동결. 변경은 요청 파일로만, 계약 관리자(steward)가 웨이브 사이에 반영. |
 | 모든 `__init__.py` | W0-06 | 웨이브 0에서 전부 빈 파일로 생성하고 **끝까지 0바이트**(`test_shared_files.py`). 재수출 금지: 항상 모듈 전체 경로로 import. |
 | `core/**` | W0-01, W0-02 | 웨이브 0 이후 동결. 변경은 요청 → steward가 `CONTRACT_VERSION`을 올리며 반영. |
-| `storage/migrations/0001_initial.sql`, `storage/schema_snapshot.sql`, `storage/seeds/*` | W0-03 | 동결. v1 구현 중 스키마 변경은 steward만 `0002_*.sql`로 추가. |
+| `storage/migrations/0001_initial.sql`, `storage/schema_snapshot.sql`, `storage/seeds/*` | W0-03 | 동결. v1 구현 중 스키마 변경은 steward만 `0002_*.sql`로 추가. 예외는 한 번뿐이다: 남겨 둘 원장이 생기기 전에 `storage.md` 4.3절이 적은 두 줄(`order_actions.attempt`, `position_plan_events.stop_kind`)은 `0001`에서 바로 고친다. |
 | `broker/kiwoom/spec.py` | W0-04 | 동결. 와이어 가정이 바뀌면 이 파일과 부록 B만 바뀐다. |
-| `api/schemas.py`, `web/openapi.json`, `web/src/api/schema.d.ts`, `web/src/api/fixtures/sse_contract.json` | W0-05 | 동결. 프런트엔드 패키지에는 읽기 전용. |
-| `core/settings.py`(설정) | W0-02 | 6.9절 카탈로그 전부가 웨이브 0에 정의된다. 새 설정이 필요하면 코드에 `# CONFIG-REQUEST(NAME, type, default, 의미)` 주석 + 요청 파일을 남기고 모듈 상수로 임시 대체. |
+| `api/schemas.py`, `api/openapi.py`, `web/openapi.json`, `web/src/api/schema.d.ts`, `web/src/api/fixtures/sse_contract.json`, `web/src/api/fixtures/command_catalogue.json`, `web/tools/openapi-gen/**` | W0-05 | 동결. 프런트엔드 패키지에는 읽기 전용. `core` 계약이 바뀌면 생성물을 다시 만든다(방법은 `docs/modules/W0-05.md`). |
+| `core/settings.py`(설정), 저장소 루트의 `.env.example` | W0-02 | 6.9절 카탈로그 전부가 웨이브 0에 정의된다. `.env.example`은 `render_env_example()`의 출력이고 손으로 고치지 않는다. 새 설정이 필요하면 코드에 `# CONFIG-REQUEST(NAME, type, default, 의미)` 주석 + 요청 파일을 남기고 모듈 상수로 임시 대체. |
 | 각 `storage/repos/*.py`(SQL) | 그 파일을 가진 패키지 | 파일 소유자만 수정. 모든 문장은 `sqlreg.register()`로 등록(EXPLAIN 자기 검사 대상). 다른 파일의 테이블에 쓰는 문장 금지. |
 | `tests/unit/<package>/` | 그 모듈을 가진 패키지 | 디렉터리별 `conftest.py` 금지. `tests/contract/**`·`tests/integration/**`는 W5-01, `tests/e2e/**`는 W5-02~W5-04가 소유. 공용 도우미는 `testkit`에만(소유 W1-06·W1-10·W4-04, 확장은 요청). |
 | `compose.yaml`, `deploy/**` | W4-05 | 그 전에는 존재하지 않는다. |
@@ -575,7 +576,7 @@ docs/
 | 프런트엔드 기반 파일 | W1-07, W1-08, W1-09 | `router.tsx`, `nav.ts`, `api/keys.ts`, `lib/labels.ts`, `config.ts`, `index.css`, `sse/**`, `commands/**`는 기반 파일. 기능 패키지는 `features/<name>/**`만 쓴다. |
 | `docs/modules/<package-id>.md` | 각 패키지 | 자기 노트만 쓴다. 이 문서와 `docs/design/*`은 steward만 수정. |
 
-공통 작업 규칙: 식별자는 영어, docstring·주석은 한국어로 "왜"를 쓴다. 패키지의 완료는 "수용 테스트 통과 + `scripts/check.sh <area>` 통과 + 모듈 노트 작성"이다.
+공통 작업 규칙: 식별자는 영어, docstring·주석은 한국어로 "왜"를 쓴다. 패키지의 완료는 부록 A의 규칙 6이 정한다(수용 테스트 + 검사 + 모듈 노트. 같은 웨이브에 검사 영역을 나눠 가진 패키지는 자기 파일 범위의 검사로 판정한다).
 
 ---
 
@@ -612,7 +613,7 @@ docs/
 
 - 도메인 모델·DB·이벤트·체크포인트에는 `float`가 없다. `float` 연산은 `agent/features.py`와 `sim/market.py` 내부에서만 허용되고, 밖으로 나갈 때 소수 4자리 `Decimal`로 양자화한다. 예외는 둘뿐이다: LLM 와이어 스키마의 수치 넷(`EntryProposal.stop_loss_pct`·`take_profit_pct`·`expected_move_pct`, `HoldingAction.new_stop_loss_pct` — JSON number여야 한다. `core/models_agent.wire_pct()`가 받은 즉시 `Decimal`로 바꾼다)과 저장되지 않는 초 단위 기한(`CycleRequest.deadline_s`, 포트 인자 `*_s`).
 - 틱 반올림: 매수 지정가는 `floor_tick`, 매도 지정가는 `ceil_tick`(`market/ticks.py`). 가격 제한폭 밖의 가격은 리스크 단계에서 거부한다.
-- 수수료·세금은 일정표의 `rounding`·`round_unit`대로 계산하고, 브로커가 준 값이 있으면 **브로커 값이 추정값을 덮어쓴다**(`fee_tax_source`: `estimated → broker`).
+- 수수료는 일정표의 `rounding`·`round_unit`대로, 세금은 언제나 `FLOOR`로(단위만 세율표의 `round_unit`. `tax_schedules`에는 `rounding`이 없다) 계산하고, 브로커가 준 값이 있으면 **브로커 값이 추정값을 덮어쓴다**(`fee_tax_source`: `estimated → broker`).
 - LangGraph 체크포인트를 통과하는 값은 JSON-plain(`str`, `int`, `bool`, `None`, `list`, `dict`)뿐이다. tuple, set, `Decimal`, `datetime`, Pydantic 객체는 금지(`tests/contract/graph/`).
 
 ### 5.3 식별자
@@ -625,7 +626,7 @@ docs/
 | `snapshot_id` / 토큰 | `snap:{run_id}` / `S-{HHMMSS}-{hex4}` | `agent/snapshot.py` | 토큰은 모델이 되돌려 보내는 에코 값 |
 | `decision_id` | `dec:{run_id}` | 그래프 `decide` 노드 | 실행당 판단 1개 |
 | 판단 항목 | `{decision_id}:E:{후보 슬롯}`, `{decision_id}:H:{후보 슬롯}` | `agent/validator.py` | |
-| `intent_id` | 에이전트 `int:{run_id}:E:{slot}` / `:H:{slot}`; 보호 청산 `int:stop:{position_id}:{trigger}:{plan_version}`; 수동 `int:man:{command_id}`; 마감 `int:eod:{trade_date}:{symbol}:{n}`; 복구 `int:rec:{trade_date}:{broker_order_no}` | 의도를 내는 쪽 | **결정적 TEXT 기본 키 = 멱등 키** |
+| `intent_id` | 에이전트 `int:{run_id}:E:{slot}` / `:H:{slot}`; 보호 청산 `int:stop:{position_id}:{trigger}:{plan_version}`; 수동 `int:man:{command_id}`(종목 하나), 전량 청산 `int:man:{command_id}:{symbol}`(`ids.flatten_intent_id`. 명령 하나가 종목마다 하나씩 낸다); 마감 `int:eod:{trade_date}:{symbol}:{n}`; 복구 `int:rec:{trade_date}:{broker_order_no}` | 의도를 내는 쪽 | **결정적 TEXT 기본 키 = 멱등 키** |
 | `approval_id` / `approval_no` | `ap:{intent_id}` / 정수 | `execution/intents.py` | 정수는 Telegram 콜백(64바이트 제한)용 |
 | `client_key` | `{intent_id}:{seq}` | `execution/order_manager.py` | 주문의 유일 키. 재호가는 `seq + 1` |
 | `position_id` | `pos:{symbol}:{trade_date}:{n}` | `portfolio/ledger.py` | 수량이 0에서 양수로 바뀔 때 발급 |
@@ -680,7 +681,7 @@ docs/
 - 이름: 평평한 `PREFIX_NAME`. 중첩 구분자(`__`) 없음. 접두사는 `KIWOOM_`, `KIWOOM_WIRE_`, `TRADING_`, `LLM_`, `AGENT_`, `APPROVAL_`, `RISK_`, `STOPS_`, `EXEC_`, `RECONCILE_`, `MARKETDATA_`, `MARKET_`, `SCHED_`, `CONTROL_`, `SQLITE_`, `RETENTION_`, `BACKUP_`, `TELEGRAM_`, `DASHBOARD_`, `API_`, `SHUTDOWN_`, `SYSTEM_`, `SIM_`, `KIT_`, `LOG_`, `APP_`.
 - **모르는 변수는 프로세스를 멈춘다**: 위 접두사로 시작하는데 카탈로그에 없는 환경 변수가 있으면 `ConfigError`(오타가 조용히 기본값이 되는 일을 막는다). 스타터킷 별칭(`KIWOOM_MODE`, `APP_KEY`, `APP_SECRET`, `APP_KEY_MOCK`, `APP_SECRET_MOCK`, `ANTHROPIC_API_KEY`)은 카탈로그에 등록된 별칭이다. 정식 이름과 그 별칭이 **둘 다 값을 가지면** `ConfigError`다(어느 쪽이 이길지가 출처마다 달라지는 일을 막는다).
 - 모델: `TraderSettings`와 `ApiSettings` 두 개(`core/settings.py`)와, 둘이 물려받는 `CommonSettings`(★ 항목만. 원장 위치만 필요한 `migrate`·`cli`·healthcheck가 쓴다). 모두 `frozen`, `extra="ignore"`, `hide_input_in_errors=True`, `env_ignore_empty=True`. dict에서도 만들 수 있어야 한다(테스트·시뮬레이터: `from_mapping(values)`는 프로세스 환경과 env 파일을 읽지 않는다). import 시점 부작용 없음.
-- 교차 검증(시작 시, 위반하면 78): `LLM_DEADLINE_S + 15 ≤ AGENT_DECISION_TTL_S ≤ AGENT_CYCLE_DEADLINE_S ≤ AGENT_CYCLE_INTERVAL_MIN × 60 − 30`; 모든 리스크 한도 ≤ `HARD_LIMITS`; `SHUTDOWN_BUDGET_S + 10 ≤ STOP_GRACE_PERIOD_S`; `prod`+`live` 관문; `EXEC_REPRICE_MIN_INTERVAL_S ≥ 2 × (해당 환경의 주문 TR 간격) + 2`. 이 밖에 설정끼리의 자명한 모순(모드가 요구하는 값의 누락, 앞뒤가 뒤집힌 범위 쌍, 받을 곳이 없는 Telegram 토큰 등)도 같은 방식으로 거부하며, 모든 위반을 한 번에 **이름과 이유로만** 보고한다(값은 싣지 않는다). 목록의 권위는 `core/settings.py`다. 재호가 규칙의 주문 TR 간격은 와이어 스위치로 덮어쓴 경우에만 설정 모델이 검사할 수 있다(기본값은 어댑터가 가진다, W-1). 덮어쓰지 않은 경우는 조립 루트가 어댑터의 값을 넣어 `TraderSettings.reprice_interval_problem(order_interval_ms)`로 검사한다.
+- 교차 검증(시작 시, 위반하면 78): `LLM_DEADLINE_S + 15 ≤ AGENT_DECISION_TTL_S ≤ AGENT_CYCLE_DEADLINE_S ≤ AGENT_CYCLE_INTERVAL_MIN × 60 − 30`; 모든 리스크 한도 ≤ `HARD_LIMITS`; `SHUTDOWN_BUDGET_S + 10 ≤ STOP_GRACE_PERIOD_S`; `prod`+`live` 관문; `EXEC_REPRICE_MIN_INTERVAL_S ≥ 2 × (해당 환경의 주문 TR 간격) + 2`; `LLM_DEADLINE_S + 15 ≤ RISK_MAX_ACCOUNT_AGE_S`(사이클 앞의 대사가 모델 호출 뒤 B04에서 낡지 않게); `EXEC_NO_NEW_ORDER_BEFORE_CONT_END_MIN < SCHED_PRE_CLOSE_BEFORE_CONT_END_MIN ≤ RISK_ENTRY_CUTOFF_BEFORE_CONT_END_MIN`(마감 전 점검 뒤에 진입이 나가지 않게); `EXEC_UNKNOWN_ABSENCE_WINDOW_S ≥ KIWOOM_ORDER_TOTAL_TIMEOUT_S + EXEC_UNKNOWN_PROBE_INTERVAL_S`; `KIWOOM_BROKER_IMPL=kit`이면 `KIWOOM_ENV`는 `mock` 또는 `prod`. 이 밖에 설정끼리의 자명한 모순(모드가 요구하는 값의 누락, 앞뒤가 뒤집힌 범위 쌍, 받을 곳이 없는 Telegram 토큰 등)도 같은 방식으로 거부하며, 모든 위반을 한 번에 **이름과 이유로만** 보고한다(값은 싣지 않는다). 목록의 권위는 `core/settings.py`다. 재호가 규칙의 주문 TR 간격은 와이어 스위치로 덮어쓴 경우에만 설정 모델이 검사할 수 있다(기본값은 어댑터가 가진다, W-1). 덮어쓰지 않은 경우는 조립 루트가 어댑터의 값을 넣어 `TraderSettings.reprice_interval_problem(order_interval_ms)`로 검사한다.
 - 비밀은 서비스별로 나뉜다: `trader`는 키움 키·LLM 키·Telegram 토큰, `api`는 대시보드 비밀번호 해시와 세션 비밀만 받는다(15.3절). `$`가 든 값은 env 파일에서 작은따옴표로 감싼다.
 - 예시 파일은 `core/settings.render_env_example()`이 카탈로그에서 만든다(손으로 쓰지 않는다): 저장소 루트의 `.env.example`(전체 카탈로그, 로컬 개발용. `kiwoom-agent admin env-example`이 같은 내용을 표준 출력으로 낸다)과 서비스별 두 개(`deploy/env.example`, `deploy/env.api.example`). 서비스별 두 파일은 `deploy/compose_check.py examples --write`가 `render_env_example(모델)`의 출력에서 컨테이너가 정하는 이름 9개(`CONTAINER_OWNED`, `deploy.md` 5절)를 주석으로 바꿔 만든다. 루트 파일이 렌더러 출력과 한 글자라도 다르면 `tests/unit/core/test_settings.py`가 실패한다.
 
@@ -706,7 +707,7 @@ docs/
 | 연결 | 프로세스마다 원장 쓰기 연결 1개(+`asyncio.Lock`)와 읽기 연결 1개(`mode=ro`, `query_only=ON`). `api`는 SSE 꼬리 전용 읽기 연결 1개를 더 가진다. 체크포인트 파일은 전용 연결(원장 연결과 절대 공유하지 않는다). 연결은 주입된 `connect` 호출체로 만든다(기본 `aiosqlite.connect`, 가상 시계에서는 `tracked_connect`). |
 | PRAGMA | 연결마다 순서대로: `busy_timeout=5000` → `journal_mode` 확인(`wal`이 아니면 거부; WAL 전환은 `migrate`가 1회) → `synchronous=NORMAL` → `foreign_keys=ON` → `temp_store=MEMORY` → (읽기 전용이면 `query_only=ON`) → (`api` 쓰기 연결이면 authorizer). |
 | 트랜잭션 | `isolation_level=None` + `BEGIN IMMEDIATE`. `Database.write(fn, *, durable=False, critical=False)`가 유일한 쓰기 입구. 롤백은 `asyncio.shield`. `SQLITE_BUSY`일 때만 클로저 전체를 재시도(일반 2회, `critical` 8회; 0.05/0.2/0.8초). |
-| 내구성 쓰기 | `durable=True`는 그 트랜잭션만 `synchronous=FULL`로 커밋한다. 쓰는 곳은 정확히 세 종류: 주문 선기록(2회), 취소 선기록, 거래 상태 변경. |
+| 내구성 쓰기 | `durable=True`는 그 트랜잭션만 `synchronous=FULL`로 커밋한다. 쓰는 곳은 정확히 네 종류이고 전부 trader의 쓰기다: 주문 선기록(2회), 취소 선기록, 거래 상태 변경, 종료 동결과 그 기록(7.7.3절 T6). `TRADER` 역할이 아닌 연결에서 주면 `ContractError`다. `api`와 CLI의 명령 삽입은 보통 커밋이다: 프로세스가 죽어도 남고, 호스트의 전원이 나갔을 때만 마지막 커밋을 잃을 수 있다. |
 | 트랜잭션 안에서 금지 | 네트워크 대기, 다른 락 획득, 원장 문장 이외의 모든 await. 목표 20 ms 미만. 100 ms 초과는 `db_tx_slow` 경고, 테스트에서는 1000 ms 초과가 실패. |
 | 작성자 | 테이블마다 쓰는 프로세스는 하나(9절). `api`는 `commands`(삽입), `audit_log`(삽입), `auth_sessions`, 자기 `heartbeats` 행만 쓴다. `storage/guard.py`의 authorizer가 그 밖의 쓰기를 `WriteNotAllowedError`로 막는다. |
 | 이벤트 | 상태를 바꾸는 트랜잭션은 **같은 트랜잭션에서** `EventWriter.append(tx, NewEvent)`를 부른다. Telegram 알림 규칙이 있는 이벤트는 같은 트랜잭션에서 outbox에 들어간다. 버스 발행은 `tx.after_commit`. |
@@ -730,15 +731,15 @@ docs/
 | 호출 유형 | 유일한 소유자 | 시도 횟수 | 대기 | 다른 계층의 설정 |
 |---|---|---|---|---|
 | 키움 조회 TR(페이지 단위) | `CallRunner` | 최대 3 (미도달·애매·5xx·유량·1687) | 0.5 → 1 → 2초 + 지터(주입 RNG), 유량은 학습된 간격만큼, 1687은 2초; 호출자 기한 안에서만 | httpx 전송 `retries=0`; 작업(job) 재시도 없음(다음 슬롯이 재시도); 킷 내부 재시도는 꺼야 함 |
-| 키움 주문 POST(매수·매도) | `OrderManager`(전송은 `CallRunner` 주문 차선, 자동 재시도 0) | 1회 전송. 추가는 두 경우뿐: `BrokerNotSent`면 1회 재전송(`not_sent_resends ≤ 1`); 8005·8031·8103 본문 코드면 재인증 후 1회 재전송(`reauth_resend_used`) | limiter 간격 | 유량 거부(429·1700)는 재전송하지 않는다(`KIWOOM_WIRE_ORDERS_RESEND_ON_RATE_LIMIT=false`). 애매하면 `UNKNOWN`. LangGraph·작업·명령 계층은 재시도하지 않는다 |
-| 키움 취소 POST | `execution/cancels.py` | 최대 3. 애매한 결과 뒤에는 **미체결을 먼저 다시 조회**하고, 아직 살아 있을 때만 재전송 | limiter 간격 | `CallRunner` 자동 재시도 0 |
+| 키움 주문 POST(매수·매도) | `OrderManager`(전송은 `CallRunner` 주문 차선, 자동 재시도 0) | 1회 전송. 추가는 두 경우뿐: `BrokerNotSent`면 1회 재전송(`not_sent_resends ≤ 1`. 사유가 `limiter_timeout`·`gate_closed`면 재전송하지 않는다); 8005·8031·8103 본문 코드면 재인증 후 1회 재전송(`reauth_resend_used`) | limiter 간격 | 유량 거부(429·1700)는 재전송하지 않는다(`KIWOOM_WIRE_ORDERS_RESEND_ON_RATE_LIMIT=false`). 애매하면 `UNKNOWN`. LangGraph·작업·명령 계층은 재시도하지 않는다 |
+| 키움 취소 POST | `execution/cancels.py` | **전송된 시도** 최대 3(요청이 나갔을 수 있는 시도만 센다: 접수·거부·애매). 미전송이 증명된 시도는 세지 않고 간격을 두고 다시 보낸다. 애매한 결과 뒤에는 **미체결을 먼저 다시 조회**하고, 아직 살아 있을 때만 재전송. kill·선점·운영자·마감 취소는 자기가 보낸 시도만 세므로, 앞선 자동 취소가 상한을 다 쓴 주문에도 새로 나간다(앞선 시도의 결과를 모르면 이때도 조회가 먼저다) | limiter 간격 | `CallRunner` 자동 재시도 0 |
 | 토큰 발급 | `TokenManager` | 발급 간격(`KIWOOM_WIRE_TOKEN_MIN_ISSUE_INTERVAL_S`=600)당 1회. 치명 코드면 래치 | 간격 도장은 **전송 전에** 찍는다 | `CallRunner`·limiter 밖 |
 | WebSocket 연결·LOGIN | `KiwoomRealtime` | 무한. 1, 2, 5, 10, 30초 상한 + 지터. 60초 안에 5번 실패하면 60초 쉰다 | | `websockets` 자체 재연결 미사용 |
 | LLM 호출 | `DecisionModel` 어댑터 | 1 + 최대 1회 동일 재전송(스키마 실패·429·5xx·연결 오류, 남은 예산 ≥ `LLM_RETRY_MIN_BUDGET_S`) | 즉시 | SDK `max_retries=0`; 노드 `RetryPolicy` 없음; 사이클 재시도 없음 |
 | LangGraph 노드 | 없음 | 0 | | 실패는 `finalize`로 라우팅(`FAILED`) |
 | 일정 작업 | 없음 | 0 | | 작업별 misfire 정책, 다음 슬롯 |
 | 명령 실행 | 없음 | 0 | | `trading.kill`, `trading.pause`만 재시작 후 재실행(`rerun_on_restart`) |
-| Telegram 송신 | `OutboxWorker` | 최대 `TELEGRAM_MAX_ATTEMPTS`(8) | 429는 `retry_after + 0.5`초, 그 외 지수 백오프(상한 300초) | httpx 재시도 0 |
+| Telegram 송신 | `OutboxWorker` | 최대 `TELEGRAM_MAX_ATTEMPTS`(8). 긴급(`critical`) 알림은 횟수로 버리지 않고 만료될 때까지 다시 보낸다 | 429는 `retry_after + 0.5`초, 그 외 지수 백오프(상한 300초) | httpx 재시도 0 |
 | Telegram 수신(getUpdates) | `Poller` | 무한 | 1 → 30초 백오프 | |
 | SQLite 쓰기 | `Database.write` | `SQLITE_BUSY`에서만 2회(critical 8회) | 0.05/0.2/0.8초 | `busy_timeout=5000` |
 | 대시보드 GET | TanStack Query | 1회 재시도 | | 변경 요청은 자동 재시도 없음(`Idempotency-Key`로 수동 재시도가 안전) |
@@ -822,7 +823,7 @@ docs/
 | `AccountSnapshot` | 한 번의 완전한 계좌 조회 | `snapshot_id`, `broker_as_of`, `deposit_krw`, `orderable_krw`, `orderable_cash_only_krw`, `d2_estimated_krw`, `unsettled_debt_krw`, `holdings[]`, `equity_krw`, `complete` | **전부-아니면-전무**: 모든 TR의 모든 페이지가 성공해야 생성 |
 | `Holding` | 브로커가 본 보유 | `symbol`, `qty`, `sellable_qty`, `avg_cost`, `eval_price` | |
 | `Position` | 원장의 포지션 | `symbol`(PK), `position_id`, `qty`, `cost_basis_krw`, `avg_cost`, `buy_fee_pool_krw`, `realized_pnl_today_krw`, `origin`, `broker_qty`, `broker_sellable_qty`, `broker_seen_at` | 행은 지우지 않는다. `qty ≥ 0`. `qty`가 0→양수일 때 새 `position_id` |
-| `PositionPlan` | 보호 계획 | `position_id`(PK), `symbol`, `state`, `plan_version`, `origin`, `stop_price`, `stop_kind`, `tp_price`, `high_water`, `time_stop_date`, `entry_cost_pct` | 보유 수량 > 0이면 `ACTIVE` 또는 `EXITING` 계획이 정확히 1개 |
+| `PositionPlan` | 보호 계획 | `position_id`(PK), `symbol`, `state`, `plan_version`, `origin`, `stop_price`, `stop_kind`, `tp_price`, `high_water`, `time_stop_date`, `entry_cost_pct` | 보유 수량 > 0이면 `ACTIVE` 또는 `EXITING` 계획이 정확히 1개(오늘의 가격을 몰라 기본 계획을 미룬 동안만 0개) |
 | `IntentDraft` | 의도 초안 | `intent_id`, `source`, `purpose`, `symbol`, `side`, `requested_qty`(없으면 사이징), `size_bucket`, `stop_loss_pct`, `take_profit_pct`, `price_style`, `ref_price`, `valid_until`, `run_id`, `decision_item_id`, `rationale_ko` | `ENTRY`는 `BUY`만, `EXIT_*`는 `SELL`만 |
 | `PricePolicy` | 가격·재호가 정책(의도에 실려 간다) | `style`, `limit_price`, `ttl_s`, `reprice_after_s`, `max_reprices`, `final_market` | 매수는 `final_market=false` |
 | `OrderIntent` | 저장된 의도 | `intent_id`(PK), 초안 필드, `state`, `result`, `qty`, `price_policy`, `reserved_cash_krw`, `reserved_qty`, `requires_approval`, `valid_until`, `state_reason`, `trade_date` | `APPROVED`이고 `valid_until > now`일 때만 청구 가능 |
@@ -856,7 +857,7 @@ docs/
 
 | 포트 | 목적 | 메서드(의도) | 오류 동작 |
 |---|---|---|---|
-| `BrokerPort` | 브로커 REST 전체. 구현: `KiwoomBroker`, `StarterKitBroker`, 테스트용 가짜 | 세션: `ensure_session()`(토큰 유효 + 계좌 지문), `account_identity()` · 시세: `get_quote(symbol)`, `get_book(symbol)`, `get_minute_bars(symbol, n)`, `get_daily_bars(symbol, n)`, `list_instruments(market)` · 주문: `place_order(request)`, `cancel_order(request)`, `list_open_orders(symbol=None)`, `list_fills_today(symbol=None)`, `list_order_history(trade_date)` · 계좌: `get_cash()`, `get_holdings()` · `aclose()` | 5.4절의 브로커 오류만 던진다. 조회는 **전 페이지 완결 아니면 예외**. 주문 메서드는 내부 재시도 없이 HTTP 1회. 시도마다 `broker_calls` 1행. `account_identity`는 `KIWOOM_WIRE_ACCOUNT_GUARD=false`이거나 구현체가 계좌 확인 TR을 못 부르면 `NotSupported`(그때의 지문은 7.7.1절의 대체 규칙) |
+| `BrokerPort` | 브로커 REST 전체. 구현: `KiwoomBroker`, `StarterKitBroker`, 테스트용 가짜 | 세션: `ensure_session()`(토큰 유효. 수준 B는 6.6절의 서버 증명까지), `account_identity()`(계좌 지문) · 시세: `get_quote(symbol)`, `get_book(symbol)`, `get_minute_bars(symbol, n)`, `get_daily_bars(symbol, n)`, `list_instruments(market)` · 주문: `place_order(request, *, may_send=None)`, `cancel_order(request)`, `list_open_orders(symbol=None)`, `list_fills_today(symbol=None)`, `list_order_history(trade_date)` · 계좌: `get_cash()`, `get_holdings()` · `aclose()` | 5.4절의 브로커 오류만 던진다. 조회는 **전 페이지 완결 아니면 예외**. 주문 메서드는 내부 재시도 없이 HTTP 1회. 시도마다 `broker_calls` 1행. `account_identity`는 `KIWOOM_WIRE_ACCOUNT_GUARD=false`이거나 구현체가 계좌 확인 TR을 못 부르면 `NotSupported`(그때의 지문은 7.7.1절의 대체 규칙) |
 | `CallRunnerPort` | 구현체와 무관한 유량·재시도·차단 | `run_query(api_id, send, *, deadline_at, priority)`, `run_order(api_id, send, *, deadline_at)`, `learned_limits()`, `clock_skew_s()`(서버 시각 − 우리 시각, 못 쟀으면 `None`) | `run_query`는 5.10절 정책으로 재시도. `run_order`는 화이트리스트 검사 후 정확히 1회 전송하고 `Delivery` 분류가 붙은 결과 또는 예외를 돌려준다 |
 | `RealtimePort` | WebSocket 세션 1개 | `start(sinks)`, `stop()`, `set_subscriptions(plan) -> WatchReport`, `state()` | 예외를 밖으로 내지 않는다. 상태 변화는 `sinks.on_state_change`. 끊기면 자체 백오프로 재연결하고 로컬 상태에서 다시 LOGIN·REG |
 | `RealtimeSinks` | 실시간 수신처 묶음 | `on_quote`, `on_book`, `on_order_event`, `on_balance_event`, `on_session_code`, `on_vi`, `on_state_change` | 동기 콜백. 블로킹 금지(큐 적재만) |
@@ -864,7 +865,7 @@ docs/
 | `TokenStore` | 토큰 캐시(trader 전용 `state` 볼륨) | `load()`, `save(token)`, `clear()`(토큰만 지운다), `last_issue_attempt()`, `record_issue_attempt(at)` | 파일이 없거나 깨졌으면 `None`(발급 간격 도장은 보존) |
 | `KitFacade` | 스타터킷이 제공해야 하는 최소 표면(6.6절) | `call(api_id, body, *, cont_yn, next_key) -> KitResponse`, `access_token() -> str` | 킷 예외는 어댑터가 `BrokerAmbiguous`로 바꾼다(주문이면 절대 `BrokerNotSent`가 아니다) |
 
-조회 메서드는 `deadline_at`(시세·주문 조회는 `priority`도)을 키워드로 받고, 주문·취소는 `deadline_at`이 필수다. 여러 행은 튜플이나 스냅숏 값(`OpenOrdersSnapshot`, `FillsSnapshot`, `HoldingsSnapshot`)으로 돌려준다.
+조회 메서드는 `deadline_at`(시세·주문 조회는 `priority`도)을 키워드로 받고, 주문·취소는 `deadline_at`이 필수다. `place_order`의 `may_send`(선택, 동기 함수)는 limiter·토큰 대기가 끝나고 POST를 시작하기 바로 전에 한 번 불린다(그 확인과 POST 사이에 await 없음). 거짓이면 보내지 않고 `BrokerNotSent`(사유 `gate_closed`)다 — 차례를 기다리는 동안 온 kill·정지·종료, 그 사이 끝난 주문 창, 그 사이 시작된 VI·거래정지가 주문을 막는 마지막 자리다. 구현 셋(`KiwoomBroker`, `StarterKitBroker`, 테스트용 `FakeBroker`)이 모두 지킨다. 여러 행은 튜플이나 스냅숏 값(`OpenOrdersSnapshot`, `FillsSnapshot`, `HoldingsSnapshot`)으로 돌려준다.
 
 ### 6.4 서비스 포트 (`core/ports_services.py`)
 
@@ -875,7 +876,7 @@ docs/
 | `MarketCalendarPort` | `market.calendar.MarketCalendar` | `day(date)`, `is_open_day(date)`, `session(date)`, `phase(now)`, `next_open_day(date)`, `prev_open_day(date)`, `add_open_days(date, n)`, `coverage_days_left(today)`, `year(year)`, `reload()` | 범위 밖 연도는 `CalendarMissing`(닫힌 실패) |
 | `CostPort` | `market.costs.CostService` | `rates(market, instrument_class, trade_date)`, `round_trip_cost(symbol, spread_bps, trade_date) -> CostEstimate`, `estimate_fill_costs(symbol, side, amount_krw, trade_date) -> FillCosts`, `reload()` | 유효한 일정 행이 없으면 알려진 행 중 가장 보수적인 값을 `confidence=expired`로 돌려주고 `system.config_warning`. 그 환경·종목군의 행이 하나도 없으면 `None`(규칙 B22가 `cost_schedule_missing`으로 거부) |
 | `MarketDataPort` | `marketdata.service.MarketDataService` | `quote(symbol)`, `book(symbol)`, `bars(symbol, interval, n)`, `status(symbol)`, `ensure_quote(symbol, max_age_s, *, priority)`(캐시가 신선하면 그대로, 아니면 REST 1회), `ensure_book(symbol, max_age_s, *, priority)`, `set_watch_plan(plan)`, `refresh_watch_plan(*, holdings_only)`, `refresh_universe(trade_date)`, `backfill_bars(symbols=None)`, `feed_health()`, `open_evidence(trade_date)`, `last_session_event()`, `add_tick_listener(callback)` | 캐시 조회는 없으면 `None`. `ensure_quote`는 기한 내 실패 시 `MarketDataStale` |
-| `PortfolioPort` | `portfolio.poller.AccountPoller` + `funds` | `ensure_fresh(max_age_s, *, scope)`, `snapshot()`, `available_cash()`, `sellable_qty(symbol)`, `positions()`, `equity()` | `ensure_fresh`는 갱신 불가 시 `AccountStale`. 계산 함수는 순수 |
+| `PortfolioPort` | `portfolio.poller.AccountPoller` + `funds` | `ensure_fresh(max_age_s, *, scope)`, `snapshot()`, `available_cash()`, `cash_headroom()`(같은 식에서 0으로 자르기 전의 값. 음수일 수 있다), `sellable_qty(symbol)`, `positions()`, `equity()` | `ensure_fresh`는 갱신 불가 시 `AccountStale`. `max_age_s=0`은 "대사를 한 번 돌린다"는 뜻이다(이미 도는 대사가 범위를 덮으면 그 결과를 함께 쓴다. 새 스냅샷의 나이는 다시 재지 않는다). 계산 함수는 순수 |
 | `ReconcilerPort` | `portfolio.reconciler.Reconciler` | `run(scope, trigger) -> ReconcileRun`, `request(scope, trigger)`(디바운스된 깨움) | 조회 실패는 `outcome=FAILED`로 돌아오고 예외는 내지 않는다 |
 | `RiskPort` | `risk.manager.RiskManager` | `build_view(symbols, *, run_id=None)`, `evaluate(draft, view) -> RiskVerdict`, `presubmit(intent, view) -> RiskVerdict` | `evaluate`·`presubmit`은 순수·동기, 예외 없음(규칙 내부 오류는 그 규칙 `REJECT`) |
 | `IntentSink` | `execution.intents.IntentService` | `propose(drafts) -> list[ProposeResult]`, `cancel_open(flt, reason) -> int`, `expire_due() -> int` | 멱등. 초안 하나의 실패가 다른 초안을 무효화하지 않는다. 원장 쓰기 불가면 `LedgerUnavailableError` |
@@ -937,6 +938,13 @@ docs/
 | B | `KIWOOM_BROKER_IMPL=kit` | **킷** (`TokenManager`는 꺼진다) | `kit.call` (우리 `CallRunner` 아래) | 기본: 우리 주문 클라이언트가 `kit.access_token()`을 빌려 전송. `KIT_ORDERS_VIA_KIT=true` + `KIT_ORDER_RETRY_FREE_ACK=true`일 때만 `kit.call` | 우리 `KiwoomRealtime` + `kit.access_token()` | 위와 같음 |
 | C (킷이 전부 실행) | — | — | — | — | — | **지원하지 않는다**(선기록·UNKNOWN 해소·대사가 무력화된다) |
 
+**수준 B의 서버 증명**: 수준 B에서는 킷이 서버와 키를 고르므로 `KIWOOM_ENV`는 사실이 아니라 주장이다. 그래서 `StarterKitBroker.ensure_session()`은 토큰을 얻는 데서 끝나지 않고 두 가지를 확인한 뒤에만 성공한다.
+
+1. 우리 HTTP 클라이언트가 `KIWOOM_ENV`의 호스트로 `kit.access_token()`을 실어 보낸 계좌 조회 한 건(계좌 확인 TR, 쓸 수 없으면 예수금 조회)이 성공한다. 다른 서버의 토큰은 여기서 거부된다(잠정).
+2. 같은 계좌 확인 TR을 `kit.call`로 보내 얻은 계좌가 1의 계좌와 같다. 계좌 확인 TR을 쓸 수 없으면 이 대조를 할 수 없으므로, 킷으로 주문을 보내는 설정(`KIT_ORDERS_VIA_KIT=true`)에서는 실패한다.
+
+다른 서버나 다른 계좌로 드러나면 `BrokerAuthFatal`, 확인하지 못했으면 그 조회의 오류다. 증명은 프로세스마다 한 번이고, `ensure_session()`을 부를 때 토큰이 바뀌어 있으면 다시 한다. 증명 전에는 시작이 9단계에 머물러 대사도 주문도 없고(I-2, 7.7.1절), 그래도 불린 주문·취소는 어댑터가 킷을 부르지 않고 `BrokerNotSent`로 끝낸다. 수준 B의 `KIWOOM_ENV`는 `mock` 또는 `prod`뿐이다(`sim`이면 종료 78).
+
 킷 객체가 제공해야 하는 것(`KIT_FACADE="module:object"`로 지정, `core/ports_broker.KitFacade`):
 
 | 요구 | 내용 | 없으면 |
@@ -945,7 +953,7 @@ docs/
 | `access_token() -> str` | 현재 유효한 토큰. 갱신은 킷이 한다 | 수준 A |
 | 내부 재시도 없음(또는 끌 수 있음) | 재시도 소유자는 `CallRunner` 하나다(5.10절) | 조회에는 사용 가능(중복 조회는 무해), **주문에는 사용 금지** |
 | 내부 주문 변형 없음 | 킷이 주문 본문을 고치거나 다른 TR로 바꾸지 않는다. 화이트리스트(W-5)는 킷 경유에도 적용 | 주문에 사용 금지 |
-| 예외 → 분류 | 킷 예외는 어댑터가 받아 조회면 `BrokerAmbiguous`(재시도 가능), 주문이면 `BrokerAmbiguous`(→ `UNKNOWN`). 킷 경유 주문은 **절대 `BrokerNotSent`를 만들지 않는다** | — |
+| 예외 → 분류 | 킷 예외는 어댑터가 받아 조회면 `BrokerAmbiguous`(재시도 가능), 주문이면 `BrokerAmbiguous`(→ `UNKNOWN`). `kit.call`로 보낸 주문은 **절대 `BrokerNotSent`가 되지 않는다**(`kit.call`을 부르기 전에 끝난 주문만 미전송이다: limiter 기한, `may_send` 거짓, 서버 증명 전) | — |
 
 킷 에이전트 템플릿(`LLM_PROVIDER=kit`, `KIT_AGENT="module:callable"`): `decide(context: dict) -> dict | str | 객체`를 `DecisionModel`로 감싼다. 변환 규칙은 고정이다.
 
@@ -958,7 +966,7 @@ docs/
 | 설명 문장 | `thesis_ko` / `reason_ko`(600자로 자름) |
 | 형식 불명·예외·기한 초과 | `DecisionOutcome(status=INVALID_OUTPUT \| INTERNAL_ERROR \| TIMEOUT)` → HOLD |
 
-당일 첫 한 시간 절차: (1) 킷을 `kit/`에 넣고 `WITH_KIT=1`로 이미지 빌드 → (2) `kiwoom-agent doctor --kit module:object`(정적 검사: 표면·시그니처, 동적 검사: 모의 서버에 조회 TR 1건을 `StarterKitBroker`로 보내 `spec.py`와 키 단위 차이 출력) → (3) 위 표로 수준 결정 → (4) `.env` 작성(별칭 `KIWOOM_MODE`, `APP_KEY_MOCK`, `APP_SECRET_MOCK` 사용 가능) → (5) `kiwoom-agent doctor`(기본 탐침 P1~P6, P10) → (6) 카나리 1주 주문으로 매수 TR이 매수 행을 만드는지 확인.
+당일 첫 한 시간 절차: (1) 킷을 `kit/`에 넣고 `WITH_KIT=1`로 이미지 빌드 → (2) `kiwoom-agent doctor --kit module:object`(정적 검사만: 표면·시그니처. 네트워크도 프로필 락도 쓰지 않는다) → (3) 위 표로 수준 결정 → (4) `.env` 작성(별칭 `KIWOOM_MODE`, `APP_KEY_MOCK`, `APP_SECRET_MOCK` 사용 가능) → (5) `kiwoom-agent doctor`(수준 A: 기본 탐침 P1~P6, P10. 수준 B: `KIWOOM_BROKER_IMPL=kit`으로 둔 채 같은 명령 — 서버 증명과 P3~P5로 킷 경로의 응답을 `spec.py`와 키 단위로 대조한다. P1·P2는 건너뛴다) → (6) 카나리 1주 주문으로 매수 TR이 매수 행을 만드는지 확인.
 
 ### 6.7 이벤트 카탈로그 (`core/events.py`)
 
@@ -977,7 +985,7 @@ docs/
 | `system.config_warning` | `code`(`calendar_expiring`\|`calendar_projected`\|`fee_schedule_expiring`\|`tax_schedule_missing`\|`probe_never_run`\|`account_guard_off`), `detail` | plan_day, 시작 단계, CostService(요율 일정) | 예(하루 1회) | — |
 | `system.maintenance_finished` | `backup_artifact_id`, `pruned_rows`, `checkpoints_deleted` | maintenance_daily | — | — |
 | `system.sim_finished` | `trade_date`, `ok`, `wall_s` | simday | — | — |
-| `trading.state_changed` | `from`, `to`, `reasons`, `trigger`, `actor`, `version` | TradingStateService | 예(항상) | OrderManager, RunRegistry, ApprovalService |
+| `trading.state_changed` | `from`, `to`, `reasons`, `trigger`, `actor`, `version` | TradingStateService | 예(항상) | OrderManager, RunRegistry, ApprovalService, stops |
 | `trading.settings_changed` | `key`, `old`, `new`, `actor` | runtime_settings | 예 | 설정 소비자 |
 | `trading.canary_promoted` | `intent_ids` | risk | 예 | — |
 | `command.started` / `command.finished` | `command_id`, `type`, `source`, `actor` / + `status`, `error_code` | CommandDispatcher | — | — |
@@ -993,28 +1001,28 @@ docs/
 | `agent.model_fallback` | `run_id`, `status`, `streak`, `breaker_open` | llm/factory | 차단기 열림·닫힘 | — |
 | `risk.verdict_recorded` | `intent_id`, `stage`, `decision`, `reason_code`, `symbol` | IntentService, presubmit | — | — |
 | `risk.limit_breached` | `reason`, `observed`, `limit` | RiskManager, Reconciler | 예 | TradingStateService |
-| `risk.symbol_block_changed` | `symbol`, `reason`, `scope`, `active` | Reconciler, Resolver, 명령 | 예 | — |
+| `risk.symbol_block_changed` | `symbol`, `reason`, `scope`, `active` | Reconciler, Resolver, 명령 | 예 | stops |
 | `risk.protective_exit` | `symbol`, `position_id`, `trigger`, `stop_price`, `last_price`, `intent_id` | ProtectiveStops | 예 | — |
 | `approval.requested` | `approval_id`, `approval_no`, `intent_id`, `symbol`, `side`, `qty`, `est_cost_krw`, `expires_at` | IntentService | 예(버튼) | — |
-| `approval.decided` / `approval.expired` | `approval_id`, `status`, `actor` / `approval_id` | ApprovalService | 예(원 메시지 수정) | 승인 스위퍼 |
-| `intent.created` / `intent.updated` | `intent_id`, `source`, `purpose`, `symbol`, `side`, `qty`, `state` / `intent_id`, `state`, `result`, `state_reason` | IntentService, OrderManager | — | — |
+| `approval.decided` / `approval.expired` | `approval_id`, `status`, `actor` / `approval_id` | ApprovalService, IntentService(승인을 기다리던 의도를 취소할 때 `canceled`) | 예(원 메시지 수정) | 승인 스위퍼 |
+| `intent.created` / `intent.updated` | `intent_id`, `source`, `purpose`, `symbol`, `side`, `qty`, `state` / `intent_id`, `state`, `result`, `state_reason` | IntentService, OrderManager, ApprovalService(판정·만료), RunRegistry(실행 포기) | — | — |
 | `order.created` | `order_id`, `intent_id`, `seq`, `symbol`, `side`, `order_type`, `qty`, `limit_price` | OrderManager | — | — |
-| `order.updated` | `order_id`, `state`, `state_reason`, `filled_qty`, `canceled_qty`, `needs_operator` | OrderManager, cancels, fills | 거부·`needs_operator`만(접수 알림은 `TELEGRAM_NOTIFY_ORDER_ACCEPTED`) | Reconciler |
+| `order.updated` | `order_id`, `state`, `state_reason`, `filled_qty`, `canceled_qty`, `needs_operator` | OrderManager, cancels, fills | 거부·`needs_operator`만(접수 알림은 `TELEGRAM_NOTIFY_ORDER_ACCEPTED`). 같은 주문·상태는 10분에 한 번 | Reconciler |
 | `order.unknown` / `order.resolved` | `order_id`, `symbol`, `delivery` / `order_id`, `attribution`, `state` | OrderManager / Resolver | 예 | Resolver / stops |
-| `fill.recorded` | `fill_id`, `order_id`, `symbol`, `side`, `qty`, `price`, `cum_qty_after`, `source` | fills | 예 | stops, Reconciler |
+| `fill.recorded` | `fill_id`, `order_id`, `symbol`, `side`, `qty`, `price`, `cum_qty_after`, `source` | fills | `qty > 0`만(금액·비용 보정 행 `ADJ`는 알리지 않는다) | stops, Reconciler |
 | `position.updated` | `symbol`, `position_id`, `qty`, `avg_cost` | portfolio/ledger | — | stops |
 | `position.plan_updated` | `position_id`, `symbol`, `state`, `stop_price`, `stop_kind`, `tp_price`, `plan_version` | ProtectiveStops | — | — |
 | `account.updated` | `snapshot_id`, `equity_krw`, `orderable_krw`, `broker_as_of` | AccountPoller | — | — |
 | `reconcile.finished` | `reconcile_id`, `scope`, `trigger`, `outcome`, `diffs` | Reconciler | `BLOCKING`·`FAILED`만 | — |
 | `reconcile.diff_found` | `diff_id`, `code`, `severity`, `symbol`, `action` | Reconciler | `blocking`만 | — |
-| `broker.auth_failed` | `code`, `fatal`, `latched` | TokenManager | 예 | TradingStateService |
+| `broker.auth_failed` | `code`, `fatal`, `latched` | TokenManager, StarterKitBroker(서버 증명) | 예 | TradingStateService |
 | `broker.rate_limited` | `api_id`, `learned_n`, `lane` | CallRunner | 10분에 1회 | — |
 | `broker.call_failed` | `api_id`, `error_kind`, `consecutive` | CallRunner(차단기) | 차단기 열림 시 | — |
 | `broker.account_mismatch` | `expected_fp`, `observed_fp` | 시작 단계 | 예 | TradingStateService |
-| `broker.wire_drift` | `api_id`, `missing_keys`, `unexpected_keys` | 파서 | 필수 키 누락만 | — |
+| `broker.wire_drift` | `api_id`, `missing_keys`, `unexpected_keys` | 파서, FillIngestor(체결 프레임의 이번 체결량이 누적 증가분과 다를 때) | 필수 키 누락만 | — |
 | `broker.stream_state` | `from`, `to`, `reason` | KiwoomRealtime | `SUSPENDED`·60초 이상 단절 | Reconciler(시세 서비스는 `RealtimeSinks.on_state_change`로 직접 받는다) |
 | `security.dashboard_login` / `security.dashboard_lockout` | `username`, `ok`, `ip` / `ip`, `until` | AuditWatcher(trader가 `audit_log`를 따라가며 발행) | 실패·잠금만 | — |
-| `notify.dropped` | `kind`, `count`, `reason` | NotificationRepo | — | — |
+| `notify.dropped` | `kind`, `count`, `reason` | OutboxNotifier | — | — |
 | `report.daily_published` / `report.export_finished` | `trade_date` / `artifact_ids`, `out_dir` | eod_report, export | 일일 요약 예 | — |
 | `conformance.finished` | `conformance_id`, `passed`, `failed` | doctor | — | — |
 
@@ -1026,11 +1034,11 @@ docs/
 
 | type | payload | 결과 | 우선 | TTL(초) | 출처 | 처리 내용 |
 |---|---|---|---|---|---|---|
-| `trading.kill` | `reason_text` | `state`, `cancel_requested`, `cancel_confirmed` | 0 | 86400 | 전부 | 즉시 `KILLED`(내구성), 열린 의도 취소·승인 거부, 전 주문 취소 절차. 재시작 후 재실행 |
+| `trading.kill` | `reason_text` | `state`, `cancel_requested`, `cancel_confirmed`, `cancel_pending`, `orders_left`, `deferred` | 0 | 86400 | 전부 | 즉시 `KILLED`(내구성), 열린 의도 취소·승인 거부, 전 주문 취소 절차. 결과는 확인하지 못한 취소 수(`cancel_pending`), 아직 살아 있는 주문 수(`orders_left`), 지금 취소를 보낼 수 없어 미뤘는지(`deferred`)까지 답한다. 재시작 후 재실행 |
 | `trading.pause` | `reason_text` | `state` | 0 | 86400 | 전부 | `PAUSED(operator)`. 대기 중 진입 의도 취소. 재시작 후 재실행 |
-| `trading.resume` | `expect_version` | `state` | 1 | 30 | dashboard, telegram, cli | 전제: `PAUSED`, 브로커 세션 정상, 직전 `FULL` 대사가 `CLEAN`/`HEALED`(없으면 1회 실행). 확인: 프로필 이름 입력 |
+| `trading.resume` | `expect_version` | `state` | 1 | 30 | dashboard, telegram, cli | 전제: `PAUSED`, 브로커 세션 정상, 계좌 지문 일치, 이 명령이 새로 한 번 돌린 `FULL` 대사가 `CLEAN`/`HEALED`(앞선 대사의 결과는 쓰지 않는다). 확인: 프로필 이름 입력 |
 | `trading.reset` | `expect_version`, `ack_reasons[]` | `state` | 1 | 30 | dashboard, cli | `HALTED`/`KILLED` → `PAUSED`. 사유를 운영자가 하나씩 확인. 확인: 프로필 이름 입력 |
-| `trading.flatten` | `scope`(`all`\|`symbol`), `symbol` | `intent_ids` | 1 | 60 | dashboard, telegram, cli | 보유 전부(또는 한 종목)에 `EXIT_MANUAL` 의도 생성. `KILLED`에서는 거부 |
+| `trading.flatten` | `scope`(`all`\|`symbol`), `symbol` | `intent_ids`, `skipped`(종목 → 사유) | 1 | 60 | dashboard, telegram, cli | 보유 전부(또는 한 종목)에 `EXIT_MANUAL` 의도 생성. 살아 있는 진입·재량 주문은 먼저 취소한다(선점, 7.5절 3단계). 의도를 내지 못한 종목은 사유와 함께 `skipped`에 남긴다. `KILLED`에서는 거부 |
 | `order.cancel` | `order_id` | `action_state` | 2 | 120 | dashboard, cli | 한 주문 취소(`OPERATOR`) |
 | `order.cancel_all` | `scope`(`all`\|`entries`) | `requested`, `confirmed` | 1 | 120 | 전부 | 일괄 취소 |
 | `order.manual_exit` | `symbol`, `qty`(null=전량), `urgency`(`normal`\|`urgent`) | `intent_id`, `state` | 2 | 60 | dashboard, cli | `EXIT_MANUAL` 의도. `TRADING_MANUAL_ORDERS_ENABLED` 필요. 수동 매수는 없다 |
@@ -1047,7 +1055,7 @@ docs/
 | `backup.run` | — | `artifact_id` | 5 | 600 | dashboard, cli | 즉시 백업(장시간) |
 | `notify.test` | — | `notification_id` | 5 | 60 | dashboard, cli | Telegram 시험 메시지 |
 
-Telegram 대응: `/status`, `/positions`, `/orders`는 poller가 읽기 연결로 직접 답한다(명령 아님). `/pause`, `/resume`, `/kill`, `/flatten`, `/cancel_all`, `/reconcile`은 확인 버튼(`TELEGRAM_CONFIRM_TTL_S`=30초)을 거쳐 명령이 된다. 승인 버튼의 콜백 데이터는 `apv:<approval_no>:<nonce8>:ok|no`.
+Telegram 대응: `/status`, `/positions`, `/orders`는 poller가 읽기 연결로, `/help`는 고정 문구로 직접 답한다(명령 아님). `/pause`, `/resume`, `/kill`, `/flatten`, `/cancel_all`, `/reconcile`, `/block`, `/unblock`은 확인 버튼(`TELEGRAM_CONFIRM_TTL_S`=30초)을 거쳐 명령이 된다. 승인 버튼의 콜백 데이터는 `apv:<approval_no>:<nonce8>:ok|no`.
 
 ### 6.9 설정 카탈로그 (`core/settings.py`)
 
@@ -1075,7 +1083,7 @@ Telegram 대응: `/status`, `/positions`, `/orders`는 poller가 읽기 연결�
 | `KIWOOM_BROKER_IMPL` | enum | `kiwoom` | `kit`이면 스타터킷 수준 B(6.6절) |
 | `KIWOOM_MOCK_APP_KEY`, `KIWOOM_MOCK_APP_SECRET` | secret | 없음 | 모의 키 쌍. 별칭 `APP_KEY_MOCK`, `APP_SECRET_MOCK` |
 | `KIWOOM_PROD_APP_KEY`, `KIWOOM_PROD_APP_SECRET` | secret | 없음 | 실전 키 쌍. 별칭 `APP_KEY`, `APP_SECRET` |
-| `KIWOOM_ACCOUNT_NO` | secret | 없음 | 있으면 계좌 확인 결과와 대조(불일치 시 시작 거부) |
+| `KIWOOM_ACCOUNT_NO` | secret | 없음 | 있으면 계좌 확인 TR의 결과와 대조하고, 다르면 원장에 고정하지 않고 `KILLED(account_mismatch)`로 뜬다(7.7.1절 9단계). TR을 쓸 수 없으면 이 값의 해시가 지문이다. `sim`에서는 대조하지 않는다 |
 | `KIWOOM_REST_BASE_URL`, `KIWOOM_WS_URL` | str | 환경별 기본(부록 B) | 호스트 덮어쓰기(환경과 맞지 않으면 시작 거부) |
 | `KIWOOM_HTTP_CONNECT_TIMEOUT_S` / `_READ_` / `_WRITE_` / `_POOL_` | float | 3 / 8 / 5 / 2 | httpx 타임아웃 4종 |
 | `KIWOOM_QUERY_TOTAL_TIMEOUT_S` | float | 20 | 조회 포트 메서드 하나(페이지·재시도 포함)의 전체 기한 |
@@ -1134,7 +1142,7 @@ Telegram 대응: `/status`, `/positions`, `/orders`는 poller가 읽기 연결�
 
 | 이름 | 타입 | 기본값 | 의미 |
 |---|---|---|---|
-| `EXEC_SUBMIT_WAIT_S` | float | 3 | `submit`이 접수를 기다리는 기본 시간(넘으면 `PENDING` 반환) |
+| `EXEC_SUBMIT_WAIT_S` | float | 3 | `submit`이 접수를 기다리는 기본 시간(넘으면 `PENDING` 반환)이자, `propose`와 `submit`이 시세를 확보하는 기한 |
 | `EXEC_ENTRY_MARKETABLE_TTL_S` / `EXEC_ENTRY_PASSIVE_TTL_S` | int | 20 / 120 | 진입 주문의 수명(지나면 취소, 재호가 없음) |
 | `EXEC_ENTRY_MARKETABLE_TICKS` / `EXEC_ENTRY_MARKETABLE_MAX_BPS` | int | 2 / 30 | 체결 가능한 매수 지정가 = `min(ask1 + N틱, ask1 × (1 + bps))` |
 | `EXEC_EXIT_NORMAL_TICKS_THROUGH` / `EXEC_EXIT_URGENT_TICKS_THROUGH` | int | 3 / 5 | 매도 지정가 = `bid1 − N틱` |
@@ -1197,7 +1205,7 @@ Telegram 대응: `/status`, `/positions`, `/orders`는 poller가 읽기 연결�
 | `TELEGRAM_COMMANDS_ENABLED` | bool | `true` | 명령 수신(끄면 알림 전용, poller 없음) |
 | `TELEGRAM_API_BASE_URL` | str | `https://api.telegram.org` | 테스트용 덮어쓰기 |
 | `TELEGRAM_POLL_TIMEOUT_S` / `TELEGRAM_MIN_INTERVAL_S` | float | 25 / 1.05 | 장폴링 시간(읽기 타임아웃 = +10) / 송신 최소 간격 |
-| `TELEGRAM_MAX_ATTEMPTS` / `TELEGRAM_OUTBOX_MAX_PENDING` | int | 8 / 500 | 송신 시도 상한 / outbox 상한 |
+| `TELEGRAM_MAX_ATTEMPTS` / `TELEGRAM_OUTBOX_MAX_PENDING` | int | 8 / 500 | 송신 시도 상한(긴급 알림은 만료까지, 5.10절) / outbox 상한 |
 | `TELEGRAM_MAX_COMMAND_AGE_S` / `TELEGRAM_CONFIRM_TTL_S` | int | 120 / 30 | 오래된 명령 무시 / 확인 버튼 수명 |
 | `TELEGRAM_NOTIFY_ORDER_ACCEPTED` | bool | `false` | 주문 접수 알림 |
 
@@ -1245,10 +1253,10 @@ Telegram 대응: `/status`, `/positions`, `/orders`는 poller가 읽기 연결�
 1. 호출자(그래프 노드, 보호 청산 워커, 명령 처리기)가 `OrderExecutionPort.submit(intent_id, wait_s=…)`을 부른다.
 2. `OrderManager`가 **종목별 락**을 잡는다.
 3. 사전 확인(트랜잭션 없음): 의도가 `APPROVED`가 아니면 `ALREADY_HANDLED`. `TradingStatePort.permits(purpose)`가 거짓이거나, 종목 차단이 있거나, `SymbolStatus`가 주문 불가(VI 보류·정지)이거나, 단계가 `CONTINUOUS`가 아니거나 `last_order_at`을 지났으면 `BLOCKED`(의도는 `APPROVED`로 남고 `valid_until`까지 다시 시도될 수 있다).
-4. 전송 직전 재검사: 목적에 맞는 신선도로 시세를 확보한다(매수 5초, 재량 매도 10초, 보호 청산은 가장 최근 값 + 10초보다 오래됐으면 REST 1회). `RiskPort.presubmit`이 틱·제한폭·가격 이탈·가용 현금·매도 가능 수량·한도를 다시 본다. 거부되면 의도 `RISK_REJECTED`(단계 `PRESUBMIT`, 판정 행 저장), 반환값 `REJECTED`.
+4. 전송 직전 재검사: 진입이면 먼저 계좌를 `ensure_fresh(RISK_MAX_ACCOUNT_AGE_S − 15)`로 확보하고(대개 호출 없음. 승인을 오래 기다린 의도에 걸린다), 그다음 목적에 맞는 신선도로 시세를 확보한다: 규칙의 한도(매수 5초, 재량 매도 10초)의 절반보다 오래됐으면 REST 1회, 보호 청산은 가장 최근 값 + 10초보다 오래됐으면 REST 1회. 확보하지 못해도 여기서 끝내지 않고 재검사가 판정한다. `RiskPort.presubmit`이 거래 상태(진입이면 시스템 건강 조건까지, 10.1절 P1)·틱·제한폭·가격 이탈·현금·매도 가능 수량·한도를 다시 본다. 거부되면 의도 `RISK_REJECTED`(단계 `PRESUBMIT`, 판정 행 저장), 반환값 `REJECTED`.
 5. **선기록 1 (내구성 커밋)** — 한 트랜잭션: 의도 청구 CAS(`APPROVED → SUBMITTING`, 조건 `valid_until > now`) + `orders` 행 삽입(`PENDING_SUBMIT`, `client_key = intent_id:seq`, 최종 수량·가격) + `order.created`, `intent.updated`. 종목당 살아 있는 주문 1개 인덱스에 걸리면 롤백하고 `BLOCKED`(사유 `live_order_exists`).
 6. 주문 본문을 **매번 새로** 만들고(`tr_orders`) `deadline_at = now + KIWOOM_ORDER_TOTAL_TIMEOUT_S`를 정한다.
-7. **선기록 2 (내구성 커밋)**: `PENDING_SUBMIT → SUBMITTING`, `sent_at = now`. 이 커밋 직후에만 `BrokerPort.place_order(request, deadline_at=…)`를 부른다(POST는 그 안에서 나간다). limiter의 주문 차선(우선순위 `HIGH`) 대기는 이 호출 안에 있고, 기한 안에 차례가 오지 않으면 `BrokerNotSent`(사유 `limiter_timeout`) → `NOT_SENT`(사유 `limiter_timeout`, 재전송하지 않는다)로 끝낸다. 전송은 취소되지 않는 전용 태스크에서 돈다(5.7절).
+7. **선기록 2 (내구성 커밋)**: `PENDING_SUBMIT → SUBMITTING`, `sent_at = now`. 이 커밋 직후에만 `BrokerPort.place_order(request, deadline_at=…, may_send=…)`를 부른다(POST는 그 안에서 나간다). limiter의 주문 차선(우선순위 `HIGH`) 대기는 이 호출 안에 있고, 기한 안에 차례가 오지 않으면 `BrokerNotSent`(사유 `limiter_timeout`) → `NOT_SENT`(사유 `limiter_timeout`, 재전송하지 않는다)로 끝낸다. `may_send`는 차례가 온 뒤 POST 바로 전에 `permits(purpose)`가 참이고 종료 중이 아닌지, 접속매매 중이고 `last_order_at` 전이며 그 종목이 VI 보류·거래정지가 아닌지를 메모리에서 다시 본다: 기다리는 동안 kill·정지·종료가 오거나 시장 조건이 닫힌 주문은 나가지 않는다(`BrokerNotSent`, 사유 `gate_closed`). 그래서 I5가 전송 시각 기준으로 성립한다. 전송은 취소되지 않는 전용 태스크에서 돈다(5.7절).
 8. 결과 분류와 처리(예외의 분류는 `core/errors.classify_order_failure()` 하나가 한다):
 
 | 결과 | 주문 상태 | 후속 |
@@ -1257,14 +1265,15 @@ Telegram 대응: `/status`, `/positions`, `/orders`는 poller가 읽기 연결�
 | 응답: 업무 거부 | `REJECTED` | 의도 `DONE(BROKER_REJECTED)`, 예약 해제. 종목 사유 거부면 그날 그 종목 진입 차단(`SYMBOL_REJECTED`) |
 | 응답: 재인증 코드(8005·8031·8103), 아직 재전송 안 함 | `PENDING_SUBMIT`으로 되돌림(`reauth_resend_used=1`) | 토큰 1회 재발급 후 6단계부터 다시. 발급 간격 때문에 재발급이 불가하면 `NOT_SENT` |
 | 응답: 유량 거부(429·1700) | `UNKNOWN`(사유 `rate_limited_refusal`) | 재전송하지 않는다. 거부된 주문이 생성되지 않는다는 보장이 없으므로(잠정) 7.2절의 부재 증명으로 끝낸다. limiter는 간격을 학습 |
-| 미도달(`BrokerNotSent`), 아직 재전송 안 함 | `PENDING_SUBMIT`으로 되돌림(`not_sent_resends=1`) | 기한이 남았으면 6단계부터 다시, 아니면 `NOT_SENT` |
+| 전송 전에 끝남(`BrokerNotSent`, 사유 `limiter_timeout`·`gate_closed`) | `NOT_SENT`(사유 `limiter_timeout`. `gate_closed`면 막은 쪽에 따라 거래 상태는 `kill_before_send`, 종료는 `shutdown_before_send`, 시장 조건은 `market_before_send`) | 의도 `DONE(NOT_SENT)`, 예약 해제. 재전송하지 않는다 |
+| 미도달(`BrokerNotSent`, 그 밖의 사유), 아직 재전송 안 함 | `PENDING_SUBMIT`으로 되돌림(`not_sent_resends=1`) | 기한이 남았으면 6단계부터 다시, 아니면 `NOT_SENT` |
 | 미도달, 이미 1회 재전송 | `NOT_SENT` | 의도 `DONE(NOT_SENT)` |
 | 애매(`BrokerAmbiguous`): 전송 후 타임아웃, 응답 중 끊김, 5xx, 비JSON, 주문번호 없는 성공, 킷 예외 | `UNKNOWN` | 종목 차단 `UNKNOWN_ORDER`, `order.unknown` → 7.2절. 반환 `UNKNOWN` |
 | 응답 문구가 다른 동작을 명시(트립와이어, `BrokerActionMismatch`) | `UNKNOWN` | `HALTED(order_path_fault)`, 종목 차단 `TRIPWIRE`, 긴급 알림 |
 
 9. **체결 수집**: WS 주문체결 프레임 → `(trade_date, broker_order_no)`로 주문을 찾는다. 누적 체결 수량 `cum_qty_after = qty − 미체결 수량`이 원장의 `filled_qty`보다 크면 한 트랜잭션에서: `fills` 삽입(`EXEC`, 증가분), 주문 `filled_qty`·상태 갱신(`PARTIALLY_FILLED`/`FILLED`), 포지션 원장 적용(평균단가·실현손익·비용 추정), `fill.recorded`·`order.updated`·`position.updated`. 커밋 후 버스가 보호 청산(`sync_position`)과 대사 요청을 깨운다. 모르는 주문번호의 프레임은 `SUBMITTING`·`UNKNOWN` 주문의 힌트로 버퍼에 두거나 `foreign_orders`에 기록한다. **WS의 이번-체결량 필드는 절대 더하지 않는다.**
 10. **REST 보정**: 주문·체결 범위 대사가 같은 누적 식별자로 빠진 체결을 채우고(`ON CONFLICT DO NOTHING`), 주문당 `ADJ` 1행으로 금액·수수료·세금을 브로커 값에 맞춘다(`fee_tax_source=broker`).
-11. **수명·재호가·취소**: 살아 있는 주문은 `price_policy`의 기한을 가진다. 기한이 되면 취소 흐름으로 간다: `order_actions` 선기록(내구성) → `CANCEL_PENDING` → 취소 POST("잔량 전부"는 상수 리터럴로만) → 접수 + 확인(WS 프레임 또는 미체결 조회에서 사라짐) → `CANCELED`(`canceled_qty = qty − filled_qty`). 재호가는 **청산 주문에만** 있다: 취소가 확인되고 잔량이 남고 횟수가 남았으면 새 시세로 `seq + 1` 주문을 4~8단계로 낸다. 마지막 단계는 조건이 맞을 때 시장가다. 진입 주문은 재호가하지 않는다.
+11. **수명·재호가·취소**: 살아 있는 주문은 `price_policy`의 기한을 가진다. 기한이 되면 취소 흐름으로 간다: `order_actions` 선기록(내구성) → `CANCEL_PENDING` → 취소 POST("잔량 전부"는 상수 리터럴로만) → 접수 + 확인(WS 프레임 또는 미체결 조회에서 사라짐) → `CANCELED`(`canceled_qty = qty − filled_qty`). 재호가는 **청산 주문에만** 있다: 취소가 확인되고 잔량이 남고 횟수가 남았으면 새 시세로 `seq + 1` 주문을 4~8단계로 낸다. 단, 그 재호가 취소에 kill·선점·운영자 취소가 합류했거나 그 사이 프로세스가 다시 시작했으면 잇지 않고 사슬을 닫는다. 마지막 단계는 조건이 맞을 때 시장가다. 진입 주문은 재호가하지 않는다.
 12. **의도 종료**: 사슬의 마지막 주문이 종결되면 같은 트랜잭션에서 의도 `DONE(result)` + 예약 해제.
 
 ### 7.2 애매한 결과 → `UNKNOWN` → 해소
@@ -1282,15 +1291,19 @@ Telegram 대응: `/status`, `/positions`, `/orders`는 poller가 읽기 연결�
 
 뒤늦은 발견: 부재로 닫은 주문과 일치하는 브로커 주문이 나중 대사에서 나타나면 `attribution=late_adopted`로 입양한다. 아직 살아 있는 진입 주문이면 즉시 취소하고, 이미 체결됐으면 포지션을 입양해 기본 보호 계획을 붙이고 그 종목 진입을 차단한다(`LATE_ADOPTION`) — 어느 쪽이든 알림.
 
+부재의 증거력(R5와 7.3절 3단계 공통): 빈 목록은 그 조회가 **우리 주문을 보여 준다는 것이 확인된 환경에서만** 부재의 증거다. 무엇을 확인으로 치는지는 `execution.md`가 정한다. 확인되지 않았으면 주문을 닫지 않고 운영자에게 넘긴다(`needs_operator`, 알림).
+
 ### 7.3 대사 사이클
 
-기동 계기: 사이클의 `ensure_fresh`, 주기(주문·체결 범위 60초 — 살아 있는 주문이 있을 때 / 전체 300초 — 장중), WS 주문·잔고 이벤트(2초 디바운스), 시작 복구, `pre_market`, `close`(범위 `EOD`), 운영자 명령. 계좌 TR은 촘촘한 루프에서 부르지 않는다.
+기동 계기: 사이클마다 한 번(`ensure_fresh(0)`, 7.4절 3단계), 주기(주문·체결 범위 60초 — 살아 있는 주문이 있을 때 / 전체 300초 — 장중), WS 주문·잔고 이벤트(2초 디바운스), 시작 복구, `pre_market`, `close`(범위 `EOD`), 운영자 명령. 계좌 TR은 촘촘한 루프에서 부르지 않는다.
 
-1. `reconcile_runs` 행 시작(단일 비행: 진행 중이면 그 결과를 함께 기다린다).
-2. **조회**(트랜잭션 밖): `ORDERS` = 미체결 + 당일 체결. `FULL` = 여기에 보유(전 페이지) + 예수금. `fetch_started_at`을 기록한다. **전부-아니면-전무**: 하나라도 실패·파싱 불가면 `outcome=FAILED`, 아무것도 반영하지 않고 이전 스냅샷이 그대로 나이를 먹는다.
-3. **주문 대조**: 원장의 살아 있는 주문마다 — 빠진 체결 삽입(누적 식별자) → 미체결 목록에 없고 체결이 수량을 채웠으면 `FILLED` → 목록에 없고 `CANCEL_PENDING`이면 `CANCELED` 확정 → 목록에 없고 `SUBMITTED`/`PARTIALLY_FILLED`인데 접수가 `fetch_started_at − 5초`보다 전이면 `CANCELED`(사유 `broker_side`), 아니면 이번에는 건드리지 않는다(경합 회피).
+1. `reconcile_runs` 행 시작(단일 비행: 진행 중이면 그 결과를 함께 기다린다). 단, 체결·주문 이벤트가 낸 요청은 그보다 먼저 조회를 시작한 실행으로 채워지지 않는다: 그 실행이 끝난 뒤 한 번 더 돈다.
+2. **조회**(트랜잭션 밖): `ORDERS` = 미체결 + 당일 체결. `FULL` = 여기에 보유(전 페이지) + 예수금. `fetch_started_at`을 기록한다. 예수금은 보유의 **앞뒤로 두 번** 읽는다(보유와 현금은 다른 순간의 값이라 그 사이의 체결이 없는 손실이나 부푼 자산으로 보인다): 두 값이 다르거나, 읽기 5초 전부터 그 사이에 체결이 기록됐으면 **찢어진 조회**이고 계좌만 한 번 더 읽는다(판정의 세부는 `execution.md` 7.3절 2단계). **전부-아니면-전무**: 하나라도 실패·파싱 불가면 `outcome=FAILED`, 아무것도 반영하지 않고 이전 스냅샷이 그대로 나이를 먹는다.
+3. **주문 대조**: 원장의 살아 있는 주문마다 — 빠진 체결 삽입(누적 식별자) → 미체결 목록에 없고 체결이 수량을 채웠으면 `FILLED` → 목록에 없고 `CANCEL_PENDING`이며 접수된(`ACKED`) 취소가 있으면 `CANCELED` 확정 → 그 밖에 목록에 없는 주문(`SUBMITTED`·`PARTIALLY_FILLED`, 접수 증거가 없는 `CANCEL_PENDING`)은 시작이 5초 이상 떨어진 **완전한 조회 두 번에 연속으로** 없을 때만 `CANCELED`로 닫는다(사유 `broker_side`, `CANCEL_PENDING`이었으면 `cancel_confirmed`). 첫 번째 부재에서는 주문을 건드리지 않고 5초 뒤의 주문 범위 대사를 예약한다. 접수가 `fetch_started_at − 5초`보다 늦은 주문의 부재는 세지 않고(경합 회피), 주문이 다시 보이거나 프로세스가 다시 시작하면 처음부터 센다. 세션이 끝난 뒤의 `EOD` 대사는 한 번의 부재로 닫는다(`CANCEL_PENDING`이었으면 `CANCELED`, 아니면 `EXPIRED`).
+
+   **닫힌 주문도 그날은 계속 본다**(WS 프레임과 REST 대사 공통, 보유 대조보다 먼저. REST에서는 `fetch_started_at − 5초` 이후에 닫힌 주문을 이번에 보지 않는다). 브로커 주문번호가 있는 닫힌 주문에 대해: (a) 브로커의 누적 체결이 원장의 `filled_qty`보다 크면 증가분을 `EXEC` 체결로 기장한다. 상태는 그대로 두고 그 주문의 `filled_qty`(`CANCELED`면 `canceled_qty`를 같은 만큼 줄인다)와 포지션을 한 트랜잭션에서 고치며, 이벤트는 7.1절 9단계와 같다. 주문 수량을 넘으면 `FILL_EXCESS`다. (b) 미체결 목록에 있으면 5초 뒤의 주문 범위 대사를 예약하고, 시작이 5초 이상 떨어진 완전한 조회 두 번에 연속으로 있으면 원장이 놓친 살아 있는 주문으로 본다. 외부 주문과 똑같이 막고(아래 표) 자동으로 취소하지 않는다.
 4. **모르는 브로커 주문**: `SUBMITTING`·`UNKNOWN` 주문의 후보로 넘기거나, 일치가 없으면 `foreign_orders` 기록 + 종목 차단(`FOREIGN_ORDER`, `ALL`) + 차단성 차이 + 알림. **외부 주문은 자동으로 취소하지 않는다**(운영자의 HTS 주문일 수 있다).
-5. **보유 대조**(`FULL`): 살아 있는 주문이 있거나 `fetch_started_at − 5초` 이후 체결이 기록된 종목은 건너뛴다. 수량이 같으면 `broker_qty`·`broker_sellable_qty`·`broker_seen_at` 갱신. 다르면 연속 `RECONCILE_MISMATCH_CONFIRMATIONS`회 확인 뒤:
+5. **보유 대조**(`FULL`): 살아 있는 주문이 있거나, `fetch_started_at − 5초` 이후에 체결이 기록됐거나 주문이 닫힌 종목은 건너뛴다(그 조회의 매도 가능 수량은 그 주문이 묶고 있던 값일 수 있다). 수량이 같으면 `broker_qty`·`broker_sellable_qty`·`broker_seen_at` 갱신. 다르면 연속 `RECONCILE_MISMATCH_CONFIRMATIONS`회 확인 뒤:
 
 | 차이 | 처리 | 결과 |
 |---|---|---|
@@ -1298,26 +1311,28 @@ Telegram 대응: `/status`, `/positions`, `/orders`는 poller가 읽기 연결�
 | 수량 불일치 | **브로커가 진실**: `ledger_adjustments`로 원장을 맞추고, 차단성 차이 + 종목 진입 차단(`POSITION_MISMATCH`). 한 번에 2종목 이상이면 `HALTED(reconcile_mismatch)` | `BLOCKING` |
 | 반대 방향 체결 | `SIDE_MISMATCH` → `HALTED(order_path_fault)` | `BLOCKING` |
 | 주문 수량 초과 체결 | `FILL_EXCESS` → `HALTED(execution_fault)` | `BLOCKING` |
+| 닫힌 우리 주문이 미체결 목록에 있음(3단계 (b)) | 차이 `FOREIGN_ORDER`(`order_id`를 채운다) + 종목 차단(`FOREIGN_ORDER`, `ALL`) + 알림. 운영자가 그 주문을 정리한 뒤 `reconcile.resolve_diff`로 푼다 | `BLOCKING` |
+| 닫힌 주문의 누적 체결이 늘었음(3단계 (a)) | 증가분을 그 주문과 포지션에 기장(차이 `FILL_GAP`). 알림은 `fill.recorded` | `HEALED` |
 
 6. **현금**: 브로커 값을 스냅샷에 저장. 원장 추정과의 오차가 `RECONCILE_CASH_TOLERANCE_KRW`를 넘으면 정보성 차이(브로커 값이 이긴다).
-7. **저장**(한 트랜잭션): `account_snapshots`, `equity_snapshots`, `reconcile_runs` 종료, `account.updated`, `reconcile.finished`.
-8. **사후**: 새 평가 자산으로 일일 손실·낙폭을 평가(`HALTED(daily_loss)` 등), 바뀐 종목의 보호 계획 동기화.
+7. **저장**(한 트랜잭션): `account_snapshots`, `equity_snapshots`, `reconcile_runs` 종료, `account.updated`, `reconcile.finished`. 다시 읽어도 찢어졌으면 `account_snapshots`만 쓰고 `equity_snapshots`의 점을 넣지 않으며, 6단계의 현금 대조와 8단계의 한도 평가를 건너뛰고, 전체 대사를 한 번 더 요청한다(평가 자산의 점은 지우거나 고치지 않으므로 의심스러운 값은 넣지 않는다).
+8. **사후**: 새 평가 자산의 점을 넣었을 때 그 값으로 일일 손실·낙폭을 평가(`HALTED(daily_loss)` 등), 바뀐 종목의 보호 계획 동기화. 일일 손실의 기준(B05의 시작 자산)은 그날의 첫 점(`AccountRepo.first_equity`)이다. 그날의 첫 전체 대사가 개장 뒤에야 돌면 7단계가 전 거래일의 마지막 평가 자산을 그날의 첫 점으로 먼저 기록한다(늦게 시작한 날에도 전날 종가부터의 손실을 센다. 전 거래일의 점이 없으면 이번 값이 첫 점이다).
 
-가용 현금과 매도 가능 수량은 `portfolio/funds.py`의 두 함수가 유일한 계산식이다.
+가용 현금과 매도 가능 수량은 `portfolio/funds.py`의 함수가 유일한 계산식이다.
 
-- `available_cash = max(0, orderable_cash_only_krw − Σ(스냅샷에 아직 반영되지 않은 매수 의도의 reserved_cash_krw) − equity_krw × RISK_CASH_BUFFER_PCT / 100)`. "반영되지 않은" = 상태가 `AWAITING_APPROVAL`·`APPROVED`·`SUBMITTING`이고 그 주문의 접수 시각이 스냅샷의 `broker_as_of`보다 늦거나 아직 접수 전인 것.
+- `cash_headroom = orderable_cash_only_krw − Σ(스냅샷에 아직 반영되지 않은 매수 의도의 reserved_cash_krw) − Σ(스냅샷의 broker_as_of 뒤에 접수되어 이미 종결된 매수 주문의 체결 금액과 수수료) − equity_krw × RISK_CASH_BUFFER_PCT / 100`. 음수일 수 있다. `available_cash = max(0, cash_headroom)`. 둘째 합이 없으면 스냅샷 뒤에 접수되어 다 체결된 매수의 돈이 예약이 풀리는 순간 다시 가용으로 보인다. 두 합은 `IntentRepo.reserved_totals(not_reflected_as_of=broker_as_of)` 한 번의 읽기에서 온다(`cash_krw`, `spent_cash_krw`). 수량 산정과 B50은 `available_cash`를, 전송 직전 재검사 P7은 `cash_headroom`을 쓴다. "반영되지 않은" = 상태가 `AWAITING_APPROVAL`·`APPROVED`·`SUBMITTING`이고 그 주문의 접수 시각이 스냅샷의 `broker_as_of`보다 늦거나 아직 접수 전인 것.
 - `sellable_qty(symbol) = min(원장 qty, 신선한 broker_sellable_qty) − Σ(스냅샷에 반영되지 않은 살아 있는 매도 주문의 잔량)`.
 
 ### 7.4 에이전트 판단 사이클 (승인 대기와 충돌 후 재개 포함)
 
 1. `intraday_cycle` 작업이 슬롯 시각에 깨어난다. `JobRunner` 가드: 거래일, 단계 `CONTINUOUS`, 개장 확인됨, `KILLED` 아님, 단일 비행.
 2. `run_cycle(slot)`: `run_id`를 만들고 `agent_runs`에 `RUNNING`으로 삽입(`ON CONFLICT DO NOTHING`). 이미 있으면 그 슬롯은 처리된 것이므로 끝.
-3. **대사**: `PortfolioPort.ensure_fresh(max_age_s=RISK_MAX_ACCOUNT_AGE_S)`. 실패하면 `SKIPPED(account_stale)`.
+3. **대사**: 사이클은 언제나 전체 대사를 한 번 돌린다(R4): `PortfolioPort.ensure_fresh(0)`(이미 도는 전체 대사가 있으면 그 결과를 함께 쓴다). 실패하면 `SKIPPED(account_stale)`. `RISK_MAX_ACCOUNT_AGE_S`는 모델 호출 뒤에 B04가 보는 한도로만 쓴다.
 4. **게이트**(11.2절): 호출할 가치가 없으면 `SKIPPED(reason)`. 호출하면 `entries_allowed`를 정한다(거래 상태, 진입 창, 유니버스 크기, 남은 진입 수, LLM 차단기).
-5. **스냅샷**: 시세 캐시와 원장만으로 `CycleContext`를 만든다(**이 단계부터 의도가 나올 때까지 REST 호출 0건**). `context_snapshots`에 저장하고 `decision_valid_until = snapshot_at + AGENT_DECISION_TTL_S`.
+5. **스냅샷**: 시세 캐시와 원장만으로 `CycleContext`를 만든다(**이 단계부터 `decide` 노드가 끝날 때까지 REST 호출 0건**. 진입 초안의 시세 확보는 그 뒤, 8단계의 일이다). `context_snapshots`에 저장하고 `decision_valid_until = snapshot_at + AGENT_DECISION_TTL_S`.
 6. **그래프 시작**: `RunControlPort.launch(run_id, state)` — 여기서 처음 LangGraph 스레드가 생긴다(`thread_id = run_id`, `durability="sync"`, `recursion_limit` 명시).
 7. `decide` 노드: `dec:{run_id}` 판단 행이 이미 있으면 재사용. 없으면 `DecisionModel.decide_cycle`을 `LLM_DEADLINE_S` 기한으로 1회 호출하고, `llm_calls`와 `decisions`(+검증된 `decision_items`)를 한 트랜잭션에 저장. `OK`가 아니거나 `decision_valid_until`을 지났으면 `HOLD_FALLBACK`(사유 기록)이고 의도는 만들지 않는다.
-8. `make_intents` 노드: 검증기 V1~V12를 통과한 항목을 `IntentDraft`로 바꾼다(후보 슬롯 → 종목은 **스냅샷에서**, 수량·가격은 코드가). 손절 조이기는 `ProtectiveStopsPort.tighten`으로, 나머지는 `IntentSink.propose`로. `propose`는 매도 먼저, 매수 나중 순서로 초안마다 한 트랜잭션에서 삽입·리스크 판정·사이징·예약·(필요하면) 승인 요청 행까지 끝낸다.
+8. `make_intents` 노드: 검증기 V1~V12를 통과한 항목을 `IntentDraft`로 바꾼다(후보 슬롯 → 종목은 **스냅샷에서**, 수량·가격은 코드가). 손절 조이기는 `ProtectiveStopsPort.tighten`으로, 나머지는 `IntentSink.propose`로. `propose`는 매도 먼저, 매수 나중 순서로 초안마다 한 트랜잭션에서 삽입·리스크 판정·사이징·예약·(필요하면) 승인 요청 행까지 끝낸다. 새 진입 초안은 게이트 전에, 그 트랜잭션 밖에서 `MarketDataPort.ensure_quote`·`ensure_book`을 한 번씩 부른다: 기준 나이는 `RISK_MAX_QUOTE_AGE_BUY_S`의 절반(확보와 판정 사이에 흐르는 시간 때문에 다시 낡지 않게), 기한은 초안들이 나눠 쓰는 `EXEC_SUBMIT_WAIT_S`. 판단이 오래 걸려도 B12가 신선한 호가를 보게 하려는 것이고, 확보하지 못하면 B12가 거절한다.
 9. `release_ungated` 노드: `APPROVED` 의도를 매도 → 매수 순으로 `submit`. 위험을 줄이는 주문은 승인 대기 전에 이미 나간다.
 10. `await_approval` 노드: 이 실행의 `pending` 승인이 남아 있는 동안 `interrupt()`. 인터럽트 앞에는 읽기만 있다.
 11. 인터럽트가 돌아오면 `RunRegistry`가 `agent_runs`를 CAS로 `RUNNING → WAITING_APPROVAL`로 바꾸고 반환한다. 작업 슬롯은 여기서 끝난다.
@@ -1339,7 +1354,7 @@ Telegram 대응: `/status`, `/positions`, `/orders`는 poller가 읽기 연결�
 
 1. 틱 도착 → `ProtectiveStops.on_tick(symbol, price, at)`: 동기·O(1)로 캐시된 보호 가격과 비교한다. 이탈이 `STOPS_CONFIRM_TICKS`회 연속이거나 `STOPS_HARD_BREACH_TICKS`틱 이상 깊으면 종목을 dirty 집합에 넣는다. 개장 직후 `STOPS_OPEN_GUARD_S` 동안은 깊은 이탈만 본다.
 2. 워커가 250 ms 안에 깨어나 dirty 종목마다: 계획 적재 → `permits(EXIT_PROTECTIVE)` 확인(`KILLED`·`execution_fault` 등이면 기록만) → VI 보류면 보류 해제 뒤 재평가로 미룸(`EXEC_VI_EXIT_POLICY=defer`).
-3. **선점**: 그 종목에 살아 있는 진입 주문이나 재량 청산 주문이 있으면 먼저 취소(`PREEMPT`)하고 `EXEC_PREEMPT_CONFIRM_TIMEOUT_S`까지 확인을 기다린다(지나면 미체결 조회). 그 사이 부분 체결은 포지션 수량에 반영된다.
+3. **선점**: 그 종목에 살아 있는 진입 주문이나 재량 청산 주문이 있으면 먼저 취소(`PREEMPT`)하고 `EXEC_PREEMPT_CONFIRM_TIMEOUT_S`까지 확인을 기다린다(지나면 미체결 조회). 그 사이 부분 체결은 포지션 수량에 반영된다. 마감 청산(`EXIT_EOD`)과 수동 청산(`EXIT_MANUAL`, `trading.flatten` 포함)도 같은 규칙으로 진입·재량 주문을 선점한다(그 청산을 시작한 쪽이 `PREEMPT` 취소를 부른다). 재량 청산은 선점하지 않고 S06이 거부한다. 그 종목에 보호·마감·수동 청산 주문이 이미 살아 있으면 새로 내지 않는다.
 4. 계획 CAS `ACTIVE → EXITING`(조건 `plan_version`). 패배하면 다른 워커 반복이 처리 중이다.
 5. `IntentSink.propose`로 의도 생성: `intent_id = int:stop:{position_id}:{trigger}:{plan_version}`, 목적 `EXIT_PROTECTIVE`, 수량 = `sellable_qty`, 가격 정책 `EXIT_URGENT`(`bid1 − EXEC_EXIT_URGENT_TICKS_THROUGH`틱, 하한가 이상, 재호가 후 조건이 맞으면 시장가). **승인을 기다리지 않는다.**
 6. `submit(intent_id)`. `risk.protective_exit` 이벤트(+ 알림)는 제출 뒤가 아니라 **발동이 확정되면(3단계의 선점 전에) 에피소드당 한 번** 기록한다 — 발동 기록이 취소 왕복을 기다리지 않는다.
@@ -1376,12 +1391,12 @@ Telegram 경로: poller가 업데이트를 받는다 → 허용 채팅·사용�
 | 6 | 명령 디스패처 **제한 모드**: `trading.kill`, `trading.pause`, `notify.test`만 청구. 대기 중이던 kill의 1단계(상태 `KILLED`, 내구성)는 여기서 즉시 실행 | — |
 | 7 | Telegram outbox 워커, `getMe` | 비치명(`disabled`/`degraded`) |
 | 8 | 체크포인트 saver(전용 파일), 고아 스레드 삭제 | 에이전트 `disabled` |
-| 9 | 브로커 세션: 캐시 토큰 또는 **발급 1회**(간격 준수), 계좌 지문 대조(첫 실행이면 고정). 계좌 확인 TR을 쓸 수 없으면(`KIWOOM_WIRE_ACCOUNT_GUARD=false` 또는 `NotSupported`) 지문은 `KIWOOM_ACCOUNT_NO`의 해시, 그것도 없으면 앱 키의 해시로 대체하고, 둘 다 없으면(킷이 키를 쥔 수준 B) 지문 없이 진행한다 — 어느 경우든 `system.config_warning(account_guard_off)`. 안전 모드면 9~11을 건너뛰고 `HALTED(crash_loop)` | 지문 불일치 → `KILLED(account_mismatch)`. 그 외 실패 → 60초마다 9단계부터 재시도(시작 단계에 머문다) |
-| 10 | 주문 복구(7.7.2절) + 전체 대사 + kill의 2단계(취소 절차) | 9와 같음 |
+| 9 | 브로커 세션: 캐시 토큰 또는 **발급 1회**(간격 준수), 계좌 지문 대조(`KIWOOM_ACCOUNT_NO`가 있으면 그것과 먼저, 이어서 고정된 지문과. 첫 실행이면 고정). 계좌 확인 TR을 쓸 수 없으면(`KIWOOM_WIRE_ACCOUNT_GUARD=false` 또는 `NotSupported`) 지문은 `KIWOOM_ACCOUNT_NO`의 해시, 그것도 없으면 앱 키의 해시로 대체하고, 둘 다 없으면(킷이 키를 쥔 수준 B) 지문 없이 진행한다(수준 B는 그 앞의 `ensure_session()`이 6.6절의 서버 증명을 통과해야 하고, 통과하지 못하면 이 단계의 실패다) — 어느 경우든 `system.config_warning(account_guard_off)`. 안전 모드면 9~11을 건너뛰고 `HALTED(crash_loop)` | 지문 불일치 → `KILLED(account_mismatch)`, 10~12를 건너뛴다. 그 외 실패(뜻밖의 예외 포함) → 60초마다 9단계부터 재시도(시작 단계에 머문다) |
+| 10 | 주문 복구(7.7.2절) + 전체 대사 + kill의 2단계(취소 절차) | 9와 같음(대사 결과가 `FAILED`인 것도 실패다) |
 | 11 | 스트림: WS 연결·LOGIN·계좌 등록, 시세 서비스, 감시 계획(보유 종목 먼저) | 스트림 없이 진행(REST 보충, 진입은 건강 게이트가 막음) |
-| 12 | 모든 보유 포지션에 보호 계획 보장(없으면 기본 계획 + 알림) | — |
-| 13 | 일정 구동기 시작(`plan_day` 부팅 실행: **미래 시각만** 등록, 아직 유효한 놓친 작업은 계획 순서로 따라잡기), Telegram poller(`skip_backlog`), AuditWatcher, 승인 스위퍼, 해소 루프, 대사 루프, 시스템 감시 | — |
-| 14 | 디스패처 전체 모드, 거래 상태 확정(새 원장 → `TRADING_INITIAL_STATE`; 저장값 `RUNNING` + 깨끗한 복구 + `TRADING_RESUME_AFTER_RESTART` → `RUNNING`; 복구가 깨끗하지 않으면 해당 `HALTED`), heartbeat `ok`, `system.trader_started`(모드 배너 알림) | — |
+| 12 | 모든 보유 포지션에 보호 계획 보장(없으면 기본 계획 + 알림. 오늘의 가격을 모르는 보유의 기본 계획은 가격을 알게 될 때까지 미루고, 오래가면 알린다). 살아 있는 청산 주문·의도가 없는 `EXITING` 계획은 재무장한다(7.5절 7단계) | — |
+| 13 | **거래 상태 확정이 먼저다**(새 원장 → `TRADING_INITIAL_STATE`; 저장값 `RUNNING` + 깨끗한 복구 + `TRADING_RESUME_AFTER_RESTART` → `RUNNING`; 복구가 깨끗하지 않으면 해당 `HALTED`). 주문을 낼 수 있는 루프(보호 청산 워커 포함)는 그 뒤에만 시작한다: 일정 구동기 시작(`plan_day` 부팅 실행: **미래 시각만** 등록, 아직 유효한 놓친 작업은 계획 순서로 따라잡기), Telegram poller(`skip_backlog`), AuditWatcher, 승인 스위퍼, 해소 루프, 대사 루프, 시스템 감시. 브로커 단계를 건너뛴 시작(안전 모드, 계좌 불일치)에서는 브로커를 부르는 루프(해소·대사·주문 수명·시세·보호 청산)를 시작하지 않는다 | — |
+| 14 | 디스패처 전체 모드, heartbeat `ok`, `system.trader_started`(모드 배너 알림) | — |
 
 9~11단계는 `SYSTEM_STARTUP_TIMEOUT_S`로 묶인다. 넘으면 heartbeat `degraded` + 알림, 재시도는 계속된다.
 
@@ -1392,8 +1407,8 @@ Telegram 경로: poller가 업데이트를 받는다 → 허용 채팅·사용�
 | `PENDING_SUBMIT` | 선기록 2가 없었으므로 **전송되지 않았음이 증명된다** → `NOT_SENT`, 의도 `DONE(NOT_SENT)`. |
 | `SUBMITTING` | 전송됐을 수 있다 → `UNKNOWN` → 7.2절. |
 | `UNKNOWN` | 해소 루프 재개(관찰 창은 재시작 시각부터 다시 센다). |
-| `SUBMITTED`, `PARTIALLY_FILLED` | 주문·체결 대사로 현재 상태에 맞춘다. 전날 주문이면 `EXPIRED`. |
-| `CANCEL_PENDING`, `order_actions`의 `SENDING` | 미체결 조회로 확인: 사라졌으면 `CANCELED`·`CONFIRMED`, 남아 있으면 취소 재시도. |
+| `SUBMITTED`, `PARTIALLY_FILLED` | 주문·체결 대사로 현재 상태에 맞춘다. 전날 주문이면 그날의 주문 내역으로 빠진 체결을 먼저 채우고 `EXPIRED`로 닫는다(내역을 얻지 못했을 때의 처리는 `execution.md` 5.9절). |
+| `CANCEL_PENDING`, `order_actions`의 `SENDING` | 미체결 조회로 확인(부재의 판정은 7.3절 3단계): 사라졌으면 `CANCELED`·`CONFIRMED`, 남아 있으면 취소 재시도. |
 | 브로커에만 있는 주문 | 7.3절 4단계. |
 
 #### 7.7.3 종료 순서 (하나의 순서, 하나의 예산)
@@ -1476,21 +1491,21 @@ T0 = 첫 SIGTERM/SIGINT(`loop.add_signal_handler`). 예산 `SHUTDOWN_BUDGET_S` =
 | `SUBMITTING` | 업무 거부 | `REJECTED` | `reject_code`, 의도 종결 |
 | `SUBMITTING` | 미도달 + 재전송 가능 | `PENDING_SUBMIT` | `not_sent_resends = 1` |
 | `SUBMITTING` | 재인증 코드 + 재전송 가능 | `PENDING_SUBMIT` | `reauth_resend_used = 1`, 토큰 재발급 |
-| `SUBMITTING` | limiter 기한 초과, 미도달 + 재전송 소진 | `NOT_SENT` | 의도 종결 |
+| `SUBMITTING` | limiter 기한 초과, 전송 직전 확인이 거짓(`gate_closed`), 미도달 + 재전송 소진 | `NOT_SENT` | 의도 종결 |
 | `SUBMITTING` | 애매한 결과, 유량 거부, 트립와이어, 복구 시 발견, 종료 T6 | `UNKNOWN` | 종목 차단, `order.unknown`, 해소 시작 |
 | `SUBMITTED` | 누적 체결 증가(< 수량) | `PARTIALLY_FILLED` | `fills` 삽입, 포지션 적용 |
 | `SUBMITTED`, `PARTIALLY_FILLED` | 누적 체결 = 수량 | `FILLED` | `fills` 삽입, 포지션 적용, 의도 종결 평가 |
 | `SUBMITTED`, `PARTIALLY_FILLED` | 취소 요청(선기록, 내구성) | `CANCEL_PENDING` | `order_actions` `PENDING → SENDING`, 취소 POST |
-| `SUBMITTED`, `PARTIALLY_FILLED` | 브로커 쪽 소멸(대사) | `CANCELED` | `canceled_qty`, 사유 `broker_side` |
+| `SUBMITTED`, `PARTIALLY_FILLED` | 브로커 쪽 소멸(대사: 완전한 조회 두 번에 연속으로 없음, 7.3절 3단계) | `CANCELED` | `canceled_qty`, 사유 `broker_side` |
 | `SUBMITTED`, `PARTIALLY_FILLED` | 장 종료 뒤 미체결 소멸(EOD 감사) | `EXPIRED` | 의도 종결 평가 |
 | `CANCEL_PENDING` | 누적 체결 증가(< 수량) | `CANCEL_PENDING` | `fills` 삽입(상태 유지) |
-| `CANCEL_PENDING` | 취소 확인 | `CANCELED` | `canceled_qty = qty − filled_qty`, 액션 `CONFIRMED`, 재호가 평가 |
+| `CANCEL_PENDING` | 취소 확인(WS 확인, 접수된 취소 뒤 목록에 없음, 접수 증거가 없으면 두 번 연속 없음) | `CANCELED` | `canceled_qty = qty − filled_qty`, 액션 `CONFIRMED`, 재호가 평가 |
 | `CANCEL_PENDING` | 취소 전에 전량 체결 | `FILLED` | 액션 `MOOT` |
-| `CANCEL_PENDING` | 취소 거부·실패 후 조회에서 여전히 살아 있음 | `SUBMITTED` 또는 `PARTIALLY_FILLED` | 액션 `REJECTED`/`NOT_SENT`, 재시도 정책(최대 3회) |
+| `CANCEL_PENDING` | 취소 거부·실패 후 조회에서 여전히 살아 있음 | `SUBMITTED` 또는 `PARTIALLY_FILLED` | 액션 `REJECTED`/`NOT_SENT`, 재시도 정책(5.10절: 전송된 시도 최대 3) |
 | `UNKNOWN` | 입양(R4), 운영자 `adopt` | 브로커 상태대로 `SUBMITTED`·`PARTIALLY_FILLED`·`FILLED`·`CANCELED` | `attribution = adopted`, 차단 해제, `order.resolved` |
 | `UNKNOWN` | 부재 증명(R5), 운영자 `declare_absent` | `NOT_SENT` | 사유 `absent_proven`, 차단 해제 |
 | `NOT_SENT`(사유 `absent_proven`) | 뒤늦은 발견 | 브로커 상태대로 | `attribution = late_adopted`. **종결 상태에서 나가는 유일한 전이** |
-| `FILLED`, `CANCELED`, `REJECTED`, `EXPIRED`, `NOT_SENT`(그 외) | 무엇이든 | — | 종결. 종결 뒤의 금액 보정은 `ADJ` 체결 행으로만 |
+| `FILLED`, `CANCELED`, `REJECTED`, `EXPIRED`, `NOT_SENT`(그 외) | 무엇이든 | — | 종결. 상태는 더 바뀌지 않는다. 뒤늦게 확인된 체결은 같은 상태에서 수량을 고치며 `EXEC` 행으로(7.3절 3단계), 금액 보정은 `ADJ` 행으로만 |
 
 취소 시도(`OrderAction`)의 기계는 `core/transitions.ORDER_ACTION_TRANSITIONS`다(위 표의 부작용 열에서 끌어냈다): `PENDING →(send) SENDING →(ack) ACKED →(confirm) CONFIRMED`. `SENDING`의 다른 결과는 `REJECTED`(업무 거부), `NOT_SENT`(미도달), `UNKNOWN`(애매). `ACKED`·`UNKNOWN`은 주문이 먼저 전량 체결되면 `MOOT`, `UNKNOWN`은 조회 결과에 따라 `CONFIRMED`·`REJECTED`·`NOT_SENT`로 닫힌다. `PENDING`은 전송 전에 `NOT_SENT`·`MOOT`로 닫힐 수 있다. 종결은 `CONFIRMED`, `MOOT`, `NOT_SENT`, `REJECTED`.
 
@@ -1604,8 +1619,8 @@ ${STATE_DIR}/${PROFILE}/kiwoom_token.json     trader 전용 볼륨
 | 5 | `commands` | 명령 큐 | `id`; `UNIQUE(source, idempotency_key)` | — | 삽입: api·trader·CLI / 갱신: trader |
 | 6 | `events` | 이벤트 로그(추가 전용) | `id AUTOINCREMENT` | `correlation`으로 느슨히 연결 | trader |
 | 7 | `heartbeats` | 컴포넌트 생존 | `component` | — | 각 프로세스가 자기 행만 |
-| 8 | `audit_log` | 운영자 행위 기록(추가 전용) | `id` | `command_id`(선택) | api(대시보드), trader(Telegram·시스템) |
-| 9 | `auth_sessions` | 대시보드 세션 | `sid` | — | api |
+| 8 | `audit_log` | 운영자 행위 기록(추가 전용) | `id` | `command_id`(선택) | api(대시보드), trader(Telegram·시스템), CLI(명령을 넣으며 남기는 감사 행, 역할 `CLIENT`) |
+| 9 | `auth_sessions` | 대시보드 세션 | `sid` | — | api. 예외 둘: trader의 `maintenance_daily`가 오래된 행을 지우고(9.3절), `restore`가 모든 세션을 폐기한다 |
 | 10 | `scheduler_runs` | 작업 실행 기록 | `id`; `UNIQUE(run_key)` | — | trader |
 | 11 | `process_starts` | 시작 기록(충돌 루프 판정) | `id` | — | trader |
 | 12 | `notifications` | Telegram outbox | `id`; `UNIQUE(chat_id, dedupe_key)` | `approval_id`, `event_id`(선택) | trader |
@@ -1686,7 +1701,7 @@ ${STATE_DIR}/${PROFILE}/kiwoom_token.json     trader 전용 볼륨
 | B00 | `canary` | 카나리 활성 시 수량 1주, 포지션 1개, 하루 진입 주문 4건으로 조임(`CLAMP`) | `RISK_CANARY_MODE`(`auto`) |
 | B01 | `trading_state` | `permits(ENTRY)` | — |
 | B02 | `entries_allowed` | 이 실행에 진입이 허용됐는가(게이트 결과, LLM 차단기 정책) | `LLM_FALLBACK_ALLOW_ENTRIES` |
-| B03 | `session_window` | 단계 `CONTINUOUS`, `entry_window_start ≤ now ≤ entry_cutoff`(시계 오차 여유 포함) | `RISK_NO_ENTRY_AFTER_OPEN_MIN`(10), `RISK_ENTRY_CUTOFF_BEFORE_CONT_END_MIN`(20) |
+| B03 | `session_window` | 단계 `CONTINUOUS`, `entry_window_start ≤ now ≤ entry_cutoff`(시계 오차 여유는 마감 쪽에만 둔다 — 그날의 첫 슬롯이 창이 열리는 바로 그 시각이다) | `RISK_NO_ENTRY_AFTER_OPEN_MIN`(10), `RISK_ENTRY_CUTOFF_BEFORE_CONT_END_MIN`(20) |
 | B04 | `system_health` | 계좌 스냅샷 나이 ≤ 한도, `UNKNOWN` 주문 0건, 열린 차단성 차이 0건, 스트림 `LIVE`, 시계 오차·디스크 정상, 미수 0원 | `RISK_MAX_ACCOUNT_AGE_S`(90) |
 | B05 | `daily_loss` | 당일 손익(실현 + 평가) ≤ −한도 × 시작 자산 → 거부 + `halt(daily_loss)` | `RISK_DAILY_LOSS_LIMIT_PCT`(2.0) |
 | B06 | `drawdown` | 고점 대비 낙폭 ≥ 한도 → 거부 + `halt(drawdown)` | `RISK_MAX_DRAWDOWN_PCT`(8.0) |
@@ -1721,13 +1736,13 @@ ${STATE_DIR}/${PROFILE}/kiwoom_token.json     trader 전용 볼륨
 | S03 | `position` | 포지션 존재, 수량 > 0 | — |
 | S04 | `sellable` | 수량 ≤ `sellable_qty`(줄임), 0이면 거부 | — |
 | S05 | `symbol_status` | VI 보류면 정책대로 보류, 거래정지면 거부 | `EXEC_VI_EXIT_POLICY`(`defer`) |
-| S06 | `live_order` | 그 종목에 살아 있는 주문: 보호 청산은 선점, 재량 청산은 거부 | — |
+| S06 | `live_order` | 그 종목에 살아 있는 주문: 보호·마감·수동 청산은 진입·재량 주문을 선점하고(7.5절 3단계), 재량 청산은 거부 | — |
 | S07 | `min_hold` | 재량 청산만: 최소 보유 시간 미만이면 거부 | `RISK_MIN_HOLD_MIN_FOR_AGENT_EXIT`(15) |
 | S08 | `symbol_block` | 범위 `ALL` 차단이면 거부(`ENTRY` 범위는 청산을 막지 않는다) | — |
 | S09 | `quote_freshness` | 시세 나이 ≤ 한도(넘으면 REST 1회). 보호 청산은 가장 최근 값으로 진행 | `RISK_MAX_QUOTE_AGE_SELL_S`(10) |
 | S10 | `pricing` | `EXIT_NORMAL`: `max(ceil_tick(bid1 − N틱), 하한가)`; `EXIT_URGENT`: 더 깊게, 재호가 후 시장가 | `EXEC_EXIT_*` |
 
-**전송 직전 재검사(`presubmit`)**: P1 거래 상태 · P2 의도 `valid_until` · P3 단계와 `last_order_at` · P4 종목 상태 · P5 시세 신선도 · P6 가격(틱·제한폭·승인된 지정가 대비 이탈) · P7 자금(자기 예약을 뺀 `available_cash` / `sellable_qty` 재계산) · P8 그 종목의 다른 살아 있는 주문 없음 · P9 `HARD_LIMITS`와 `RISK_MAX_ORDER_KRW`.
+**전송 직전 재검사(`presubmit`)**: P1 거래 상태(진입이면 B04의 시스템 건강 조건도 다시 본다) · P2 의도 `valid_until` · P3 단계와 `last_order_at` · P4 종목 상태 · P5 시세 신선도 · P6 가격(틱·제한폭·승인된 지정가 대비 이탈) · P7 자금(매수는 `cash_headroom` + 자기 예약이 필요 금액 이상 / 매도는 `sellable_qty` 재계산) · P8 그 종목의 다른 살아 있는 주문 없음 · P9 `HARD_LIMITS`와 `RISK_MAX_ORDER_KRW`.
 
 **비용 모형**: `cost_pct = 100 × (매수 수수료율 + 매도 수수료율 + 매도 세율) + spread_bps / 100 + 2 × RISK_SLIPPAGE_EST_BPS / 100`. 모의 환경의 주식 왕복 비용은 약 0.90%(수수료 0.35% × 2 + 세금 0.20%, 잠정)이므로 기본값에서는 익절 폭 약 2.2% 이상, 기대 변동 약 3.3% 이상인 진입만 통과한다 — **저회전 전략이 기본**이다. 규칙 모델도 같은 문턱을 넘어야 한다. 첫 체결들에서 `reporting/calibration.py`가 실제 수수료·세금을 측정해 `fee_schedules`에 `calibrated` 행을 추가한다.
 
@@ -1737,7 +1752,7 @@ ${STATE_DIR}/${PROFILE}/kiwoom_token.json     trader 전용 볼륨
 |---|---|---|
 | 초기 손절 | `floor_tick(평균단가 × (1 − stop_loss_pct))`. 판단에서 온 값을 B20이 조인 것 | — |
 | 익절 | `ceil_tick(평균단가 × (1 + take_profit_pct))`, 도달 시 전량 청산 | — |
-| 본전 손절 | 고점이 `평균단가 × (1 + 무장 폭)`에 닿으면 손절가를 `평균단가 × (1 + entry_cost_pct)` 이상으로 | `STOPS_BREAKEVEN_ARM_PCT`(2.0) |
+| 본전 손절 | 고점이 `평균단가 × (1 + 무장 폭)`에 닿으면 손절가를 `평균단가 × (1 + entry_cost_pct)` 이상으로. 현재가 위로는 올리지 않는다(조건은 `risk.md` 10.8절) | `STOPS_BREAKEVEN_ARM_PCT`(2.0) |
 | 추적 손절 | 고점이 `평균단가 × (1 + 활성 폭)`에 닿으면 손절가 = `max(현재, 고점 × (1 − 추적 폭))` | `STOPS_TRAIL_ACTIVATE_PCT`(3.0), `STOPS_TRAIL_PCT`(2.5) |
 | 모델의 조이기 | `tighten`은 위로만, 최소 변화폭 이상일 때만 | `STOPS_MIN_TIGHTEN_TICKS`(2) |
 | 시간 손절 | `진입일 + max_hold_days`(거래일) 당일 `pre_close`에서 청산 | `RISK_MAX_HOLD_DAYS`(5) |
@@ -1786,7 +1801,7 @@ ${STATE_DIR}/${PROFILE}/kiwoom_token.json     trader 전용 볼륨
 | G1 | `LLM_MODE=off` | `SKIP(llm_mode_off)` |
 | G2 | 거래 상태 `KILLED` | `SKIP(trading_killed)` |
 | G3 | 단계가 `CONTINUOUS`가 아님 | `SKIP(not_in_session)` |
-| G4 | `ensure_fresh` 실패 | `SKIP(account_stale)` |
+| G4 | `ensure_fresh(0)`(사이클의 전체 대사) 실패 | `SKIP(account_stale)` |
 | G5 | 모델 가용성: LLM 차단기가 열렸거나 당일 비용이 `LLM_DAILY_BUDGET_USD` 이상 | 이번 사이클의 모델 = 규칙 모델, `entries_allowed &= LLM_FALLBACK_ALLOW_ENTRIES` |
 | G6 | `entries_allowed` 계산: `permits(ENTRY)` ∧ 진입 창 안 ∧ 유니버스 ≥ `AGENT_UNIVERSE_MIN_SIZE` ∧ 남은 진입 수 > 0 ∧ 보유 수 < 한도 ∧ 건강 게이트(B04) 통과 ∧ G5 | 값 확정 |
 | G7 | stale 비율 > `AGENT_CONTEXT_MAX_STALE_FRAC` | 보유가 없으면 `SKIP(market_data_stale)`, 있으면 `entries_allowed = false`로 계속 |
@@ -1915,14 +1930,14 @@ flowchart LR
 | `pre_market` | O − 30분 (08:30) | 거래일 | 900초 | 전체 대사, 유니버스 갱신, 봉 백필, 감시 계획 등록, 자동 해제 가능한 `HALTED` 해제, 계획 없는 보유에 기본 보호 계획 |
 | `market_open_check` | O + 1분부터 60초마다 O + 15분까지 | 거래일 | 30초 | 첫 체결 틱 또는 장운영 코드로 개장 확인. 확인되면 이후 실행은 무동작. O + 15분까지 미확인이면 `PAUSED(market_not_open)` + 알림 |
 | `intraday_cycle` | O + 10분부터 10분마다 CE − 30분까지 (09:10~14:50) | 거래일, `CONTINUOUS`, 개장 확인, `KILLED` 아님 | 60초. 넘으면 `missed`(오래된 슬롯은 실행하지 않는다) | `run_cycle(slot)` (7.4절) |
-| `pre_close` | CE − 12분 (15:08) | 거래일, `KILLED` 아님 | 120초 | 대기 중 진입 주문 취소 → 마감 전 점검(시간 손절, 익일 노출 한도, 전량 청산 조건) |
-| `close` | C + 5분 (15:35) | 거래일 | 1800초 | 남은 주문 확인(당일 주문 소멸 → `EXPIRED`), 범위 `EOD` 대사(주문 내역 감사 포함), 미종결 의도 `EXPIRED`, 최종 평가 자산·일일 집계, 원장 불변식 검사, 당일 판단 결과 라벨링, 감시 계획을 보유 종목만으로 축소 |
+| `pre_close` | CE − 12분 (15:08) | 거래일, `KILLED` 아님 | 마지막 신규 주문 시각까지(600초) | 대기 중 진입 주문 취소 → 마감 전 점검(시간 손절, 익일 노출 한도, 전량 청산 조건) |
+| `close` | C + 5분 (15:35) | 거래일 | 1800초 | 남은 주문 확인(빠진 체결을 먼저 채운 뒤, 소멸한 당일 주문을 `EXPIRED`로), 범위 `EOD` 대사(주문 내역 감사 포함), 미종결 의도 `EXPIRED`, 최종 평가 자산·일일 집계, 원장 불변식 검사, 당일 판단 결과 라벨링, 감시 계획을 보유 종목만으로 축소 |
 | `eod_report` | C + 20분 (15:50) | 거래일 | 3600초 | 일일 리포트, 수수료 보정, 내보내기 묶음, Telegram 요약 |
 | `maintenance_daily` | 매일 20:30 | 없음 | 3600초 | 백업, 보존 정리, 체크포인트 정리, WAL 체크포인트, 다일 결과 라벨링 |
 
 `JobRunner.run` 순서: (1) 종료 중이면 반환 → (2) 슬롯과 `run_key` 계산 → (3) 가드(캘린더 없음 → 닫힌 실패, 닫힌 날, 단계, 거래 상태, 작업별 조건) — 불통이면 `skipped(reason)` 기록 → (4) 단일 비행(같은 작업이 돌고 있으면 `skipped(overlap)`) → (5) `scheduler_runs` 삽입(`run_key` 유일 → 슬롯당 최대 1회) → (6) `clock.wait_for(job(ctx), timeout_s)` → (7) 종료 기록 + `scheduler.job_finished`. 작업은 재시도하지 않는다.
 
-부팅 따라잡기: 시작 13단계에서 아직 의미가 있는 놓친 작업만 계획 순서로 실행한다 — 개장 전이면 `broker_warmup`·`pre_market`, 장중이면 `pre_market`(대사·유니버스·감시 계획 부분)과 허용 지각 안의 사이클 슬롯, 장 종료 뒤면 `close`·`eod_report`(그날 아직 안 돌았을 때).
+부팅 따라잡기: 시작 13단계에서 아직 의미가 있는 놓친 작업만 계획 순서로 실행한다 — 개장 전이면 `broker_warmup`·`pre_market`, 장중이면 `pre_market`(대사·유니버스·감시 계획 부분)과 허용 지각 안의 사이클 슬롯·`pre_close`, 장 종료 뒤면 `close`·`eod_report`(그날 아직 안 돌았을 때).
 
 ### 12.2 일정 작업이 **아닌** 것 (서비스가 소유하는 루프)
 
@@ -2109,8 +2124,8 @@ flowchart LR
 | `journal.py` | 모든 요청을 가상 시각과 함께 기록하고 **예절 감사**를 한다: TR별 유량 초과 0건, 애매한 결과 뒤 주문 재전송 0건, 토큰당 WS 세션 1개, 토큰 발급 간격, 세션 밖 주문 0건 |
 | `wirefmt.py` | 시뮬레이터가 값을 와이어 형식으로 만드는 **독자** 포맷터. 클라이언트의 `codec.py`를 import하지 않는다(W-4: 같은 버그를 공유하지 않기 위해). 이름은 `spec.py` 상수만 쓴다 |
 | 프로세스 내 전면 `front_inproc.py` | `SimTransport`(httpx 전송 계층 구현)와 `MemWsConnector`(`WsConnector` 포트 구현). 소켓이 없으므로 가상 시계에서 돈다. 단위·계약·e2e가 쓴다 |
-| 소켓 전면 `front_server.py` | 루프백의 실제 HTTP(표준 라이브러리 `asyncio.start_server` 위의 최소 HTTP/1.1: POST + JSON + `Content-Length`)와 WS(`websockets`), 포트 0. `tests/integration/`, `kiwoom-agent dev`가 쓴다 |
-| 시나리오 `scenarios/*.toml` | 초기 현금·보유, 종목별 경로 강제(갭, 급등락, VI, 거래정지), 시각별 결함(타임아웃, 응답 유실, 5xx, 비JSON, WS 끊김, 토큰 만료, 점검 페이지, 유량 폭주), 운영자 행동(승인·거부·kill), LLM 대본 |
+| 소켓 전면 `front_server.py` | 루프백의 실제 HTTP(표준 라이브러리 `asyncio.start_server` 위의 최소 HTTP/1.1: POST + JSON + `Content-Length`)와 WS(`websockets`), 포트 0. `tests/integration/`만 쓴다(`kiwoom-agent dev`와 `sim day`는 프로세스 내 전면을 쓴다) |
+| 시나리오 `scenarios/*.toml` | 초기 현금·보유, 종목별 경로 강제(갭, 급등락, VI, 거래정지), 시각별 결함(타임아웃, 응답 유실, 5xx, 비JSON, WS 끊김, 토큰 만료, 점검 페이지, 유량 폭주), 운영자 행동(승인·거부·kill), LLM 대본. 뒤의 둘은 `testkit/harness.py`와 `app/simday.py`가 재생한다(W4-04) |
 
 단순화(시뮬레이터가 **모사하지 않는** 것): T+2 결제(매도 대금은 즉시 주문 가능), 시간외·NXT, 신용·미수, 호가 대기열 순서, 종목별 증거금률. 모의투자 서버와 다를 수 있으므로 14.6절의 탐침이 실제 동작을 확인한다.
 
@@ -2164,10 +2179,10 @@ flowchart LR
 | I2 | 어느 순간에도 종목당 살아 있는 주문은 1개 이하다 |
 | I3 | 모든 주문에서 `filled_qty + canceled_qty ≤ qty`, `Σ EXEC 체결 수량 = filled_qty` |
 | I4 | 하루 끝의 원장 포지션 = 시뮬레이터 보유, 현금 오차는 허용치 이내 |
-| I5 | 거래 상태·세션 단계·`last_order_at`·VI 보류가 금지한 시각에 나간 주문은 없다 |
-| I6 | 애매한 결과 뒤에 같은 주문이 다시 전송된 적이 없다(`client_key`당 POST는 "전송 안 됨이 증명된" 경우에만 2회) |
+| I5 | 거래 상태·세션 단계·`last_order_at`·VI 보류·거래정지가 금지한 시각에 나간 주문은 없다 |
+| I6 | 애매한 결과 뒤에 같은 주문이 다시 전송된 적이 없다(`client_key`당 추가 POST는 둘뿐이고 각각 한 번이다: 전송 안 됨이 증명된 경우, 본문의 재인증 코드로 미접수가 증명된 경우) |
 | I7 | 모든 매수 주문은 통과 판정(`APPROVE`·`APPROVE_REDUCED`)이 있는 의도에서 나왔고, 승인이 필요했다면 전송 전에 `approved`였다 |
-| I8 | 수량이 있는 모든 포지션에는 살아 있는 보호 계획이 있다 |
+| I8 | 수량이 있는 모든 포지션에는 살아 있는 보호 계획이 있다. 오늘의 가격을 몰라 기본 계획을 미룬 보유(`risk.md` 16절 L2)도 위반으로 보고된다: 실제로 보호받지 못하는 보유이므로 의도한 동작이다 |
 | I9 | TR별 유량 초과 0건(주입한 시나리오 제외), 토큰 발급 간격 준수, 토큰당 WS 세션 1개 |
 | I10 | 하루 끝에 `RUNNING`·`WAITING_APPROVAL` 실행, 종결되지 않은 의도, `pending` 승인이 없다 |
 | I11 | 에이전트 의도마다 스냅샷 → 모델 호출(또는 규칙 표식) → 판단 항목 → 판정 → 주문 → 체결의 사슬이 끊기지 않는다 |
@@ -2208,7 +2223,7 @@ flowchart LR
 kiwoom-agent migrate | trader | api | dev
 kiwoom-agent sim day [--date D] [--seed N] [--scenario NAME|PATH] [--wall SECONDS]
                      [--llm rules|fake] [--data-dir DIR] [--serve [--port P] [--hold]] [--json]
-kiwoom-agent doctor [--orders] [--capture] [--read-only] [--ledger] [--kit]
+kiwoom-agent doctor [--orders] [--capture] [--read-only] [--ledger] [--kit [MODULE:OBJECT]]
 kiwoom-agent export [--date D | --from D --to D] [--data-dir DIR]
 kiwoom-agent backup | restore FILE | calendar import FILE
 kiwoom-agent admin hash-password | env-example | check-env
@@ -2229,7 +2244,7 @@ kiwoom-agent api openapi --out web/openapi.json | --check
 | P11 | 날짜 경계 관찰(토큰 만료, 강제 단절, 주문번호 재시작) | 자동화하지 않음: 모의에서 trader를 하룻밤 돌리고 `doctor --ledger`로 확인 |
 | P12 | 실전 읽기 전용 확인 | `--read-only`(prod, 주문 TR 호출 코드 경로 없음) |
 
-정정 주문 탐침(P7의 일부)은 구현하지 않는다 — v1에는 정정 주문의 코드 경로가 없다(18.3절). `doctor --ledger`는 `reporting/invariants.py`로 원장을 검사하고, `doctor --kit`은 스타터킷이 6.6절의 계약을 만족하는지 본다.
+정정 주문 탐침(P7의 일부)은 구현하지 않는다 — v1에는 정정 주문의 코드 경로가 없다(18.3절). `doctor --ledger`는 `reporting/invariants.py`로 원장을 검사하고, `doctor --kit [MODULE:OBJECT]`은 스타터킷의 표면과 시그니처가 6.6절의 계약에 맞는지 **정적으로만** 본다(네트워크도 프로필 락도 쓰지 않는다. 인자가 없으면 `KIT_FACADE`이고, `KIT_AGENT`가 있으면 그 호출체도 불러와 본다). 킷 경로의 실제 조회는 `KIWOOM_BROKER_IMPL=kit`으로 둔 보통의 `doctor`가 확인한다.
 
 ---
 
@@ -2242,7 +2257,7 @@ kiwoom-agent api openapi --out web/openapi.json | --check
 | `web-build` | `node:22-slim` | `npm ci` → `npm run build` → `web/dist` |
 | `py-build` | `python:3.13-slim` + uv | `uv sync --locked --no-dev`로 `/app/.venv` 구성. 빌드 인자 `WITH_KIT=1`이면 `kit/`을 `/app/kit`에 복사 |
 | `runtime` | `python:3.13-slim` | 비루트 사용자(uid 10001), `/app/.venv`, `/app/web/dist`. `ENTRYPOINT ["kiwoom-agent"]`. 환경: `APP_DOTENV=false`, `DATA_DIR=/data`, `STATE_DIR=/state`, `PYTHONUNBUFFERED=1` |
-| `test` | `py-build` | 개발 의존성 추가, `scripts/check.sh all` |
+| `test` | `py-build` | 개발 의존성 추가. 진입점은 `scripts/check.sh`(기본 인자 `all`). 수용과 릴리스 검사는 영역을 준다: W4-05는 `lint types unit`, W5-01 뒤의 릴리스 검사는 `contract`까지(`deploy.md` 3.5절) |
 
 런타임 이미지의 SQLite는 3.46.1이다. 따라서 SQL은 3.46 이하의 기능만 쓴다(C17). 두 서비스는 같은 이미지를 다른 명령으로 실행한다.
 
@@ -2259,7 +2274,7 @@ kiwoom-agent api openapi --out web/openapi.json | --check
 | `cli-broker` (프로필 `tools`) | `doctor …`, `export`, `backup`, `restore`, `calendar import` | `.env` | `data:/data`, `state:/state` | — | — | — |
 | `demo` (프로필 `demo`) | `sim day --scenario ${DEMO_SCENARIO:-demo_day} --wall ${DEMO_WALL_S:-600} --serve --hold --port 8001` | 없음(`KIWOOM_ENV=sim`, `LLM_MODE=rules`, 시연용 대시보드 자격만 compose에 직접) | `tmpfs /data` | `127.0.0.1:${DEMO_HOST_PORT:-8001}:8001` | 60s | `api` 방식 |
 
-- `api`의 `/data`가 읽기 전용이 아닌 이유: WAL 공유 메모리 파일과 `commands`·`audit_log`·`auth_sessions` 쓰기.
+- `api`의 `/data`가 읽기 전용이 아닌 이유: WAL 공유 메모리 파일과 `commands`·`audit_log`·`auth_sessions`·`heartbeats`(자기 행) 쓰기.
 - 볼륨: `kiwoom-agent-data`(원장·체크포인트·리포트·백업), `kiwoom-agent-state`(토큰 캐시, trader와 `cli-broker`만). 둘 다 VM의 로컬 디스크다(네트워크 파일 시스템 금지 — WAL).
 - Docker는 `unhealthy` 컨테이너를 다시 시작하지 않는다. 그래서 프로세스 안의 워치독 스레드가 이벤트 루프 정지(`SYSTEM_WATCHDOG_LOOP_STALL_S`)를 보면 종료 코드 70으로 스스로 끝내고, 재시작 정책이 다시 띄운다. 연속 재시작은 충돌 루프 안전 모드가 받는다(I-10).
 - healthcheck는 자기 heartbeat 행의 나이를 벽시계로 본다(`CONTROL_HEARTBEAT_STALE_S`).
@@ -2293,14 +2308,14 @@ kiwoom-agent api openapi --out web/openapi.json | --check
 | # | 장애 | 감지 | 대응 | 결과 상태 |
 |---|---|---|---|---|
 | F01 | 주문 POST가 전송 뒤 타임아웃·끊김·5xx·비JSON | 전송 계층 예외를 `BrokerAmbiguous`로 분류 | 재전송 금지. 주문 `UNKNOWN`, 종목 차단, 해소 R1~R6 | 종목 주문 불가·전체 진입 차단 → 입양 또는 부재 증명으로 자동 복귀 |
-| F02 | 주문이 전송 전에 실패(연결 실패, limiter 기한) | `BrokerNotSent` | 기한 안에서 1회 재전송, 아니면 `NOT_SENT` | 의도 `DONE(NOT_SENT)`. 보호 청산이면 재무장 |
+| F02 | 주문이 전송 전에 실패(연결 실패, limiter 기한, 전송 직전 확인이 거짓) | `BrokerNotSent` | 연결 실패면 기한 안에서 1회 재전송, 나머지는 재전송 없이 `NOT_SENT` | 의도 `DONE(NOT_SENT)`. 보호 청산이면 재무장 |
 | F03 | 주문이 유량 거부를 받음 | 응답 코드 | 재전송 금지, `UNKNOWN(rate_limited_refusal)` → 부재 증명. 간격 학습 | 20초 안팎 뒤 `NOT_SENT`, 알림(10분 1회) |
 | F04 | 주문 업무 거부(현금·수량·틱·제한폭) | `BrokerRejected` + 코드 | 재시도 없음. 종목 사유면 당일 그 종목 진입 차단 | 의도 `DONE(BROKER_REJECTED)` |
 | F05 | 주문 응답이 다른 동작을 명시 / 반대 방향 체결 | 트립와이어, 대사 `SIDE_MISMATCH` | `HALTED(order_path_fault)`: 청산·취소 포함 모든 전송 중단, 긴급 알림 | 운영자 확인 + `trading.reset` 필요 |
 | F06 | 주문 수량을 넘는 체결 | 체결 수집의 `CHECK`, 대사 `FILL_EXCESS` | `HALTED(execution_fault)`: 청산도 중단, 취소만 허용 | 운영자 필요 |
 | F07 | 토큰 만료 | 본문·상위 만료 코드, HTTP 401 | 조회: 재발급 1회 + 재시도 1회. 주문: 본문 재인증 코드일 때만 1회. 발급 간격(600초) 준수 | 정상 복귀. 재발급 불가면 조회 실패 → F11 |
 | F08 | 인증 치명 오류, IP 차단 | 치명 코드 | 토큰 발급 **중단**(래치), `HALTED(broker_auth)`, 알림 | 운영자가 원인 해결 후 `trading.reset` |
-| F09 | 계좌가 고정된 지문과 다름 | 시작 9단계, `broker_warmup` | `KILLED(account_mismatch)`, 알림 | 운영자 필요(키·계좌 확인) |
+| F09 | 계좌가 고정된 지문이나 `KIWOOM_ACCOUNT_NO`와 다름 | 시작 9단계, `broker_warmup` | `KILLED(account_mismatch)`, 알림 | 운영자 필요(키·계좌 확인) |
 | F10 | 조회 유량 거부 | 응답 코드·본문의 유량 표기 | 해당 TR 간격 학습(증가), 기한 안에서 2회까지 재시도 | 정상. `broker.rate_limited` |
 | F11 | 브로커 5xx·점검·연속 실패 | 회로 차단기(5회 → 30초, 점검은 120초) | 조회 중단. 계좌 스냅샷이 나이를 먹어 B04가 진입 차단, 사이클 `SKIPPED(account_stale)` | 보호 청산은 WS 틱으로 계속. 복구되면 자동 재개 |
 | F12 | 응답에 필수 키 없음(스펙과 다름) | 파서 `WireContractError` | 그 호출만 닫힌 실패, `broker.wire_drift`. 계좌 조회면 스냅샷 `FAILED`, 주문 접수면 `UNKNOWN` | 진입 차단. 부록 B 스위치 조정 필요 |
@@ -2329,7 +2344,7 @@ kiwoom-agent api openapi --out web/openapi.json | --check
 | F35 | 선기록 1과 2 사이 충돌 | 복구: `PENDING_SUBMIT` | `NOT_SENT` (전송 안 됨이 증명됨) | 의도 종결 |
 | F36 | POST 중 충돌 | 복구: `SUBMITTING` | `UNKNOWN` → 해소 | F01과 같음 |
 | F37 | 부분 체결 뒤 정체 | 주문 수명 타이머 | 잔량 취소. 청산이면 재호가 | 의도 `PARTIALLY_FILLED`, 계획은 체결 수량 기준 |
-| F38 | 취소 실패·체결과 경합 | `order_actions`, 미체결 조회 | 체결됐으면 `MOOT`, 살아 있으면 최대 3회 재시도 | 실패 지속 시 `needs_operator` + 알림 |
+| F38 | 취소 실패·체결과 경합 | `order_actions`, 미체결 조회 | 체결됐으면 `MOOT`, 살아 있으면 다시 취소한다: 전송된 시도 최대 3(미전송은 세지 않고 간격을 두고 다시 보낸다). kill·선점·운영자·마감 취소는 상한을 다 쓴 뒤에도 새로 시도한다(5.10절) | 실패 지속 시 `needs_operator` + 알림 |
 | F39 | 포지션 불일치(원장 ≠ 브로커) | 대사 2회 연속 확인 | 브로커에 맞춰 보정 + 종목 진입 차단. 2종목 이상이면 `HALTED(reconcile_mismatch)` | 운영자 확인 후 해제 |
 | F40 | 예상 밖 보유(운영자의 HTS 거래 등) | 대사 | `EXTERNAL` 입양 + 기본 보호 계획 + 그 종목 진입 차단 | 보호됨, 알림 |
 | F41 | 일일 손실·낙폭·연속 손실 한도 | 대사 뒤 평가, B05~B07 | `HALTED(reason)`: 진입 중단, 청산 계속 | 손실·연속 손실은 다음 거래일 자동 해제, 낙폭은 운영자 |
@@ -2349,12 +2364,14 @@ kiwoom-agent api openapi --out web/openapi.json | --check
 | F55 | 명령 중복 제출·만료 | `Idempotency-Key` 유일 키, `expires_at` | 같은 행 반환 / `expired` | 중복 실행 없음 |
 | F56 | 다른 프로필의 탭에서 온 명령 | `expect.profile` | 409 `expectation_failed` | 실행되지 않음 |
 | F57 | SSE 소비자 지연·상한 초과·세션 만료·복원 | 큐 넘침, 연결 수, epoch | `bye` 또는 `reset` | 클라이언트 재연결·재조회 |
-| F58 | Telegram 장애·429 | 송신 실패, `retry_after` | outbox 재시도(최대 8회), 만료 알림은 폐기 + `notify.dropped` | 거래는 영향 없음 |
+| F58 | Telegram 장애·429 | 송신 실패, `retry_after` | outbox 재시도(최대 8회, 긴급 알림은 만료까지), 만료 알림은 폐기 + `notify.dropped` | 거래는 영향 없음 |
 | F59 | Telegram 업데이트 재전달 | `update_offset` 선저장, `tg:<update_id>` | 중복 명령 없음 | 정상 |
 | F60 | 허용되지 않은 Telegram 사용자, 대시보드 무차별 대입 | 허용 목록, 로그인 제한 | 무시 + 감사 기록 / 429 + `security.dashboard_lockout` | 알림 |
 | F61 | 스타터킷이 주문에서 알 수 없는 예외 | 킷 어댑터 | 항상 애매한 결과로 분류(`UNKNOWN`). `BrokerNotSent`로 보지 않는다 | F01과 같음 |
 | F62 | 작업 지각(VM 정지·과부하) | 허용 지각 시간 | 사이클은 60초 넘으면 `missed`(오래된 슬롯은 실행하지 않음), 그 밖은 합쳐서 1회 | 다음 슬롯 정상 |
 | F63 | 백업 무결성 검사 실패 | `integrity_check`, sha256 | 새 백업 폐기, 이전 것 유지, 알림 | 운영자 확인 |
+| F64 | 원장에서 닫힌 주문이 브로커에 살아 있거나 뒤늦게 체결됨 | 대사·WS 프레임: 닫힌 주문의 재확인(7.3절 3단계) | 살아 있음: 차단성 차이 + 종목 차단(`FOREIGN_ORDER`, `ALL`) + 알림, 자동 취소 없음. 체결 증가: 증가분을 그 주문과 포지션에 기장 | 살아 있는 주문은 운영자 확인(`reconcile.resolve_diff`), 체결은 자동 반영 |
+| F65 | 킷(수준 B)의 토큰이 `KIWOOM_ENV` 서버의 것이 아님 | 서버 증명 실패(`ensure_session()`, 6.6절) | 대사도 주문도 하지 않고 시작 9단계에 머문다, 알림 | 운영자가 킷 설정이나 `KIWOOM_ENV`를 고친다 |
 
 ---
 
@@ -2371,7 +2388,7 @@ kiwoom-agent api openapi --out web/openapi.json | --check
 | `agent.md` | 프롬프트 전문(system 블록 2개), user 표 배치, `CycleDecision` 스키마, 피처 식과 골든 벡터, 후보 선정·국면 알고리즘, 게이트 계산, 검증기 세부, 규칙 모델 식, 노드 의사 코드, `RunRegistry` 동시성, 결과 라벨 정의, 토큰 예산 | 노드·간선(11.3절), 상태 필드(11.4절), 스레드 id·멱등 지점(11.5절), 호출 구조(11.6절), 실패 = HOLD, 기한 |
 | `storage.md` | 50개 테이블의 전체 DDL(컬럼, 타입, `CHECK`, 인덱스), 연결 역할별 pragma, 마이그레이션 규칙, SQL 등록부, 쓰기 가드(프로세스별 허용 테이블), 저장소 메서드 ↔ SQL, 백업·복원·보존 절차, 시드 형식 | 테이블·키·작성자(9.2절), 보존(9.3절), 파일 배치(9.1절), 트랜잭션 규칙(5.8절) |
 | `ops.md` | 수명주기 코드 구조, Supervisor, heartbeat 내용, 워치독, 명령별 처리기(전제·결과), 런타임 설정 명세(11개 키의 범위), 일정 계산·따라잡기, 시스템 감시, 조립 루트, CLI와 탐침 실행 틀, 런북(첫 배포, `UNKNOWN` 주문, `HALTED` 사유별, 복원) | 작업표(12절), 명령·이벤트 카탈로그(6.7·6.8절), 시작·종료 순서(7.7절) |
-| `notify_reporting.md` | Telegram 클라이언트, outbox 정책(넣기·송신 순서·간격·재시도·만료), poller와 명령 문법, Telegram 문구(한국어) 전부, 승인 메시지의 생성·수정, `ReportingPort` 구현(일일 집계식, 리포트 블록, 결과 라벨링, 수수료 보정), 내보내기 배치(파일·열), 원장만 보는 불변식의 SQL | 알림 규칙(`TelegramRule`, 6.7절), 승인 콜백·멱등 키(7.4·7.6절), 리포트·내보내기의 자리(12절 작업표, 14.6절), 불변식 목록(14.3절) |
+| `notify_reporting.md` | Telegram 클라이언트, outbox 정책(넣기·송신 순서·간격·재시도·만료), poller와 명령 문법, Telegram 문구(한국어) 전부, 승인 메시지의 생성·수정, `ReportingPort` 구현(일일 집계식, 리포트 블록, 결과 라벨링, 수수료 보정), 내보내기 배치(파일·열), 원장만 보는 불변식의 SQL | 알림 규칙(`TelegramRule`, 6.7절), 승인 콜백·멱등 키(7.4·7.6절), 리포트·내보내기의 자리(12절 작업표, 14.6절), 불변식 목록(14.4절) |
 | `api.md` | 경로별 질의 매개변수와 응답 모델의 필드, 커서 인코딩, 읽기 모델 SQL, 미들웨어 구현, 쿠키·CSRF 바이트 형식, `StreamHub` 구현(꼬리, 큐, 재생), OpenAPI 결정적 생성, `sse_contract.json` 내용 | 경로 그룹(13.2절), 인증 모델(13.3절), SSE 프로토콜(13.4절), 오류 코드 |
 | `frontend.md` | 화면별 컴포넌트 목록, 조회 키와 토픽 → 무효화 표, 명령 훅 API, 스트림 컨트롤러 상태 기계, 디자인 토큰, 차트 명세, 한국어 라벨 사전, 접근성, 발표용 보기, 테스트 계획 | 화면 목록과 데이터(13.5절), 규칙, 스택·버전, 클라이언트의 SSE 동작 |
 | `testing.md` | `testkit` API, 시나리오별 대본과 단언, 불변식 구현(`check_all`과 I1·I4·I5·I6·I9·I13), 가상 루프 내부, 가드 4종, `app/simday.py`와 `DayReport`, 검사 명령 행렬, 시간 예산 | 계층·불변식·시나리오 목록·완료의 정의(14절) |
@@ -2443,6 +2460,7 @@ kiwoom-agent api openapi --out web/openapi.json | --check
 | D53 | 가상 하루의 원장 | 실행마다 새 디렉터리 | 같은 원장 재사용 | 결정성(같은 seed → 같은 해시)과 결과 비교 | G |
 | D54 | 대시보드 | 새 의존성 없음, 생성 타입, 낙관적 갱신 금지, 서버 시계, 구조화 리포트 | 상태 관리 라이브러리 추가 / Markdown 렌더러 | 거래 화면은 서버가 확인한 것만 보여 준다 | J |
 | D55 | 작업 분할 | 74개 패키지, 6개 웨이브, 웨이브 0에서 계약 동결(부록 A) | 더 큰 패키지 / 계약 없이 병렬 | 파일마다 주인이 하나여야 병렬 작업이 충돌하지 않는다 | G |
+| D56 | 기본 프로필 | `KIWOOM_ENV=sim`, `TRADING_MODE=live` | 기준안의 `mock` / `paper` | 기본값만으로 자격 증명 없이 끝까지 뜬다(상대는 내장 시뮬레이터). `paper`는 `SHADOWED` 기록만 남기므로(D40) 기본값이면 주문 경로가 한 번도 돌지 않는다. 실거래에는 여전히 `prod`와 `LIVE_TRADING_ACK`가 있어야 한다 | S |
 
 ### 18.2 연구 노트의 설계 변경 7건에 대한 판정 (전부 채택)
 
@@ -2466,7 +2484,8 @@ kiwoom-agent api openapi --out web/openapi.json | --check
 | 공매도, 신용·미수, 파생, 해외 | 범위 밖 | — |
 | 브로커 조건부(스톱) 주문 | 삭제 | D27 |
 | 순위 TR(등락률·거래량·거래대금), 단일 종목 정보 TR, 계좌 평가 현황·주문 체결 현황·일자별 실현손익·계좌 수익률 TR | 삭제 | 패키지 예산. 유니버스는 시드 목록 + 종목 기준 정보 + 일봉, 손익은 원장에서 계산. v1이 쓰는 TR은 부록 B.2의 16개 |
-| 뉴스·공시·감성 입력, 도구 호출, 다중 에이전트, 장기 기억(교훈 저장) | 삭제 | D20. 해커톤 이후 |
+| 뉴스·공시·감성 입력, 도구 호출, 다중 에이전트 | 삭제 | D20. 해커톤 이후 |
+| 장전 계획·회고 그래프, 교훈 메모리(장기 기억), 그림자 판단(다른 모델을 나란히 돌리기) | v1 제외 | 기준안에 있었지만 뺐다. 24시간 결선에는 배울 여러 날의 기록이 없고, 교훈은 검증할 수단 없이 다음 프롬프트를 바꾸며, 그림자 판단은 모델 비용과 지연을 두 배로 만든다. 여러 거래일의 판단과 결과 라벨(`decision_outcomes`)이 원장에 쌓여 효과를 견줄 수 있을 때 다시 본다 |
 | 백테스트 엔진 | 삭제 | 시뮬레이터 시나리오로 대체 |
 | 다중 계좌, 다중 사용자·역할, 2단계 인증, 비밀번호 변경 화면, 연장 세션 | 삭제 | 운영자 1명 |
 | 상호 생존 알림(trader ↔ api) | 보류 | 외부 가동 감시를 권장(19.3절) |
@@ -2509,7 +2528,7 @@ kiwoom-agent api openapi --out web/openapi.json | --check
 | K14 | 설정 실수로 실전 계좌에 주문 | 금전 손실 | 실거래 관문 문구, 프로필 디렉터리, `expect.profile`, 모드 배너, 카나리, 실전 자동 승인 금지 |
 | K15 | 시간대·시계 실수 | 장외 주문, 잘못된 만료 | `Clock` 포트, `KST` 상수 하나, 시간 소스 가드, 시계 오차 감시 |
 | K16 | 대시보드 노출 | 무단 조작 | 로컬 바인드, 세션·CSRF·Origin, 로그인 제한, 비밀 분리 |
-| K17 | 패키지 규모 추정이 빗나감(약 5만 7천 줄 추정) | 웨이브 지연 | 부록 A의 분할 지점, 삭감 대기 목록 |
+| K17 | 패키지 규모 추정이 빗나감(약 5만 9천 줄 추정) | 웨이브 지연 | 부록 A의 분할 지점, 삭감 대기 목록 |
 
 ### 19.2 공식 문서로 확인할 키움 사실 (틀렸을 때의 피해가 큰 순서)
 
@@ -2564,18 +2583,18 @@ kiwoom-agent api openapi --out web/openapi.json | --check
 규칙:
 
 1. **파일마다 주인은 하나다.** 패키지는 "소유 파일"만 만들고 고친다. 테스트는 `tests/unit/<package>/`의 자기 파일만. 소유 파일 칸의 경로는 `src/kiwoom_agent/` 기준이고(웹 패키지는 칸에 적힌 기준), 슬래시 없는 이름은 바로 앞 경로와 같은 디렉터리다.
-2. 패키지는 **이전 웨이브의 산출물과 `core` 계약**에만 의존한다. 같은 웨이브의 다른 패키지가 필요하면 포트(`core/ports_*.py`) 또는 해당 상세 문서가 확정한 내부 시그니처에만 의존하고 `testkit.fakes`로 테스트한다. 실제 결합은 다음 웨이브와 W5가 검증한다.
+2. 패키지는 **이전 웨이브의 산출물과 `core` 계약**에만 의존한다. 같은 웨이브의 다른 패키지가 필요하면 포트(`core/ports_*.py`) 또는 해당 상세 문서가 확정한 내부 시그니처에만 의존하고 `testkit.fakes`로 테스트한다. 실제 결합은 다음 웨이브와 W5가 검증한다. 대신할 가짜가 없는 짝은 같은 웨이브 안에 순서를 둔다(각 표 아래의 문장).
 3. 웨이브 0은 **계약 웨이브**다. 설계 단계가 이 문서 직후에 작성하고 동결한다(선언적 코드라 규모가 크다). 구현 웨이브는 W1~W5의 68개다.
-4. 규모는 프로덕션 코드의 **추정치**다(측정값이 아니다). 로직 중심 패키지는 700줄 안팎, 선언적·기계적 패키지(저장소 SQL, 코덱, 화면)는 1,000줄 안팎까지 둔다. "분할" 열은 넘칠 때 나눌 수 있는 파일 경계다(주인이 파일 단위라 나눠도 충돌이 없다). W1~W4의 추정 합계는 약 5만 7천 줄이고, 68개 가운데 32개가 900줄 이상이며 그 32개는 모두 분할 지점을 가진다(규모는 상세 설계 13종이 다시 잰 값에 맞췄다). 상세 설계가 다시 잰 값이 1,000줄을 크게 넘는 패키지(W1-07~W1-09, W2-05, W2-25, W2-28 등)는 분할 열의 경계에서 단계로 나눠 수용한다. 지침(패키지당 300~700줄)을 엄격히 적용해 전부 나누면 패키지 수가 예산(70)을 넘는다 — 그때는 패키지를 더 만들지 않고 18.3절의 삭감 대기 목록 순서로 범위를 줄인다.
+4. 규모는 프로덕션 코드의 **추정치**다(측정값이 아니다). 로직 중심 패키지는 700줄 안팎, 선언적·기계적 패키지(저장소 SQL, 코덱, 화면)는 1,000줄 안팎까지 둔다. "분할" 열은 넘칠 때 나눌 수 있는 파일 경계다(주인이 파일 단위라 나눠도 충돌이 없다). W1~W4의 추정 합계는 약 5만 9천 줄이고, 68개 가운데 34개가 900줄 이상이며 그 34개는 모두 분할 지점을 가진다(규모는 상세 설계 13종이 다시 잰 값에 맞췄다). 상세 설계가 다시 잰 값이 1,000줄을 크게 넘는 패키지(W1-07~W1-09, W2-05, W2-25, W2-28 등)는 분할 열의 경계에서 단계로 나눠 수용한다. 지침(패키지당 300~700줄)을 엄격히 적용해 전부 나누면 패키지 수가 예산(70)을 넘는다 — 그때는 패키지를 더 만들지 않고 18.3절의 삭감 대기 목록 순서로 범위를 줄인다.
 5. 웨이브 간 소유 이전은 세 곳뿐이다: W0-05의 경로 스텁(`api/app.py`, `api/routes_*.py`, `api/sse.py`) → W2-22·W2-23·W3-19·W3-20, W0-06의 `testkit/db.py`·`testkit/guards.py`·`testkit/pytest_plugin.py` 스텁 → W1-06, W1-07의 기능 진입점 자리표시 파일(`web/src/features/<name>/index.tsx` 열 개) → W2-24~W2-28. 스텁의 시그니처(경로, 모델, 픽스처 이름, 내보내는 컴포넌트 이름)는 바꿀 수 없다.
-6. 완료 = 수용 기준 통과 + `scripts/check.sh <area>` 통과 + `docs/modules/<id>.md` 작성. 웹 패키지(W1-07~W1-09, W2-24~W2-28)는 예외다: `tsc -b`와 `vite build`가 `web/src` 전체를 한 번에 보므로 `scripts/check.sh web`은 **그 웨이브의 웹 패키지 전체의 합동 관문**이고, 패키지 하나의 완료는 `frontend.md` 12절의 범위 한정 검사(자기 경로의 `vitest`·`oxlint`, `tsc -b` 출력에서 자기 경로의 오류 0건)로 판정한다. 합동 관문이 남의 파일 때문에만 실패하면 고치지 않고 `docs/modules/<id>.md`에 적는다.
+6. 완료 = 수용 기준 통과 + 검사 통과 + `docs/modules/<id>.md` 작성. 검사는 두 가지다. 그 웨이브에서 검사 영역(최상위 패키지)을 혼자 맡은 패키지는 `scripts/check.sh <area>`를 쓴다. 같은 웨이브의 여러 패키지가 한 영역을 나눠 가지면 패키지 하나의 완료는 **패키지 범위의 검사** `scripts/check.sh --own <자기 src·테스트 파일들>`(자기 파일만의 `ruff`·`mypy`·`pytest`, 가드는 자기 경로의 위반만 본다. `testing.md` 3.5절)로 판정하고, `scripts/check.sh <area>`는 그 웨이브가 끝날 때의 **합동 관문**이다. 웹 패키지(W1-07~W1-09, W2-24~W2-28)도 같은 규칙이다: `tsc -b`와 `vite build`가 `web/src` 전체를 한 번에 보므로 `scripts/check.sh web`은 **그 웨이브의 웹 패키지 전체의 합동 관문**이고, 패키지 하나의 완료는 `frontend.md` 12절의 범위 한정 검사(자기 경로의 `vitest`·`oxlint`, `tsc -b` 출력에서 자기 경로의 오류 0건)로 판정한다. 합동 관문이 남의 파일 때문에만 실패하면 고치지 않고 `docs/modules/<id>.md`에 적는다.
 
 ### W0 — 계약 (6)
 
 | id | 이름 | 소유 파일 | 수용 기준 |
 |---|---|---|---|
-| W0-01 | core 기본 | `core/about.py`, `enums.py`, `ids.py`, `money.py`, `timeutil.py`, `clock.py`, `errors.py`, `transitions.py`, `models_*.py`(5) | 6.1·6.2절, 8절 전이표와 1:1. 전이표·id·금액 단위 테스트 |
-| W0-02 | core 계약 | `core/events.py`, `commands.py`, `ports_broker.py`, `ports_services.py`, `ports_repos.py`, `settings.py` | 6.3~6.9절과 1:1. 설정 교차 검증, payload 스키마 스냅샷 |
+| W0-01 | core 기본 | `core/about.py`, `model.py`, `enums.py`, `ids.py`, `money.py`, `timeutil.py`, `clock.py`, `errors.py`, `transitions.py`, `models_*.py`(5) | 6.1·6.2절, 8절 전이표와 1:1. 전이표·id·금액 단위 테스트 |
+| W0-02 | core 계약 | `core/events.py`, `commands.py`, `ports_broker.py`, `ports_services.py`, `ports_repos.py`, `settings.py`, 저장소 루트의 `.env.example`(`render_env_example()`의 출력) | 6.3~6.9절과 1:1. 설정 교차 검증, payload 스키마 스냅샷 |
 | W0-03 | 스키마 | `storage/migrations/0001_initial.sql`, `storage/migrate.py`, `storage/schema_snapshot.sql`, `storage/seeds/*` | 9.2절의 50개 테이블, SQLite 3.46 호환, 스냅샷 테스트, 시드 적재 |
 | W0-04 | 와이어 | `broker/kiwoom/spec.py`, `codec.py` | 부록 B의 모든 행이 상수·스위치로 존재, `ALL_WIRE_NAMES`, 코덱 골든 테스트 |
 | W0-05 | API 계약 | `api/schemas.py`, `api/openapi.py`, 경로 스텁, `web/openapi.json`, `web/src/api/schema.d.ts`, `web/src/api/fixtures/sse_contract.json`, `web/src/api/fixtures/command_catalogue.json`(core `describe_commands()`의 출력), `web/tools/openapi-gen/**` | 13.2절의 모든 경로, `openapi --check`, SSE 픽스처, 명령 카탈로그 픽스처 |
@@ -2589,7 +2608,7 @@ kiwoom-agent api openapi --out web/openapi.json | --check
 | W1-02 | 이벤트·제어 저장소 | `storage/eventlog.py`, `runtime/bus.py`, `storage/repos/kv.py`, `storage/repos/commands.py` | 850 | 이벤트는 상태 변경과 같은 트랜잭션, 커밋 후 깨움, 명령 청구 CAS·멱등 키 | `eventlog.py` + `bus.py` / `kv.py` + `commands.py` |
 | W1-03 | 관측·런타임 | `obs/logging.py`, `obs/redact.py`, `runtime/tasks.py`, `heartbeat.py`, `watchdog.py`, `lock.py` | 900 | 비밀 가림 스윕, 이름 있는 태스크·취소 전파, 워치독 종료 코드 70·124, `flock` | `obs/` |
 | W1-04 | 가상 시간 | `vtime/*`, `testkit/virtual.py` | 720 | 한가할 때만 시간 진행, 정체 감지, 추적 SQLite, `wait_for` 동시 완료 규칙 | — |
-| W1-05 | 시장 규칙 | `market/calendar.py`, `sessions.py`, `ticks.py`, `costs.py`, `storage/repos/reference.py` | 1,000 | 5.1절의 정상일·10:00 개장일 시각표, 틱·제한폭, 일정 누락 시 닫힌 실패 | `repos/reference.py` |
+| W1-05 | 시장 규칙 | `market/calendar.py`, `sessions.py`, `ticks.py`, `costs.py`, `storage/repos/reference.py` | 980 | 5.1절의 정상일·10:00 개장일 시각표, 틱·제한폭, 일정 누락 시 닫힌 실패 | `repos/reference.py` |
 | W1-06 | testkit 기본 | `testkit/dates.py`, `ids.py`, `builders.py`, `db.py`, `guards.py`, `pytest_plugin.py` | 650 | 모델 빌더, 임시 원장, 네트워크·환경 가드 | — |
 | W1-07 | 웹 기반 A | (`web/` 기준) 도구 설정 파일(`package.json`, `package-lock.json`, `vite.config.ts`, `tsconfig*.json`, `index.html`, `.oxlintrc.json`), (이하 `web/src/` 기준) `main.tsx`, `router.tsx`, `nav.ts`, `config.ts`, `api/client.ts`·`errors.ts`·`keys.ts`, `auth/**`, `lib/**`, `app/**`, `test/**`, 로그인 화면, `features/<name>/index.tsx` 자리표시 파일 10개 | 2,600 | 빌드·린트·단위 테스트 동작, 로그인 왕복, 구조 검사, 모든 경로가 자리표시 화면으로 열림 | **두 단계**: 1단계(`app/**`를 뺀 전부, 약 1,950) / 2단계(`app/**`와 `main.tsx`의 CSS import, 약 650) |
 | W1-08 | 웹 기반 B | (`web/src/` 기준) `sse/**`, `commands/**` | 1,350 | 공유 픽스처로 재개·`reset`·`bye`·워치독, 명령 수명주기 훅 | `sse/` / `commands/` |
@@ -2598,8 +2617,8 @@ kiwoom-agent api openapi --out web/openapi.json | --check
 
 웨이브 1 안의 수용 순서(규칙 2의 예외 둘):
 
-- **저장소 SQL은 실제 SQLite로만 검증된다**(`testkit.fakes`로 대신할 수 없다). W1-02와 W1-05의 `storage/repos/reference.py`는 W1-01(`Database`, `sqlreg`)과 W1-04(`tracked_connect`, `testkit.virtual`)가 병합된 뒤 수용한다. W1-02는 W1-03의 `runtime.tasks.start_task`도 필요하다. W1-05는 W1-01·W1-04·W1-06(`testkit.dates`)이 병합된 뒤 수용한다(`market/` 네 파일의 프로덕션 코드는 같은 웨이브에 기대지 않는다). 즉 W1-04 → W1-01 → (W1-02, W1-05)의 순서다. 그 전에는 상세 문서의 시그니처에 맞춰 코드를 쓰고 테스트 실행만 미룬다.
-- **웹 기반 세 패키지는 서로 물려 있다.** 순서는 W1-07 1단계 → (W1-09 ‖ W1-08) → W1-07 2단계(`app/**`와 `main.tsx`의 CSS import)다. 셋을 동시에 돌려야 하면 규칙 6의 합동 관문을 쓴다(`frontend.md` 2.4절). W2-24~W2-28에도 같은 규칙을 쓴다.
+- **저장소 SQL은 실제 SQLite로만 검증된다**(`testkit.fakes`로 대신할 수 없다). W1-02와 W1-05의 `storage/repos/reference.py`는 W1-01(`Database`, `sqlreg`)과 W1-04(`tracked_connect`, `testkit.virtual`)가 병합된 뒤 수용한다. W1-02는 W1-03의 `runtime.tasks.start_task`도 필요하다. W1-05는 W1-01·W1-04·W1-06(`testkit.dates`)이 병합된 뒤 수용한다(`market/` 네 파일의 프로덕션 코드는 같은 웨이브에 기대지 않는다). W1-06의 `testkit/db.py`는 W1-01의 `Database`와 W1-04의 `tracked_connect`를, W1-10의 `testkit/crash.py`는 W1-04의 `TrackedConnection`·`VirtualClock`과 W1-06의 빌더를 쓴다. 즉 (W1-03, W1-04) → W1-01 → (W1-02, W1-06) → (W1-05, W1-10)의 순서다(W1-10은 W1-01을 직접 쓰지 않는다. W1-04와 W1-06만 있으면 된다). 그 전에는 상세 문서의 시그니처에 맞춰 코드를 쓰고 테스트 실행만 미룬다.
+- **웹 기반 세 패키지는 서로 물려 있다.** 순서는 W1-07 1단계 → (W1-09 ‖ W1-08) → W1-07 2단계(`app/**`와 `main.tsx`의 CSS import)다. 셋을 동시에 돌려야 하면 규칙 6의 합동 관문을 쓴다(`frontend.md` 2.4절). W2-24~W2-28에도 같은 규칙을 쓴다. W1-08의 대화상자 테스트는 W1-09의 UI 키트도 필요하다.
 
 ### W2 — 어댑터와 순수 도메인 (28)
 
@@ -2610,23 +2629,23 @@ kiwoom-agent api openapi --out web/openapi.json | --check
 | W2-03 | TR 코덱 | `broker/kiwoom/tr_market.py`, `tr_orders.py`, `tr_account.py` | 1,050 | 부록 B.2의 TR, 필수 키 누락 시 `WireContractError`, 주문 본문은 매번 새로 생성 | 파일별 |
 | W2-04 | 키움 WS | `broker/kiwoom/ws.py`, `ws_frames.py` | 930 | 8.4절 상태 기계, 로컬 상태 재등록, PING 되돌림, 워치독 | `ws_frames.py` → `ws.py`(이 순서로) |
 | W2-05 | 시뮬 시장 | `sim/config.py`, `scenario.py`, `universe.py`, `market.py` | 1,550 | seed 결정성, 세션 단계, VI, 틱 정렬 | (a) `config.py` + `scenario.py` → (b) `universe.py` + `market.py`(이 순서로) |
-| W2-06 | 시뮬 거래소 | `sim/exchange.py`, `quota.py`, `wirefmt.py` | 820 | 부분 체결, 거부 행렬, 수수료·세금, 유량 창 | — |
+| W2-06 | 시뮬 거래소 | `sim/exchange.py`, `quota.py`, `wirefmt.py` | 830 | 부분 체결, 거부 행렬, 수수료·세금, 유량 창 | — |
 | W2-07 | 시뮬 지원 | `sim/faults.py`, `journal.py`, `front_inproc.py`, `front_server.py` | 1,050 | 결함 주입, 예절 감사, 전면 2종이 같은 처리기 호출 | (a) `faults.py` + `journal.py` → (b) 전면 2파일(이 순서로) |
 | W2-08 | LLM 순수 | `llm/schema_lint.py`, `prompts.py`, `pricing.py`, `rules_model.py` | 850 | 스키마 규칙 검사, 프롬프트 해시, 규칙 모델 골든 | — |
 | W2-09 | LLM 어댑터 | `llm/anthropic_model.py`, `openai_compat.py`, `kit_model.py`, `factory.py` | 900 | 11.6절 응답 판정 전부, 기한·재전송 1회, 차단기, 예외 없음 | `openai_compat.py` + `kit_model.py` |
 | W2-10 | Telegram 송신 | `notify/telegram_client.py`, `outbox_worker.py`, `storage/repos/notifications.py` | 780 | 간격·`retry_after`·만료, 중복 방지 키, 토큰 가림 | — |
 | W2-11 | Telegram 수신 | `notify/texts.py`, `poller.py` | 950 | offset 선저장, 허용 목록, 확인 버튼, 승인 콜백 → 명령 | `texts.py` / `poller.py` |
-| W2-12 | 저장소: 거래 | `storage/repos/intents.py`, `approvals.py`, `orders.py` | 900 | 8.1·8.2·8.5절 CAS, 유일 키 충돌 처리 | `orders.py` |
-| W2-13 | 저장소: 포트폴리오·시세 | `storage/repos/positions.py`, `account.py`, `marketdata.py` | 1,000 | 계획 버전 CAS, 스냅샷 전부-아니면-전무 | `account.py` |
-| W2-14 | 저장소: 에이전트·기록 | `storage/repos/agent.py`, `llm_calls.py`, `reports.py`, `brokerlog.py` | 770 | 실행 CAS, 판단 멱등, 브로커 로그 묶음 쓰기 | — |
-| W2-15 | 저장소: 운영·유지 | `storage/repos/ops.py`, `storage/backup.py`, `storage/checkpoints.py` | 800 | heartbeat·감사·작업 기록, 백업 무결성, 스레드 정리 | `backup.py` |
-| W2-16 | 읽기 모델 | `storage/repos/readmodels.py` | 700 | 13.2절 읽기 경로의 질의, 커서, EXPLAIN | — |
-| W2-17 | 포트폴리오 순수 | `portfolio/ledger.py`, `funds.py`, `stops/levels.py` | 750 | 평균단가·실현손익 골든, 가용 현금·매도 가능 수량 식, 보호 가격 | — |
-| W2-18 | 리스크 순수·매도 | `risk/sizing.py`, `pricing.py`, `rules_sell.py`, `presubmit.py` | 900 | 10.3절 수량 식, 가격 식, S01~S10, P1~P9 | `rules_sell.py` + `presubmit.py` |
+| W2-12 | 저장소: 거래 | `storage/repos/intents.py`, `approvals.py`, `orders.py` | 950 | 8.1·8.2·8.5절 CAS, 유일 키 충돌 처리 | `orders.py` |
+| W2-13 | 저장소: 포트폴리오·시세 | `storage/repos/positions.py`, `account.py`, `marketdata.py` | 990 | 계획 버전 CAS, 스냅샷 전부-아니면-전무 | `account.py` |
+| W2-14 | 저장소: 에이전트·기록 | `storage/repos/agent.py`, `llm_calls.py`, `reports.py`, `brokerlog.py` | 820 | 실행 CAS, 판단 멱등, 브로커 로그 묶음 쓰기 | `agent.py` |
+| W2-15 | 저장소: 운영·유지 | `storage/repos/ops.py`, `storage/backup.py`, `storage/checkpoints.py` | 760 | heartbeat·감사·작업 기록, 백업 무결성, 스레드 정리 | `backup.py` |
+| W2-16 | 읽기 모델 | `storage/repos/readmodels.py` | 520 | 13.2절 읽기 경로의 질의, 커서, EXPLAIN | — |
+| W2-17 | 포트폴리오 순수 | `portfolio/ledger.py`, `funds.py`, `stops/levels.py` | 600 | 평균단가·실현손익 골든, 가용 현금·매도 가능 수량 식, 보호 가격 | — |
+| W2-18 | 리스크 순수·매도 | `risk/sizing.py`, `pricing.py`, `rules_sell.py`, `presubmit.py` | 1,000 | 10.3절 수량 식, 가격 식, S01~S10, P1~P9 | `rules_sell.py` + `presubmit.py` |
 | W2-19 | 에이전트 피처 | `agent/features.py`, `screen.py` | 650 | 피처 골든 벡터, 후보·국면 | — |
 | W2-20 | 에이전트 검증 | `agent/validator.py`, `drafts.py` | 550 | V1~V12, 슬롯 → 종목은 스냅샷에서만 | — |
-| W2-21 | 일정 핵심 | `scheduler/plan.py`, `runner.py`, `clock_driver.py` | 750 | 12.1절 계획, 가드·단일 비행·슬롯당 1회, 지각 정책 | — |
-| W2-22 | API 핵심 | `api/app.py`, `server.py`, `deps.py`, `errors.py`, `commands.py` | 840 | 오류 봉투, 미들웨어 순서, 명령 삽입·장폴링, SPA 마운트 | — |
+| W2-21 | 일정 핵심 | `scheduler/plan.py`, `runner.py`, `clock_driver.py` | 780 | 12.1절 계획, 가드·단일 비행·슬롯당 1회, 지각 정책 | — |
+| W2-22 | API 핵심 | `api/app.py`, `server.py`, `deps.py`, `errors.py`, `commands.py` | 900 | 오류 봉투, 미들웨어 순서, 명령 삽입·장폴링, SPA 마운트 | `app.py`의 미들웨어 3개 / 나머지 |
 | W2-23 | API 인증·스트림 | `api/auth.py`, `routes_auth.py`, `sse.py` | 970 | 13.3절 인증 전부, 13.4절 프로토콜(공유 픽스처) | `sse.py` |
 | W2-24 | 웹: 개요·시장 | (`web/src/` 기준, 아래 네 행도 같다) `features/overview/**`, `features/market/**` | 800 | 화면별 13.5절 데이터, `stubApi` 테스트 | 기능 폴더 |
 | W2-25 | 웹: 포지션·주문 | `features/positions/**`, `features/orders/**` | 1,250 | 사슬 표시, 취소·청산·해소 명령 | 기능 폴더 |
@@ -2634,17 +2653,19 @@ kiwoom-agent api openapi --out web/openapi.json | --check
 | W2-27 | 웹: 리스크·승인 | `features/risk/**`, `features/approvals/**` | 1,050 | 상태 명령의 비대칭 확인, 설정 편집기, 승인 트레이 | 기능 폴더 |
 | W2-28 | 웹: 시스템·활동 | `features/system/**`, `features/activity/**` | 1,250 | 상태·일정·대사·와이어 가정·이벤트 흐름 | 기능 폴더 |
 
+웨이브 2 안의 순서: **W2-08 → W2-09**. W2-09는 W2-08의 구체 함수(프롬프트 조립, 응답 스키마와 검사, 가격, 규칙 모델 — `agent.md` 13절의 목록)를 그대로 부르고, 대신할 가짜가 없다. W2-08이 병합되기 전에는 `agent.md`의 시그니처에 맞춰 코드를 쓰고 테스트 실행만 미룬다.
+
 ### W3 — 서비스 (20)
 
 | id | 이름 | 소유 파일 | 규모 | 수용 기준 | 분할 |
 |---|---|---|---|---|---|
-| W3-01 | 브로커 조립·킷 | `broker/kiwoom/rest.py`, `broker/starterkit/facade.py`, `adapter.py` | 950 | `BrokerPort` 전 메서드, 킷 경로는 `BrokerNotSent`를 내지 않음, 가짜 킷 테스트 | `starterkit/` |
+| W3-01 | 브로커 조립·킷 | `broker/kiwoom/rest.py`, `broker/starterkit/facade.py`, `adapter.py` | 950 | `BrokerPort` 전 메서드, `kit.call`로 보낸 주문은 `BrokerNotSent`를 내지 않음, 수준 B의 서버 증명(6.6절), 가짜 킷 테스트 | `starterkit/` |
 | W3-02 | 시뮬 파사드 | `sim/core.py`, `rest_handlers.py` | 980 | TR 처리기, 방언 스위치, 일지 기록 | `rest_handlers.py` → `core.py`(이 순서로) |
-| W3-03 | 시뮬 WS·시나리오 | `sim/ws_hub.py`, `sim/scenarios/*.toml`(`demo_day.toml` 제외) | 450 | LOGIN·등록·푸시·PING, `normal_day`와 결함 시나리오 | — |
-| W3-04 | 시세 서비스 | `marketdata/service.py`, `status.py`, `bars.py`, `universe.py` | 1,000 | 신선도, `ensure_quote`, 감시 계획(상한·우선순위), VI 보류, 1분봉 | `bars.py`, `universe.py` |
+| W3-03 | 시뮬 WS·시나리오 | `sim/ws_hub.py`, `sim/scenarios/*.toml`(`demo_day.toml` 제외) | 480(+ TOML 약 260) | LOGIN·등록·푸시·PING, `normal_day`와 결함 시나리오 | — |
+| W3-04 | 시세 서비스 | `marketdata/service.py`, `status.py`, `bars.py`, `universe.py` | 1,120 | 신선도, `ensure_quote`, 감시 계획(상한·우선순위), VI 보류, 1분봉 | `bars.py`, `universe.py` |
 | W3-05 | 계좌·대사 | `portfolio/poller.py`, `reconciler.py` | 800 | 7.3절 전부, 차이 분류 표 | — |
 | W3-06 | 리스크 게이트 | `risk/manager.py`, `rules_buy.py`, `counters.py` | 900 | 10.1절 B00~B60 순서·기본값, 단락 없음, 카나리 | `rules_buy.py` |
-| W3-07 | 제어: 상태 | `control/trading_state.py`, `runtime_settings.py`, `system_guard.py` | 750 | 8.3절 전이, 허용 행렬, 자동 해제, 설정 명세 | — |
+| W3-07 | 제어: 상태 | `control/trading_state.py`, `runtime_settings.py`, `system_guard.py` | 800 | 8.3절 전이, 허용 행렬, 자동 해제, 설정 명세 | — |
 | W3-08 | 제어: 명령 | `control/dispatcher.py`, `handlers.py` | 900 | 6.8절 21종, 제한 모드, 만료·중단, AuditWatcher | `dispatcher.py` / `handlers.py` |
 | W3-09 | 실행: 제출 | `execution/intents.py`, `order_manager.py` | 900 | 7.1절 1~8단계, 결과 분류 표, 선기록 2회 | `intents.py` |
 | W3-10 | 실행: 취소·체결 | `execution/cancels.py`, `fills.py` | 1,000 | 취소 흐름·재호가·일괄 취소, 누적 식별 체결 | `fills.py` → `cancels.py`(이 순서로) |
@@ -2654,26 +2675,28 @@ kiwoom-agent api openapi --out web/openapi.json | --check
 | W3-14 | 에이전트 컨텍스트 | `agent/snapshot.py`, `gate.py` | 550 | G1~G10, 스냅샷 저장, REST 0건 | — |
 | W3-15 | 에이전트 그래프 | `agent/graph.py`, `runtime.py`, `cycle.py` | 950 | 11.3절 노드·간선, 11.5절 멱등 지점, 인터럽트·재개 | `cycle.py` |
 | W3-16 | 리포팅 A | `reporting/outcomes.py`, `metrics.py`, `report.py`, `calibration.py` | 800 | 결과 라벨, 일일 리포트 블록, 수수료 보정 | — |
-| W3-17 | 리포팅 B | `reporting/export.py`, `invariants.py` | 650 | Markdown + CSV 묶음, 원장 불변식(I2, I3, I7, I8, I10, I11, I12, I14) | — |
+| W3-17 | 리포팅 B | `reporting/export.py`, `invariants.py` | 720 | Markdown + CSV 묶음, 원장 불변식(I2, I3, I7, I8, I10, I11, I12, I14) | — |
 | W3-18 | 일정 작업 | `scheduler/jobs.py`, `aps_driver.py` | 700 | 12.1절 10개 작업, 미래 시각만 등록, 부팅 따라잡기 | — |
-| W3-19 | API 경로 A | `api/routes_trading.py`, `routes_agent.py` | 800 | 13.2절 해당 그룹, 명령 경로의 `expect` | — |
-| W3-20 | API 경로 B | `api/routes_market.py`, `routes_control.py`, `routes_system.py` | 900 | 13.2절 해당 그룹, `allowed_actions` | 파일별 |
+| W3-19 | API 경로 A | `api/routes_trading.py`, `routes_agent.py` | 800 | 13.2절 해당 그룹, 명령 경로의 `expect` | 파일별 |
+| W3-20 | API 경로 B | `api/routes_market.py`, `routes_control.py`, `routes_system.py` | 950 | 13.2절 해당 그룹, `allowed_actions` | 파일별 |
+
+웨이브 3 안의 순서: **W3-14 → W3-15**. W3-15는 W3-14의 `ContextBuilder`와 `pre_gate`·`evaluate_gate`를 그대로 부르고(`agent.md` 13절), 대신할 가짜가 없다. W3-14가 병합되기 전에는 `agent.md`의 시그니처에 맞춰 코드를 쓰고 테스트 실행만 미룬다.
 
 ### W4 — 조립 (5)
 
-조립 웨이브만은 안에 순서가 있다: W4-01 → W4-02 → (W4-03, W4-04 병행) → W4-05. `app/lifecycle.py`와 `app/simday.py`가 `build_trader_app`의 실제 구현을 필요로 하기 때문이다.
+조립 웨이브의 순서: **W4-01 → W4-02 → (W4-03, W4-04 코드 병행) → W4-03 수용 → W4-04 수용 → W4-05**. `app/lifecycle.py`와 `app/simday.py`가 `build_trader_app`의 실제 구현을 필요로 하고, W4-04의 수용은 W4-03의 `app/cli.py`로 `sim day`와 `export`를 돌리기 때문이다. W4-04의 `testkit/ledger_views.py`와 `testkit/invariants.py`는 W4-01을 기다리지 않고 끝낼 수 있다.
 
 | id | 이름 | 소유 파일 | 규모 | 수용 기준 |
 |---|---|---|---|---|
-| W4-01 | 조립 루트 | `app/trader.py`, `api_main.py`, `healthcheck.py` | 830 | 포트 배선, 덮어쓰기(시계·전송·모델), 실거래 관문 |
+| W4-01 | 조립 루트 | `app/trader.py`, `api_main.py`, `healthcheck.py` | 880 | 포트 배선, 덮어쓰기(시계·전송·모델), 실거래 관문 |
 | W4-02 | 수명주기 | `app/lifecycle.py` | 700 | 7.7.1절 단계, 7.7.3절 순서·예산·종료 코드 |
-| W4-03 | CLI·탐침 | `app/cli.py`, `doctor.py` | 1,000(분할: `doctor.py`) | 14.6절 명령, 탐침 P1~P10, 캡처 가림 |
-| W4-04 | 가상 하루 | `app/simday.py`, `testkit/harness.py`, `ledger_views.py`, `invariants.py` | 1,200(분할: `ledger_views.py` + `invariants.py` / `simday.py` + `harness.py`) | `sim day`가 `normal_day`를 완주, `DayReport`, I1~I14 |
-| W4-05 | 배포 | `compose.yaml`, `deploy/**` | — | 15절 서비스, `docker compose config` 통과, `demo` 프로필 healthy(`DEMO_SCENARIO=normal_day`로 확인. `demo_day`는 W5-05) |
+| W4-03 | CLI·탐침 | `app/cli.py`, `doctor.py` | 1,000(분할: `doctor.py`) | 14.6절 명령, 탐침 P1~P12(P11은 자동화하지 않고 안내만 한다), 캡처 가림 |
+| W4-04 | 가상 하루 | `app/simday.py`, `testkit/harness.py`, `ledger_views.py`, `invariants.py` | 1,200(분할: `ledger_views.py` + `invariants.py` / `simday.py` + `harness.py`) | `sim day`가 `normal_day`를 완주, `DayReport`, I1~I14, 시나리오의 `[[operator]]`·`[[llm]]` 재생 |
+| W4-05 | 배포 | `compose.yaml`, `deploy/**` | 1,150(분할: `compose.yaml` + `Dockerfile` + 덮어쓰기 파일 + `build.sh` → 검사 도구와 환경 예시, 이 순서로) | 15절 서비스, `docker compose config` 통과, `demo` 프로필 healthy(`DEMO_SCENARIO=normal_day`로 확인. `demo_day`는 W5-05) |
 
 ### W5 — 검증 (5)
 
-W5-01~W5-04는 병행하고 W5-05가 마지막이다. 검증 패키지가 찾은 결함은 그 파일의 주인 패키지가 고친다(검증 패키지는 `src/`를 고치지 않는다).
+W5-01~W5-04는 병행하고 W5-05가 마지막이다. W5-05의 안은 (a) → (b) 순서다: (a)는 W2-22·W2-23·W3-03·W3-19·W3-20·W4-03·W4-04가, (b)는 (a)와 W4-05가 있어야 한다. 노트도 따로 쓴다(`docs/modules/W5-05a.md`, `docs/modules/W5-05b.md`). 검증 패키지가 찾은 결함은 그 파일의 주인 패키지가 고친다(검증 패키지는 `src/`를 고치지 않는다).
 
 | id | 이름 | 소유 파일 | 수용 기준 |
 |---|---|---|---|
@@ -2681,7 +2704,7 @@ W5-01~W5-04는 병행하고 W5-05가 마지막이다. 검증 패키지가 찾은
 | W5-02 | e2e A | `tests/e2e/test_s01…s07*.py` | S01~S07 |
 | W5-03 | e2e B | `tests/e2e/test_s08…s14*.py` | S08~S14 |
 | W5-04 | e2e C | `tests/e2e/test_s15…s20*.py` | S15~S20 |
-| W5-05 | 릴리스 | `web/e2e/**`, `sim/scenarios/demo_day.toml`, 컨테이너 검증 스크립트(`scripts/verify_release.sh`) | 실제 스택 웹 스모크, 이미지·`demo` 프로필, SIGTERM 종료 코드 0, `export` 묶음 |
+| W5-05 | 릴리스 | (a) `sim/scenarios/demo_day.toml`, `web/e2e/**` → (b) 컨테이너 검증 스크립트(`scripts/verify_release.sh`) | 실제 스택 웹 스모크, 이미지·`demo` 프로필, SIGTERM 종료 코드 0, `export` 묶음 |
 
 ---
 

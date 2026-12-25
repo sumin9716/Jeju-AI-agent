@@ -7,7 +7,7 @@
 from typing import Final
 
 # docs/ARCHITECTURE.md 머리말의 계약 버전과 1:1.
-CONTRACT_VERSION: Final = "1.1.0"
+CONTRACT_VERSION: Final = "1.2.0"
 
 # 원장(ledger.sqlite3) 스키마 버전. 다르면 SchemaMismatchError로 시작을 거부한다.
 SCHEMA_VERSION: Final = 1

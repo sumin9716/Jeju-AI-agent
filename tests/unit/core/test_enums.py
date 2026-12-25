@@ -131,6 +131,7 @@ SNAPSHOT: dict[str, str] = {
     "OrderReason": (
         "LIMITER_TIMEOUT=limiter_timeout RESEND_EXHAUSTED=resend_exhausted "
         "KILL_BEFORE_SEND=kill_before_send SHUTDOWN_BEFORE_SEND=shutdown_before_send "
+        "MARKET_BEFORE_SEND=market_before_send "
         "RECOVERY_NOT_SENT=recovery_not_sent RECOVERY_UNKNOWN=recovery_unknown "
         "SHUTDOWN_INFLIGHT=shutdown_inflight AMBIGUOUS=ambiguous "
         "RATE_LIMITED_REFUSAL=rate_limited_refusal TRIPWIRE=tripwire "

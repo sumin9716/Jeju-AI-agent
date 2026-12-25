@@ -1,18 +1,18 @@
 # agent.md — LLM 어댑터, 에이전트 사이클, 승인 (상세 설계)
 
-대상: `llm/`, `agent/`, `approval/` 패키지와 결과 라벨의 정의. 기준 문서는 `docs/ARCHITECTURE.md`(이하 "아키텍처")와 `src/kiwoom_agent/core`(이하 "core")이며, 이 문서는 둘이 열어 둔 것만 정한다. 둘과 어긋나면 둘이 이긴다. `CR-AG-nn` 표시가 붙은 문장은 14절의 계약 변경 요청이 받아들여졌다고 보고 쓴 것이다.
+대상: `llm/`, `agent/`, `approval/` 패키지와 결과 라벨의 정의. 기준 문서는 `docs/ARCHITECTURE.md`(이하 "아키텍처")와 `src/kiwoom_agent/core`(이하 "core")이며, 이 문서는 둘이 열어 둔 것만 정한다. 둘과 어긋나면 둘이 이긴다. core 계약 1.2.0에 맞췄다. 열린 계약 변경 요청은 없고, 남은 한계는 14절에 있다.
 
 ## 0. 읽기 안내
 
 | 패키지 | 소유 파일 (`src/kiwoom_agent/`) | 이 문서에서 읽을 절 | 아키텍처 | core |
 |---|---|---|---|---|
-| W2-08 LLM 순수 | `llm/schema_lint.py`, `llm/prompts.py`, `llm/pricing.py`, `llm/rules_model.py` | 2, 3, 12.1, 13, 14(CR-AG-01), 15(A-TST-2) | 4.3, 4.4, 5.2, 5.9, 11.1, 11.6, 11.7 | `models_agent`(전부), `about`, `money`, `enums`(Llm·Decision·Evidence 계열), `ports_services.DecisionModel`·`PromptPort`, `models_market`(`SessionInstants`, `ActiveRates`, `Instrument`, `WatchlistEntry`), `settings`(`LLM_*`, `RISK_*`, `AGENT_*`) |
-| W2-09 LLM 어댑터 | `llm/anthropic_model.py`, `llm/openai_compat.py`, `llm/kit_model.py`, `llm/factory.py` | 2, 3.2.1, 3.3, 3.4.1, 4, 11, 12.2, 13, 14(CR-AG-03·04), 15(A-OPS-3, A-SIM-1, A-TST-*), 부록 L | 4.3, 5.4, 5.5, 5.7, 5.10, 6.6, 11.6, 11.7, 16(F25~F29) | `ports_services.DecisionModel`, `models_agent`(`CycleRequest`, `ModelCall`, `DecisionOutcome`, `CycleDecision`), `clock`, `ports_repos`(`DatabasePort`, `Tx`, `KvRepo`, `KV_LLM_BREAKER`), `events`(`ModelFallback`, `NewEvent`), `settings`(`LLM_*`, `KIT_*`), `errors.ConfigError` |
+| W2-08 LLM 순수 | `llm/schema_lint.py`, `llm/prompts.py`, `llm/pricing.py`, `llm/rules_model.py` | 2, 3, 12.1, 13, 15(A-TST-2) | 4.3, 4.4, 5.2, 5.9, 11.1, 11.6, 11.7 | `models_agent`(전부), `about`, `money`, `enums`(Llm·Decision·Evidence 계열), `ports_services.DecisionModel`·`PromptPort`, `models_market`(`SessionInstants`, `ActiveRates`, `Instrument`, `WatchlistEntry`), `settings`(`LLM_*`, `RISK_*`, `AGENT_*`) |
+| W2-09 LLM 어댑터 | `llm/anthropic_model.py`, `llm/openai_compat.py`, `llm/kit_model.py`, `llm/factory.py` | 2, 3.2.1, 3.3, 3.4.1, 4, 11, 12.2, 13, 14, 15(A-OPS-3, A-OPS-5, A-SIM-1, A-TST-*), 부록 L | 4.3, 5.1, 5.4, 5.5, 5.7, 5.10, 6.6, 11.6, 11.7, 16(F25~F29) | `ports_services.DecisionModel`, `models_agent`(`CycleRequest`, `ModelCall`, `DecisionOutcome`, `CycleDecision`), `clock`, `ports_repos`(`DatabasePort`, `Tx`, `KvRepo`, `KV_LLM_BREAKER`), `events`(`ModelFallback`, `NewEvent`), `settings`(`LLM_*`, `KIT_*`), `errors.ConfigError` |
 | W2-19 에이전트 피처 | `agent/features.py`, `agent/screen.py` | 2.3, 2.5, 5, 12.3, 13 | 5.1, 5.2, 11.2(컨텍스트 문단) | `models_agent`(`FeatureRow`, `ExcludedRow`), `models_market`(`Quote`, `BookTop`, `Bar`, `Instrument`, `SymbolStatus`, `CostEstimate`), `money`, `enums`(`Trend`, `MarketView`, `WatchRole`, `BarInterval`) |
-| W2-20 에이전트 검증 | `agent/validator.py`, `agent/drafts.py` | 2.2, 2.5, 6, 12.4, 13, 14(CR-AG-02) | 8.1, 10.2, 11.1, 11.6(검증기 표) | `models_agent`(`CycleDecision`, `CycleContext`, `DecisionOutcome`, `DecisionRecord`, `DecisionItem`, 범위 상수, `wire_pct`), `models_trading.IntentDraft`, `ids`, `money`, `enums` |
+| W2-20 에이전트 검증 | `agent/validator.py`, `agent/drafts.py` | 2.2, 2.5, 6, 12.4, 13, 14, 15(A-RISK-3) | 8.1, 10.2, 11.1, 11.6(검증기 표) | `models_agent`(`CycleDecision`, `CycleContext`, `DecisionOutcome`, `DecisionRecord`, `DecisionItem`, 범위 상수, `wire_pct`), `model`(`JsonPlain`, `JsonObject`), `models_trading.IntentDraft`, `ports_services.ProtectiveStopsPort`(`tighten`의 부호 규칙), `ids`, `money`, `enums` |
 | W3-13 승인 | `approval/service.py` | 2.1, 7, 11, 12.5, 13, 15(A-EXE-*, A-OPS-2·3·4, A-NTF-1) | 5.7, 5.8, 7.4(10~14단계), 8.1, 8.5, 11.8, 12.2 | `ports_services`(`ApprovalPort`, `IntentSink`, `RunControlPort`, `EventPublisher`, `EventBus`), `ports_repos`(`DatabasePort`, `Tx`, `ApprovalRepo`, `IntentRepo`, `AgentRunRepo`), `transitions`(`APPROVAL_TRANSITIONS`, `INTENT_TRANSITIONS`, `apply`), `events`(`ApprovalDecided`, `ApprovalExpired`, `IntentUpdated`), `models_agent.ApprovalRequest`, `errors`(`NotFound`, `StaleStateError`) |
-| W3-14 에이전트 컨텍스트 | `agent/snapshot.py`, `agent/gate.py` | 2, 3.2.4(무엇이 렌더되는지), 5(부르는 함수), 8, 12.6, 13, 14(CR-AG-01), 15(A-RISK-*, A-MD-*, A-OPS-1) | 5.1, 7.4(2~5단계), 10.1(B02·B04·B08·B09), 11.2 | `ports_services`(`MarketDataPort`, `RiskPort`, `CostPort`, `MarketCalendarPort`, `TradingStatePort`, `PromptPort`), `ports_repos`(`AgentRunRepo`, `ReferenceRepo`, `PositionRepo`, `IntentRepo`, `LlmCallRepo`, `KvRepo`, `KV_LLM_BREAKER`), `models_agent`(컨텍스트 계열), `models_trading`(`RiskView`, `SymbolView`, `RiskCounters`), `ids`, `timeutil` |
-| W3-15 에이전트 그래프 | `agent/graph.py`, `agent/runtime.py`, `agent/cycle.py` | 2, 6(부르는 함수), 8(부르는 함수), 9, 11, 12.7, 13, 14(CR-AG-01·05), 15(A-OPS-*, A-STO-*, A-EXE-*, A-RISK-3), 부록 L | 5.7, 5.8, 7.4, 7.7.1(5·8단계), 7.7.3(T2), 8.6, 11.3~11.5, 16(F30~F34) | `ports_services`(`CyclePort`, `RunControlPort`, `DecisionModel`, `IntentSink`, `OrderExecutionPort`, `ProtectiveStopsPort`, `ApprovalPort`, `PromptPort`, `PortfolioPort`, `TradingStatePort`, `MarketCalendarPort`, `EventPublisher`, `EventBus`), `ports_repos`(`DatabasePort`, `Tx`, `AgentRunRepo`, `LlmCallRepo`, `IntentRepo`, `ApprovalRepo`), `transitions`(`RUN_TRANSITIONS`, `UNCLAIMED_INTENT_STATES`), `events`(`RunStarted`, `RunFinished`, `DecisionRecorded`), `ids`, `clock`, `models_agent`(`AgentRun`, `AgentRunPatch`, `CycleRequest`) |
+| W3-14 에이전트 컨텍스트 | `agent/snapshot.py`, `agent/gate.py` | 2, 3.2.4(무엇이 렌더되는지), 5(부르는 함수), 8, 12.6, 13, 14, 15(A-RISK-*, A-MD-*, A-OPS-1) | 5.1, 7.4(2~5단계), 10.1(B02·B04·B08·B09), 11.2 | `ports_services`(`MarketDataPort`, `RiskPort`, `CostPort`, `MarketCalendarPort`, `TradingStatePort`, `PromptPort`), `ports_repos`(`AgentRunRepo`, `ReferenceRepo`, `PositionRepo`, `IntentRepo`, `LlmCallRepo`, `KvRepo`, `KV_LLM_BREAKER`), `models_agent`(컨텍스트 계열), `models_trading`(`RiskView`, `SymbolView`, `RiskCounters`), `ids`, `timeutil` |
+| W3-15 에이전트 그래프 | `agent/graph.py`, `agent/runtime.py`, `agent/cycle.py` | 2, 6(부르는 함수), 8(부르는 함수), 9, 11, 12.7, 13, 14, 15(A-OPS-*, A-STO-*, A-EXE-*, A-RISK-3, A-TST-*), 부록 L | 5.7, 5.8, 7.4, 7.7.1(5·8단계), 7.7.3(T2), 8.6, 11.3~11.5, 16(F30~F34) | `ports_services`(`CyclePort`, `RunControlPort`, `DecisionModel`, `IntentSink`, `OrderExecutionPort`, `ProtectiveStopsPort`, `ApprovalPort`, `PromptPort`, `PortfolioPort`, `TradingStatePort`, `MarketCalendarPort`, `EventPublisher`, `EventBus`), `ports_repos`(`DatabasePort`, `Tx`, `AgentRunRepo`, `LlmCallRepo`, `IntentRepo`, `ApprovalRepo`), `transitions`(`RUN_TRANSITIONS`, `UNCLAIMED_INTENT_STATES`), `events`(`RunStarted`, `RunFinished`, `DecisionRecorded`), `ids`, `clock`, `models_agent`(`AgentRun`, `AgentRunPatch`, `CycleRequest`) |
 | (W3-16 리포팅 A의 `reporting/outcomes.py`) | 소유는 notify_reporting.md | 10 | — | `models_agent.OutcomeLabel`, `enums.OutcomeHorizon` |
 
 ## 1. 범위
@@ -38,12 +38,12 @@ v1에 없는 것(아키텍처 18.3절): 장전 계획·회고 그래프, 교훈 
 
 | 필요한 것 | 받는 쪽이 보는 타입 | 구현 / 공급자 |
 |---|---|---|
-| 프롬프트 렌더링(user 메시지, 일일 블록, 프롬프트 버전 행) | `PromptPort` (**CR-AG-01**) | `llm.prompts.PromptKit()` (W2-08, 상태 없음) |
+| 프롬프트 렌더링(user 메시지, 일일 블록, 프롬프트 버전 행) | `PromptPort` | `llm.prompts.PromptKit()` (W2-08, 상태 없음) |
 | 판단 모델 둘(주 모델, 규칙 모델) | `DecisionModel \| None`, `DecisionModel` | `llm.factory.build_model_set(...)`의 `ModelSet.llm`, `ModelSet.rules` (4.5절) |
 | 현재 유효 설정(런타임 덮어쓰기 포함) | `SettingsFn = Callable[[], TraderSettings]` (각 모듈에 `type SettingsFn = ...`로 선언) | `control.runtime_settings.RuntimeSettingsService.effective`(15절 가정 A-OPS-1). 호출할 때마다 최신 값을 받는다. 값을 오래 쥐지 않는다 |
 | 그래프 깨우기 | `RunControlPort` | `agent.runtime.RunRegistry` |
 | 승인 수·깨움 | `ApprovalPort` | `approval.service.ApprovalService` |
-| 가상 시계에서 실제 LLM을 부를 때의 시간 멈춤 | `HoldFn = Callable[[], AbstractAsyncContextManager[None]] \| None` | 프로덕션 `None`. `sim day`만 `VirtualClock.hold`를 묶는다(가정 A-SIM-1) |
+| 가상 시계에서 실제 LLM을 부를 때의 시간 멈춤 | `HoldFn = Callable[[], AbstractAsyncContextManager[None]] \| None` | v1에서는 언제나 `None`이다. `TraderOverrides.hold`(`ops.md` 8.1절)를 채우는 명령이 없다: `sim day --llm`이 받는 값은 `rules`와 `fake`뿐이다(아키텍처 14.6절). 인자는 아키텍처 7.8절 11번을 나중에 구현할 자리로 남긴다(14절, 가정 A-SIM-1) |
 
 `ApprovalService`와 `RunRegistry`는 서로의 포트가 필요하다. 조립 순서: `ApprovalService(...)` 생성 → `RunRegistry(deps=AgentDeps(approvals=approval, ...))` 생성 → `approval.attach(run_control=registry)` → 수명주기 13단계에서 스위퍼 시작.
 
@@ -51,7 +51,7 @@ v1에 없는 것(아키텍처 18.3절): 장전 계획·회고 그래프, 교훈 
 
 | 이름 | 값 |
 |---|---|
-| `DecisionModel.name` | `anthropic:{LLM_MODEL}`, `openai_compat:{LLM_MODEL}`, `kit:{callable의 __qualname__}`, `rules:v1`. 차단기 래퍼는 감싼 모델의 이름을 그대로 낸다 |
+| `DecisionModel.name` | `anthropic:{LLM_MODEL}`, `openai_compat:{LLM_MODEL}`, `kit:{callable의 __qualname__}`(그 이름이 없는 객체면 타입의 `__qualname__`), `rules:v1`. 차단기 래퍼는 감싼 모델의 이름을 그대로 낸다 |
 | `ModelCall.provider` | `anthropic`, `openai_compat`, `kit` (규칙 모델은 `ModelCall`을 만들지 않는다) |
 | `ModelCall.prompt_version` | 어댑터는 `about.PROMPT_VERSION`을 넣는다. `decide` 노드가 저장 직전에 `PromptPort.system_version(day_block, now).version`으로 **바꿔 쓴다**(9.2절). 그 행의 `text`가 그 호출에 실제로 보낸 system 블록 1+2 전문이다 |
 | `ModelCall.schema_version` | `about.DECISION_SCHEMA_VERSION` |
@@ -83,7 +83,7 @@ v1에 없는 것(아키텍처 18.3절): 장전 계획·회고 그래프, 교훈 
 
 ### 2.4 차단기 상태 (`kv` 키 `KV_LLM_BREAKER`)
 
-작성자는 `llm/factory.py`의 차단기 래퍼 하나, 읽는 쪽은 `agent/gate.py`(G5)와 api(`/api/system/status`)다(**CR-AG-04**: `DecisionModel` docstring의 "원장에 손대지 않는다"에 이 한 가지 예외를 적는다).
+작성자는 `llm/factory.py`의 차단기 래퍼 하나, 읽는 쪽은 `agent/gate.py`(G5)와 api(`/api/system/status`)다. 모델은 원장에 손대지 않는다는 규칙의 유일한 예외이고, `DecisionModel.decide_cycle`의 독스트링이 이것을 허용한다.
 
 ```json
 {"v": 1, "model": "anthropic:claude-opus-5-6", "streak": 0,
@@ -109,7 +109,7 @@ v1에 없는 것(아키텍처 18.3절): 장전 계획·회고 그래프, 교훈 
 
 | 읽는 곳 | 설정(기본값) |
 |---|---|
-| `llm/` 어댑터·팩토리 | `LLM_PROVIDER`(anthropic), `LLM_MODEL`(claude-opus-5-6), `LLM_API_KEY`(없음, 별칭 `ANTHROPIC_API_KEY`), `LLM_BASE_URL`(없음), `LLM_DEADLINE_S`(45), `LLM_MAX_TOKENS`(16000), `LLM_EFFORT`(medium), `LLM_CACHE_TTL`(1시간), `LLM_FALLBACKS`(default), `LLM_JSON_MODE`(json_schema), `LLM_RETRY_MIN_BUDGET_S`(20), `LLM_FAIL_STREAK`(3), `LLM_BREAKER_COOLDOWN_S`(900), `LLM_PRICE_*_USD_PER_MTOK`(없음), `KIT_AGENT`(없음) |
+| `llm/` 어댑터·팩토리 | `LLM_PROVIDER`(anthropic), `LLM_MODEL`(claude-opus-5-6), `LLM_API_KEY`(없음, 별칭 `ANTHROPIC_API_KEY`), `LLM_BASE_URL`(없음), `LLM_DEADLINE_S`(45), `LLM_MAX_TOKENS`(16000), `LLM_EFFORT`(medium), `LLM_CACHE_TTL`(1시간), `LLM_FALLBACKS`(default), `LLM_JSON_MODE`(json_schema), `LLM_RETRY_MIN_BUDGET_S`(20), `LLM_FAIL_STREAK`(3), `LLM_BREAKER_COOLDOWN_S`(900), `LLM_PRICE_*_USD_PER_MTOK`(없음), `KIT_AGENT`(없음), `KIT_PATH`(`/app/kit`) |
 | `llm/prompts.py`(일일 블록), `llm/rules_model.py` | 3.2.3절 표의 `RISK_*`·`AGENT_*` 값, `RISK_EDGE_COST_MULT`(3.0), `RISK_MAX_HOLD_DAYS`(5) |
 | `agent/gate.py`(값은 `ContextBuilder`가 `GateInput`에 담는다) | `LLM_MODE`(rules), `LLM_DAILY_BUDGET_USD`(5.00), `LLM_FALLBACK_ALLOW_ENTRIES`(false), `AGENT_UNIVERSE_MIN_SIZE`(10), `AGENT_CONTEXT_MAX_STALE_FRAC`(0.3), `AGENT_GATE_MAX_SKIP_MIN`(45), `AGENT_GATE_HOLDING_MOVE_PCT`(1.0), `AGENT_GATE_STOP_NEAR_PCT`(1.0), `RISK_MAX_ACCOUNT_AGE_S`(90), `RISK_MAX_POSITIONS`(5) |
 | `agent/snapshot.py` | `AGENT_SHORTLIST_SIZE`(12), `AGENT_MAX_HOLDINGS_SHOWN`(10), `AGENT_REGIME_PROXIES`(069500, 229200), `RISK_MAX_ENTRIES_PER_DAY`(3), `RISK_MAX_ENTRIES_PER_CYCLE`(1), `RISK_DAILY_LOSS_LIMIT_PCT`(2.0), `RISK_MIN_HOLD_MIN_FOR_AGENT_EXIT`(15), `RISK_SLIPPAGE_EST_BPS`(5), `RISK_MAX_SPREAD_BPS`(30), `RISK_MAX_SPREAD_TICKS`(3), `RISK_MIN_UPPER_LIMIT_DIST_PCT`(8.0), `RISK_MAX_CHASE_PCT`(12.0), `MARKETDATA_DAILY_BACKFILL_BARS`(80), `MARKETDATA_MINUTE_BACKFILL_BARS`(120) |
@@ -180,7 +180,7 @@ class ParseResult(NamedTuple):
 
 def parse_decision(text: str | None, snapshot_token: str, *, strict_json: bool = True) -> ParseResult
 
-class PromptKit:                    # PromptPort 구현(CR-AG-01). 상태 없음. 위 세 함수에 위임
+class PromptKit:                    # PromptPort 구현. 상태 없음. 위 세 함수에 위임
     def render_day_block(self, trade_date, session, settings, rates, watchlist, instruments) -> str
     def render_user(self, context: CycleContext) -> str
     def system_version(self, day_block: str, created_at: datetime) -> PromptVersion
@@ -396,7 +396,7 @@ TASK Decide for snapshot {snapshot_token}. HOLD and no entry are the defaults.
 | user 합계 | 보통 1,200, 최대 약 2,400 | 상한 `USER_TOKEN_CAP` = 3,000 |
 | 출력(생각 포함) | 1,500 ~ 4,000 | `LLM_MAX_TOKENS`(16,000) 안. JSON 본문은 300 ~ 700 |
 
-상한 처리는 `ContextBuilder.finish`가 한다(8.1절 `finish` 4단계): 추정 토큰이 `USER_TOKEN_CAP`(2.3절)을 넘으면 후보를 끝에서 하나씩, 후보가 없으면 `recent`를 오래된 것부터 지우며 다시 렌더한다. 보유 행은 지우지 않는다. 지운 후보는 `excluded`에 `token_cap` 사유로 남는다. 비용 가늠: 호출당 약 0.05 ~ 0.08 USD, 10분 주기 하루 39회면 3 USD 안팎이라 `LLM_DAILY_BUDGET_USD`(5.00) 안이다.
+상한 처리는 `ContextBuilder.finish`가 한다(8.1절 `finish` 4단계): 추정 토큰이 `USER_TOKEN_CAP`(2.3절)을 넘으면 후보를 끝에서 하나씩, 후보가 없으면 `recent`를 오래된 것부터 지우며 다시 렌더한다. 보유 행은 지우지 않는다. 지운 후보는 `excluded`에 `token_cap` 사유로 남는다. 비용 가늠: 호출당 약 0.05 ~ 0.08 USD이고 정상일의 사이클은 35회(09:10부터 14:50까지 10분 간격)이므로, 전부 호출해도 하루에 1.8 ~ 2.8 USD쯤이다(재전송 제외). `LLM_DAILY_BUDGET_USD`(5.00) 안이다.
 
 ### 3.3 `llm/pricing.py`
 
@@ -529,7 +529,7 @@ tp   = max(2.0 × stop, edge_cost_mult × cost_pct)
 | `user_text`, `response_text` | 보낸 user 메시지 전문 / 받은 마지막 텍스트(`RESPONSE_TEXT_MAX`자까지, 없으면 `None`) |
 
 6. 재전송(아키텍처 5.10절): 첫 시도의 상태가 `SCHEMA_FAILED`·`RATE_LIMITED`·`API_ERROR`·`CONNECTION_ERROR` 중 하나이고 남은 시간이 `LLM_RETRY_MIN_BUDGET_S` 이상일 때만 **같은 요청을 한 번** 더 보낸다. 대기(backoff)는 없다. `DecisionOutcome.status`는 마지막 시도의 상태다.
-7. `hold`가 주어지면 네트워크 대기(4번 단계)만 `async with hold():`로 감싼다.
+7. `hold`가 주어지면 네트워크 대기(4번 단계)만 `async with hold():`로 감싼다. v1의 조립은 언제나 `None`을 넘긴다(2.1절).
 
 ### 4.2 `llm/anthropic_model.py`
 
@@ -604,15 +604,21 @@ class OpenAICompatDecisionModel:
 ### 4.4 `llm/kit_model.py`
 
 ```python
-def load_kit_agent(spec: str) -> Callable[[dict[str, object]], object]     # "module:callable". 실패하면 ConfigError
+def load_kit_agent(spec: str, *, kit_path: Path | None = None
+                   ) -> Callable[[dict[str, object]], object]      # spec = "module:callable". 실패하면 ConfigError
 class KitDecisionModel:
     def __init__(self, settings: TraderSettings, clock: Clock,
                  agent: Callable[[dict[str, object]], object], *, hold: HoldFn | None = None) -> None
-    # name = f"kit:{agent.__qualname__}"
+    # name = f"kit:{agent.__qualname__}" (__qualname__이 없는 객체면 type(agent).__qualname__)
 ```
 
+- `load_kit_agent`:
+  1. `spec`을 모듈 이름과 호출체 이름으로 나눈다.
+  2. `kit_path`가 디렉터리이고 `sys.path`에 없으면 **끝에** 한 번 더한다. 앞에 넣으면 킷의 파일이 표준 라이브러리나 우리 패키지를 가릴 수 있다. `broker.md` 8.5절 `load_kit`과 같은 규칙인데, `llm`은 `broker`를 import하지 못하므로 여기에 다시 쓴다. 우리 클라이언트에 킷의 에이전트만 꽂는 구성(아키텍처 6.6절 수준 A)에서는 `load_kit`이 불리지 않아서, 이 함수가 `KIT_PATH`를 더하는 유일한 곳이다.
+  3. `importlib.import_module(모듈)` → `getattr(…, 이름)`. 얻은 것이 클래스면 인자 없이 한 번 만들어 그 객체를 쓴다.
+  4. 실패는 모두 `ConfigError(problems=("KIT_AGENT: {사유}",))`이고 trader는 종료 코드 78로 끝난다. 사유는 `module:callable 꼴이 아니다`, `호출할 수 없다`, 또는 예외의 타입 이름이다(`ModuleNotFoundError`면 없는 모듈의 이름 `exc.name`을 붙인다. 킷이 없는 것과 킷이 쓰는 라이브러리가 없는 것을 가를 수 있어야 한다). 예외의 글은 싣지 않는다(비밀이 섞일 수 있다).
 - 킷에 넘기는 `context` dict: `request.context.model_dump(mode="json")`에 `"user_text"`(렌더된 user 메시지)와 `"day_block"`을 더한 것.
-- 실행: 코루틴 함수(`inspect.iscoroutinefunction`)면 그대로 await한다. 동기 함수면 `asyncio.get_running_loop().run_in_executor(None, agent, context)`로 돌린다(**CR-AG-03**. 기본 executor를 쓰므로 가상 루프가 이 작업을 추적한다. executor를 직접 만들지 않는다). 둘 다 `clock.wait_for(..., request.deadline_s)`. 기한을 넘긴 동기 호출은 스레드에서 계속 돌 수 있으므로, 그 퓨처가 끝날 때까지 다음 `decide_cycle`은 호출 없이 `TIMEOUT`(`error="kit_busy"`)을 돌려준다(동시에 도는 킷 호출은 언제나 하나). `aclose()`는 아무것도 기다리지 않는다.
+- 실행: 코루틴 함수(`inspect.iscoroutinefunction`으로 `agent`와 `type(agent).__call__`을 본다)면 그대로 await한다. 동기 함수면 `asyncio.get_running_loop().run_in_executor(None, agent, context)`로 돌린다(아키텍처 5.1절이 이 파일에 허용한 한 곳이다. 기본 executor를 쓰므로 가상 루프가 이 작업을 추적한다. executor를 직접 만들지 않는다). 동기 함수가 awaitable을 돌려주면 루프에서 이어 await한다. 전체를 `clock.wait_for(..., request.deadline_s)`로 묶는다. 기한을 넘긴 동기 호출은 스레드에서 계속 돌 수 있으므로, 그 퓨처가 끝날 때까지 다음 `decide_cycle`은 호출 없이 `TIMEOUT`(`error="kit_busy"`)을 돌려준다(동시에 도는 킷 호출은 언제나 하나). 그러려면 `run_in_executor`의 퓨처를 객체가 쥐고 `asyncio.shield(퓨처)`를 기다려야 한다. 퓨처를 바로 기다리면 기한이 그것을 취소해, 스레드가 아직 도는데도 `done()`이 참이 된다. 늦게 온 결과와 예외는 읽고 버린다. `aclose()`는 아무것도 기다리지 않는다.
 - 출력 해석(아키텍처 6.6절의 표를 구현한다):
   1. `str`이면 JSON으로 읽는다(실패 → `INVALID_OUTPUT`). `model_dump()`가 있으면 그 결과, 그 밖의 객체는 `vars(obj)`. dict가 아니면 `INVALID_OUTPUT`.
   2. dict에 `holdings`와 `entries`가 둘 다 있으면 우리 스키마로 보고 `parse_decision`과 같은 검증을 한다(단 `snapshot_id`가 없으면 `request.snapshot_token`을 넣는다).
@@ -642,7 +648,7 @@ class BreakerDecisionModel:            # DecisionModel. name은 inner.name
                  db: DatabasePort, kv: KvRepo, events: EventPublisher) -> None
 ```
 
-`build_model_set`: (1) `schema_lint.assert_decision_schema()`; (2) `rules = RulesDecisionModel(settings)`; (3) 안쪽 모델 = `override`가 있으면 그것(가상 하루·e2e의 `ScriptedDecisionModel`도 차단기를 쓴다), 없으면 `LLM_PROVIDER`별로 `anthropic`(키가 있을 때) / `openai_compat`(`llm_base_url`이 있을 때) / `kit`(`kit_agent`가 있을 때, `load_kit_agent`)를 만들고 조건이 안 되면 `None`; (4) 안쪽 모델이 있으면 `BreakerDecisionModel`로 감싼다. `LLM_MODE`는 보지 않는다(런타임에 바뀌므로 게이트가 본다). 예외는 `ContractError`(스키마)와 `ConfigError`(킷 적재)뿐이다.
+`build_model_set`: (1) `schema_lint.assert_decision_schema()`; (2) `rules = RulesDecisionModel(settings)`; (3) 안쪽 모델 = `override`가 있으면 그것(가상 하루·e2e의 `ScriptedDecisionModel`도 차단기를 쓴다), 없으면 `LLM_PROVIDER`별로 `anthropic`(키가 있을 때) / `openai_compat`(`llm_base_url`이 있을 때) / `kit`(`kit_agent`가 있을 때, `load_kit_agent(settings.kit_agent, kit_path=settings.kit_path)`)를 만들고 조건이 안 되면 `None`; (4) 안쪽 모델이 있으면 `BreakerDecisionModel`로 감싼다. `LLM_MODE`는 보지 않는다(런타임에 바뀌므로 게이트가 본다). 예외는 `ContractError`(스키마)와 `ConfigError`(킷 적재)뿐이다.
 
 차단기(메모리 상태 `streak: int`, `open_until: datetime | None`; 첫 호출 때 `kv`에서 한 번 복원하되 `model`이 다르면 무시):
 
@@ -910,7 +916,7 @@ def clean_text(text: str | None, limit: int = MAX_TEXT_CHARS) -> str | None
 | `stop_loss_pct`, `take_profit_pct`, `expected_move_pct` | `wire_pct()` 뒤 V5 | `None` |
 | `new_stop_loss_pct` | `None` | `TIGHTEN_STOP`일 때만 `wire_pct()` 뒤 V6. 다른 행동이면 모델이 값을 줘도 `None` |
 | `text_ko`, `invalidation_ko` | `thesis_ko`, `invalidation_ko` | `reason_ko`, `None` |
-| `raw` | 항목의 `model_dump(mode="json")`. 유한하지 않은 수는 `repr()` 문자열로 바꾼다 | 같다(암묵 항목은 `None`) |
+| `raw` | 항목의 `model_dump(mode="json")`에서 `float`인 값을 전부 `repr()` 문자열로 바꾼 것(`2.5` → `"2.5"`, `nan` → `"nan"`). core의 `JsonPlain`이 `float`을 거부하므로 그대로 넣으면 `DecisionItem`을 만들지 못한다. 정수·문자열·목록·`null`은 그대로 둔다 | 같다(암묵 항목은 `None`) |
 | `decision_id`, `kind`, `slot` | `ids.decision_id(run_id)`, `ENTRY`, 슬롯 | 같고 `kind`는 `HOLDING` |
 | `result`, `reject_reason`, `evidence`, `intent_id` | 위 표의 등급(`ACCEPTED`·`CLAMPED`·`REJECTED`), 그 사유(없으면 `None`), V10 뒤의 태그, `None`(`make_intents`가 `link_item_intent`로 채운다) | 같다(암묵 항목은 `IMPLICIT`, 태그 없음) |
 
@@ -925,7 +931,7 @@ V2·V3로 버린 항목은 `decision_items`에 행이 없다. 원문은 `llm_cal
 class TightenRequest:
     item_id: str
     position_id: str
-    new_stop_pct: Decimal            # 평균단가 대비 %. 0 이하일 수 있다(CR-AG-02)
+    new_stop_pct: Decimal            # 평균단가 대비 %. 0 이하일 수 있다
     source_key: str                  # ids.tighten_source_key(item_id)
 
 @dataclass(frozen=True, slots=True)
@@ -957,7 +963,7 @@ target       = last_price × (1 − pct_below_last / 100)
 new_stop_pct = quantize_pct((avg_cost − target) / avg_cost × 100)
 ```
 
-수익 중인 포지션에서는 `target`이 평균단가보다 높아 `new_stop_pct`가 음수가 된다(정상 — CR-AG-02). 골든: `last_price=76000`, `avg_cost=72000`, `pct_below_last=1.5` → `target=74860`, `new_stop_pct=-3.9722`. 틱 내림과 최소 변화폭(`STOPS_MIN_TIGHTEN_TICKS`) 판정은 보호 청산 서비스가 한다.
+수익 중인 포지션에서는 `target`이 평균단가보다 높아 `new_stop_pct`가 음수가 된다. 정상이다: 포트의 독스트링이 0 이하를 허용한다. 골든: `last_price=76000`, `avg_cost=72000`, `pct_below_last=1.5` → `target=74860`, `new_stop_pct=-3.9722`. 틱 내림과 최소 변화폭(`STOPS_MIN_TIGHTEN_TICKS`) 판정은 보호 청산 서비스가 한다.
 
 `rationale_ko`가 비어 있으면(`text_ko is None`) `"근거 문장 없음."`을 넣는다(`KoText`는 필수).
 
@@ -982,7 +988,7 @@ class ApprovalService:                  # ApprovalPort 구현
     async def decide(self, approval_id: str, verdict: ApprovalVerdict, actor: str,
                      note: str | None = None) -> ApprovalRequest
     def kick(self) -> None                                    # asyncio.Event.set(). 즉시 반환
-    def subscribe(self, bus: EventBus) -> Subscription        # 조립 때 한 번. 토픽 ("approval", "trading"), name="approval.sweeper", 처리기는 kick()뿐
+    def subscribe(self, bus: EventBus) -> Subscription        # 시작 6단계 AppOps.subscribe_bus에서 한 번. 토픽 ("approval", "trading"), name="approval.sweeper", 처리기는 kick()뿐
     async def expire_due_tx(self, tx: Tx) -> None             # 만료 처리의 트랜잭션 단위 함수(7.2절 1단계의 본문). 시작 5단계가 쓴다
     async def sweep_once(self) -> SweepReport
     async def run_sweeper(self) -> None                       # 장수 루프(수명주기 13단계): 이름 "approval.sweeper", restart=True, essential=False
@@ -1059,7 +1065,7 @@ class ContextBuilder:
 
 `ContextDraft`는 이 파일의 내부 `dataclass`다: `as_of`, `run`, `account`·`market`·`cost` 블록, 슬롯이 없는 보유 행들, `ScreenResult`, `pending`, `recent`, `closed_today`, `entry_slots_left`, 그리고 `gate_input: GateInput`.
 
-**REST 0건 규칙**: 이 클래스가 부르는 `MarketDataPort` 메서드는 `quote`, `book`, `status`, `bars`뿐이다. `ensure_quote`, `ensure_book`, `backfill_bars`, `refresh_*`, `set_watch_plan`은 부르지 않는다. `RiskPort.build_view`, `CostPort`, 저장소는 원장·캐시만 읽는다(가정 A-RISK-2).
+**REST 0건 규칙**: 이 클래스가 부르는 `MarketDataPort` 메서드는 `quote`, `book`, `status`, `bars`뿐이다. `ensure_quote`, `ensure_book`, `backfill_bars`, `refresh_*`, `set_watch_plan`은 부르지 않는다. `RiskPort.build_view`, `CostPort`, 저장소는 원장·캐시만 읽는다(가정 A-RISK-2). 이 규칙은 스냅샷부터 `decide` 노드가 끝날 때까지 이어진다(아키텍처 7.4절 5단계). 새 진입의 시세 확보는 그 뒤에 `IntentSink.propose`가 한다(9.2절 `make_intents` 3단계).
 
 `draft(run)`:
 
@@ -1138,7 +1144,7 @@ class GateResult:
 | `near_protective` | 보유 중 `stop_dist_pct ≤ s.agent_gate_stop_near_pct` 또는 `tp_dist_pct ≤ s.agent_gate_stop_near_pct`인 행이 있다 |
 | `max_skip_min`, `holding_move_pct` | `s.agent_gate_max_skip_min`, `s.agent_gate_holding_move_pct` |
 
-G1~G4는 `run_cycle`이 순서대로 처리한다(9.4절): `pre_gate`가 G1(`llm_mode is OFF` → `llm_mode_off`), G2(`KILLED` → `trading_killed`), G3(`phase is not CONTINUOUS` → `not_in_session`)을, `ensure_fresh`가 G4를 맡는다. `evaluate_gate`:
+G1~G4는 `run_cycle`이 순서대로 처리한다(9.4절): `pre_gate`가 G1(`llm_mode is OFF` → `llm_mode_off`), G2(`KILLED` → `trading_killed`), G3(`phase is not CONTINUOUS` → `not_in_session`)을, `ensure_fresh(0)`이 G4를 맡는다. `evaluate_gate`:
 
 1. **G5** `use_rules = llm_mode is RULES or not llm_present or breaker_open or budget_exhausted`. `model_ok = llm_mode is RULES or (llm_present and not breaker_open and not budget_exhausted) or fallback_allow_entries`. (`LLM_MODE=rules`는 대체가 아니라 주 모델이므로 진입을 줄이지 않는다.)
 2. **G6** 아래 순서로 첫 실패가 `entries_block_reason`이고, 전부 통과하면 `entries_allowed = True`: `model_ok`(`model_fallback`) → `permits_entry`(`trading_state`) → `in_entry_window`(`outside_entry_window`) → `universe_size ≥ universe_min_size`(`universe_too_small`) → `entry_slots_left > 0`(`no_entry_slots`) → `open_positions < max_positions`(`max_positions`) → `health_ok`(`health_gate`) → `cost_ok`(`cost_schedule_missing`).
@@ -1262,7 +1268,7 @@ async def node(state: CycleState, runtime: Runtime[AgentDeps]) -> dict[str, obje
 
 1. `clock.now() >= valid_until`이면 아무것도 만들지 않고 `{"outcome": "STALE"}`.
 2. `stored = await runs.decision(run_id)`, `snapshot = await runs.snapshot(snapshot_id)`, `plan = drafts.plan_drafts(run_id=run_id, context=snapshot.context, items=stored.items, valid_until=valid_until)`.
-3. `results = await sink.propose(plan.drafts)`(초안이 있을 때). 결과마다: `APPROVED` → `intent_ids_ungated`, `AWAITING_APPROVAL` → `intent_ids_gated`, 전부 `submit_results[intent_id] = "proposed:..."`.
+3. `results = await sink.propose(plan.drafts)`(초안이 있을 때). 결과마다: `APPROVED` → `intent_ids_ungated`, `AWAITING_APPROVAL` → `intent_ids_gated`, 전부 `submit_results[intent_id] = "proposed:..."`. 새 진입 초안이 있으면 `propose`가 게이트 전에 현재가와 호가를 한 번 확보한다(아키텍처 7.4절 8단계). REST를 부를 수 있고, 초안들이 기한 `EXEC_SUBMIT_WAIT_S`를 나눠 쓰며, 확보하지 못한 진입은 B12가 거절한다. 그 시간은 이 노드의 기한에 들어가므로 `graph_budget_s`는 그대로다. 이 노드는 시세를 따로 확보하지 않는다.
 4. 한 트랜잭션: 결과마다 `runs.link_item_intent(tx, plan.item_of[intent_id], intent_id)`.
 5. `plan.tightens`마다 `res = await stops.tighten(t.position_id, t.new_stop_pct, t.source_key)` → `submit_results[t.source_key]`.
 6. `plan.skipped`를 `submit_results`에 적는다.
@@ -1308,7 +1314,7 @@ class RunRegistry:                       # RunControlPort 구현. ainvoke를 부
     def enabled(self) -> bool            # 체크포인터가 붙어 있고 드레인 중이 아니다
     async def recover(self) -> tuple[str, ...]     # 8단계 직후: 체크포인트가 없는 WAITING_APPROVAL 실행을 abandon
     async def abandon_running_tx(self, tx: Tx) -> None     # 시작 5단계의 트랜잭션 단위 함수(아래)
-    def subscribe(self, bus: EventBus) -> Subscription     # 토픽 ("trading",), name="agent.runs": to_state가 KILLED면 calls.cancel_all()
+    def subscribe(self, bus: EventBus) -> Subscription     # 시작 6단계 AppOps.subscribe_bus에서 한 번. 토픽 ("trading",), name="agent.runs": to_state가 KILLED면 calls.cancel_all()
     async def launch(self, run_id: str, initial_state: Mapping[str, JsonPlain]) -> RunStatus
     async def resume(self, run_id: str) -> bool
     async def abandon(self, run_id: str, reason: str) -> bool
@@ -1337,11 +1343,11 @@ class RunRegistry:                       # RunControlPort 구현. ainvoke를 부
 |---|---|---|
 | 결과에 `"__interrupt__"`가 있다 | 한 트랜잭션: `cas_status(RUNNING → WAITING_APPROVAL, AgentRunPatch(snapshot_id, decision_id, model_name))`. 그 뒤 `deps.approvals.kick()` | `WAITING_APPROVAL` |
 | 정상 종료 | `finalize`가 이미 닫았다. `runs.get(run_id).status`를 읽는다. 아직 `RUNNING`이면(있을 수 없는 경우) 아래 "그 밖의 예외"와 같이 닫는다 | `DONE` / `FAILED` |
-| `GraphDrained` | `abandon(run_id, "shutdown_drain")` | `ABANDONED` (**CR-AG-05**) |
+| `GraphDrained` | `abandon(run_id, "shutdown_drain")` | `ABANDONED` |
 | `CancelledError` | 다시 올린다. 실행은 `RUNNING`으로 남고 다음 시작 5단계가 `ABANDONED`로 닫는다 | — |
 | 그 밖의 예외(체크포인트 쓰기 실패, `GraphRecursionError`, `finalize` 실패, 버그) | `sink.cancel_open(IntentFilter(run_id=run_id), RUN_ABANDONED)` → 한 트랜잭션: `cas_status(RUNNING → FAILED, AgentRunPatch(outcome=ERROR, finished_at, errors=(f"graph:{type(exc).__name__}",)))` + `RunFinished`. 이 정리마저 실패하면 로그만 남긴다(다음 시작이 닫는다) | `FAILED` |
 
-**`launch`**: (1) `_draining`이거나 체크포인터가 없으면 `abandon(run_id, "agent_unavailable")` 후 `ABANDONED`(CR-AG-05). (2) `await self._graph.aget_state(config)`의 `values`가 비어 있지 않으면 `ContractError`. (3) `_invoke(run_id, dict(initial_state))`.
+**`launch`**: (1) `_draining`이거나 체크포인터가 없으면 `abandon(run_id, "agent_unavailable")` 후 `ABANDONED`. (2) `await self._graph.aget_state(config)`의 `values`가 비어 있지 않으면 `ContractError`. (3) `_invoke(run_id, dict(initial_state))`.
 
 **`resume`**: (1) `run_id in _inflight`이거나 `_draining`이면 False. (2) 한 트랜잭션: `cas_status(WAITING_APPROVAL → RUNNING)`. False면 False. (3) 체크포인터가 없거나 `aget_state`에 스레드가 없으면 `abandon(run_id, "checkpoint_missing")` 후 True. (4) `await _invoke(run_id, Command(resume={"wake": run_id}))`(빈 값 금지). 다시 인터럽트되면 표의 첫 행이 `WAITING_APPROVAL`로 되돌린다. True.
 
@@ -1379,7 +1385,7 @@ class CycleRunner:                       # CyclePort 구현
 3. `_busy`가 이미 있으면 `_end(FAILED, errors=("cycle_busy",))`. `not agent_enabled()`면 `_end(FAILED, errors=("agent_disabled",))`. 아니면 `_busy = run_id`(await 없이, `finally`에서 비운다).
 4. 아래 5~8(그래프 앞 구간)을 `clock.wait_for(..., pre_s)`로 감싼다. `pre_s = max(PRE_GRAPH_MIN_S, s.agent_cycle_deadline_s − graph.graph_budget_s(s))`(기본 240 − 98 = 142초). 시간 초과 → `_end(FAILED, errors=("pre_graph:timeout",))`, 그 밖의 예외 → `errors=(f"pre_graph:{type(exc).__name__}",)`.
 5. G1~G3: `gate.pre_gate(s.llm_mode, trading.current().state, calendar.phase(now))` → 사유가 있으면 `_skip(reason)`.
-6. G4: `await portfolio.ensure_fresh(s.risk_max_account_age_s)`. `AccountStale` → `_skip(ACCOUNT_STALE)`.
+6. G4: `await portfolio.ensure_fresh(0)`. 사이클은 언제나 전체 대사를 한 번 돌린다(R4, 아키텍처 7.4절 3단계). 이미 도는 전체 대사가 있으면 그 결과를 함께 쓴다(가정 A-EXE-3). `AccountStale` → `_skip(ACCOUNT_STALE)`. 여기에 `RISK_MAX_ACCOUNT_AGE_S`를 넘기지 않는다: 그것은 모델 호출이 **끝난 뒤에** 리스크 규칙 B04가 보는 한도라서, 같은 값으로 미리 통과시키면 모델이 답하는 동안 스냅샷이 한도를 넘어 진입이 `account_stale`로 거절된다. 설정 검증이 `LLM_DEADLINE_S + 15 ≤ RISK_MAX_ACCOUNT_AGE_S`를 강제하므로, 모델이 기한을 다 써도 대사와 시세 확보에 쓸 15초가 남는다.
 7. `draft = await builder.draft(run)`, `g = gate.evaluate_gate(draft.gate_input)`. `g.skip`이 있으면 `_skip(g.skip)`(스냅샷은 저장하지 않는다).
 8. `snapshot = builder.finish(draft, g)`, `model_name = rules_name if g.use_rules else llm_name`, `valid_until = snapshot.as_of + AGENT_DECISION_TTL_S초`. 한 트랜잭션: `runs.save_snapshot(tx, snapshot)`.
 9. `await run_control.launch(run_id, graph.initial_state(run, snapshot, valid_until=valid_until, entries_allowed=g.entries_allowed, model_name=model_name))`.
@@ -1423,7 +1429,7 @@ class CycleRunner:                       # CyclePort 구현
 | 9 | 차단기 상태 쓰기 실패·지연 | `BreakerDecisionModel` | 로그만. 메모리 상태가 권위(게이트는 한 사이클 늦게 볼 수 있다) | — |
 | 10 | 가격표에 없는 모델 | `pricing.price_for` | 비용 0 기록 + 시작 경고. 예산 가드가 걸리지 않음을 로그로 알린다 | — |
 | 11 | 스키마가 규칙을 어김(core 변경 실수) | `assert_decision_schema()` | 시작 실패(`ContractError`) — 잘못된 스키마로 호출하지 않는다 | — |
-| 12 | 계좌 대사 실패 | `run_cycle` 6단계 | `SKIP(account_stale)` | 11.2 G4 |
+| 12 | 사이클의 전체 대사 실패(`ensure_fresh(0)`이 `AccountStale`) | `run_cycle` 6단계 | `SKIP(account_stale)` | 11.2 G4 |
 | 13 | 그래프 앞 단계의 예외·기한 초과 | `run_cycle` 4단계 | 실행 `FAILED`(`pre_graph:*`). 의도는 아직 없다 | — |
 | 14 | 노드 안의 예외·기한 초과(원장 쓰기 실패 포함) | 노드 공통 틀(9.2절) | `errors`에 적고 `finalize`: 미청구 의도 취소, 실행 `FAILED`. 이미 청구된 의도는 주문 쪽이 끝낸다 | — |
 | 15 | `ainvoke`가 예외(체크포인트 쓰기 실패, 재귀 한도, `finalize` 실패) | `RunRegistry._invoke` | 미청구 의도 취소 + `RUNNING → FAILED`(`graph:*`). 이것도 실패하면 다음 시작이 `ABANDONED`로 닫는다 | F30 |
@@ -1437,6 +1443,7 @@ class CycleRunner:                       # CyclePort 구현
 | 23 | 사이클이 겹침(앞 사이클이 아직 그래프 안) | `run_cycle` 3단계 | 뒤 실행을 `FAILED(cycle_busy)`로 닫는다(기다리지 않는다) | — |
 | 24 | 요율 행이 하나도 없음 | `ContextBuilder`(`cost_ok`) | 진입 금지(`cost_schedule_missing`), 보유 판단은 계속 | — |
 | 25 | 그래프 실행 중 `run_cycle` 태스크가 취소됨(종료 말고는 9.4절의 시간 예산 때문에 일어나지 않는다) | `_invoke`의 `CancelledError` | 다시 올린다. 실행은 `RUNNING`으로 남고 미청구 의도는 `valid_until`에 만료된다(스위퍼). 다음 시작 5단계가 `ABANDONED`로 닫는다 | F30 |
+| 26 | `KIT_AGENT`를 불러오지 못함(경로, 모듈, 이름, 호출할 수 없음) | `load_kit_agent`(4.4절) | 시작 거부(`ConfigError`, 종료 78). 이미지에 킷이 들어 있는지(`WITH_KIT=1`)와 `KIT_PATH`를 먼저 본다 | 6.6 |
 
 비밀: `ModelCall.error_text`·로그·이벤트에는 키·헤더·요청 본문을 넣지 않는다(4.1절 5). 테스트가 카나리 값으로 확인한다(12.2절).
 
@@ -1461,8 +1468,8 @@ class CycleRunner:                       # CyclePort 구현
 |---|---|
 | `test_anthropic_model.py` (V) | 전송은 `anthropic.DefaultAsyncHttpxClient(transport=httpx2.MockTransport(handler))`. 판정 표 13행마다 하나(`test_ok`, `test_refusal`, `test_max_tokens`, `test_schema_enforcement_failed_then_retry_ok`, `test_unexpected_stop`, `test_empty_text`, `test_bad_json`, `test_echo_mismatch`, `test_429_then_ok`, `test_500_twice`, `test_400_rejected_no_retry`, `test_connection_error`, `test_non_json_200`) → `status`·`error_code`·`ModelCall` 수 · `test_deadline_cuts_call`(처리기가 `clock.sleep(60)`) → `TIMEOUT`, 가상 시간으로 `deadline_s` 뒤 반환 · `test_no_retry_when_budget_short` · `test_request_shape` → 본문에 `output_config.format`, `effort`, system 블록 2개와 `cache_control`, 금지 인자 없음, `max_retries=0`(요청 1건) · `test_fallbacks_beta_header_and_disable_on_400` · `test_usage_and_cost_mapped` · `test_last_text_block_used` · `test_cancel_propagates` → `CancelledError` · `test_no_secret_in_calls`(키 = `canary["ANTHROPIC_API_KEY"]`) → `ModelCall` JSON과 `log_records`에 값 없음 · `test_aclose_idempotent` |
 | `test_openai_compat.py` (V) | `httpx.MockTransport`. `test_json_schema_mode_body`, `test_json_object_mode_prompt_has_schema`, `test_none_mode_extracts_first_object`, `test_finish_length_truncated`, `test_content_filter_refused`, `test_http_status_mapping`(429·500·404), `test_timeout_and_transport_error`, `test_usage_cached_tokens`, `test_no_auth_header_without_key` |
-| `test_kit_model.py` (V) | `test_async_callable_schema_dict`, `test_sync_callable_runs_in_executor`, `test_signal_list_mapping`(buy·sell·hold, 한글 값) · `test_unknown_symbol_dropped` · `test_qty_price_ignored` · `test_json_string_output` · `test_exception_is_internal_error` · `test_timeout_then_busy` → 둘째 호출이 `kit_busy` · `test_load_kit_agent_errors` → `ConfigError` |
-| `test_factory.py` (V) | `test_schema_asserted_at_build` · `test_provider_selection`(anthropic·openai_compat·kit·키 없음 → `llm is None`) · `test_override_is_wrapped` · 차단기 표의 행마다(`test_opens_at_streak`, `test_open_returns_breaker_open_without_inner_call`, `test_half_open_success_closes`, `test_half_open_failure_reopens`, `test_cancelled_not_counted`) → kv 값(2.4절)과 `agent.model_fallback` 이벤트의 `notify` · `test_breaker_restored_from_kv` · `test_breaker_write_failure_is_swallowed` · `test_result_returned_unchanged` |
+| `test_kit_model.py` (V) | `test_async_callable_schema_dict`, `test_sync_callable_runs_in_executor`, `test_signal_list_mapping`(buy·sell·hold, 한글 값) · `test_unknown_symbol_dropped` · `test_qty_price_ignored` · `test_json_string_output` · `test_exception_is_internal_error` · `test_timeout_then_busy` → 둘째 호출이 `kit_busy`이고 킷 함수는 한 번만 불렸으며, 스레드가 풀린 뒤에는 다시 부른다(이 시험만 `testing.md` 2.2절 조리법의 예외다: `@virtual` 없이 보통의 `async def`로 쓰고 `SystemClock()`과 실제 0.05초 기한을 준다. 스레드가 일하는 동안 가상 시간은 서 있으므로 가상 시계에서는 기한이 오지 않는다. 동기 함수는 `threading.Event`로 붙잡아 두고 끝에서 푼다) · `test_load_kit_agent_errors`(꼴이 틀림, 없는 모듈, 없는 이름, 호출할 수 없는 값, import 중 예외) → `ConfigError`, 예외의 글이 없음 · `test_load_kit_agent_from_kit_path`(`tmp_path`에 쓴 모듈, `kit_path=tmp_path`) → 적재되고, 두 번 불러도 경로는 `sys.path`의 끝에 한 번만 있다(`sys.path`와 `sys.modules`는 `monkeypatch`로 되돌린다) · `test_callable_object_and_class`(클래스, `async def __call__`인 객체, awaitable을 돌려주는 동기 함수) → `name`과 결과 |
+| `test_factory.py` (V) | `test_schema_asserted_at_build` · `test_provider_selection`(anthropic·openai_compat·kit·키 없음 → `llm is None`) · `test_kit_agent_loaded_from_kit_path`(`LLM_PROVIDER=kit`, 모듈은 `KIT_PATH`에만 있음) → `llm.name`이 `kit:`로 시작 · `test_override_is_wrapped` · 차단기 표의 행마다(`test_opens_at_streak`, `test_open_returns_breaker_open_without_inner_call`, `test_half_open_success_closes`, `test_half_open_failure_reopens`, `test_cancelled_not_counted`) → kv 값(2.4절)과 `agent.model_fallback` 이벤트의 `notify` · `test_breaker_restored_from_kv` · `test_breaker_write_failure_is_swallowed` · `test_result_returned_unchanged` |
 
 필요한 것: `@virtual`, `ScriptedDecisionModel`·`fail`·`hold`(안쪽 모델), `open_db`, `ids`, `make_settings`, `canary`, `log_records`, `EventLog`(testkit/events.py), `a_cycle_request`.
 
@@ -1479,7 +1486,7 @@ class CycleRunner:                       # CyclePort 구현
 
 | 파일 | 케이스 |
 |---|---|
-| `test_validator.py` (P) | `test_non_ok_outcome_is_fallback`(상태마다) → `HOLD_FALLBACK`, 보유마다 `IMPLICIT` · `test_stale_is_fallback` · `test_v1_echo_mismatch` · `test_v2_unknown_slot_dropped` · `test_v2_kind_mismatch` · `test_v3_duplicate` · `test_v4_nan_inf_rejected` → `raw`에 문자열 · `test_v5_clamp_each_field` → `CLAMPED` · `test_v6_missing_value` / `_not_tighter` / `_no_stop` / `_clamped` · `test_v6_number_on_hold_ignored` · `test_v7_keeps_top_conviction` · `test_v8_entries_not_allowed` / `_data_quality` · `test_v9_text_cleaned` · `test_v10_evidence_deduped` · `test_v11_missing_holding_implicit` · `test_v12_default_reason` · `test_item_ids_and_symbols_from_context` → 종목·기준가가 컨텍스트 값 · `test_idempotent` → 같은 입력, 같은 출력 |
+| `test_validator.py` (P) | `test_non_ok_outcome_is_fallback`(상태마다) → `HOLD_FALLBACK`, 보유마다 `IMPLICIT` · `test_stale_is_fallback` · `test_v1_echo_mismatch` · `test_v2_unknown_slot_dropped` · `test_v2_kind_mismatch` · `test_v3_duplicate` · `test_v4_nan_inf_rejected` → `raw`에 문자열 · `test_raw_has_no_float`(정상 진입, `TIGHTEN_STOP`) → `raw`의 `float`이 전부 문자열이고 나머지 값은 그대로 · `test_v5_clamp_each_field` → `CLAMPED` · `test_v6_missing_value` / `_not_tighter` / `_no_stop` / `_clamped` · `test_v6_number_on_hold_ignored` · `test_v7_keeps_top_conviction` · `test_v8_entries_not_allowed` / `_data_quality` · `test_v9_text_cleaned` · `test_v10_evidence_deduped` · `test_v11_missing_holding_implicit` · `test_v12_default_reason` · `test_item_ids_and_symbols_from_context` → 종목·기준가가 컨텍스트 값 · `test_idempotent` → 같은 입력, 같은 출력 |
 | `test_drafts.py` (P) | `test_entry_draft_fields` · `test_exit_before_entry_order` · `test_reduce_half_qty` / `_zero_skipped` · `test_tighten_conversion_golden`(−3.9722) · `test_tighten_no_avg_cost_skipped` · `test_rejected_and_implicit_make_nothing` · `test_intent_ids_deterministic` · `test_valid_until_propagates` |
 
 필요한 것: `a_cycle_context`, `a_cycle_decision`, `an_entry_proposal`, `a_holding_action`, `a_decision_outcome`.
@@ -1518,43 +1525,39 @@ class CycleRunner:                       # CyclePort 구현
 |---|---|
 | `test_graph.py` | `test_hold_path` → `decide → finalize`, `NO_ACTION` · `test_entry_ungated_path` → 제출 1회, `ACTED` · `test_exit_before_entry_submit_order` · `test_gated_path_interrupts_then_resumes` → `WAITING_APPROVAL` → 승인 → 제출 → `DONE` · `test_denied_gated_intent_not_submitted` → `ALREADY_HANDLED` · `test_decide_reuses_stored_decision` → 모델 호출 0회 · `test_decide_twice_same_node_one_decision`(체크포인트 전 재실행 모사) · `test_stale_before_call` / `_after_call` → `STALE`, 의도 0 · `test_fallback_statuses_are_llm_hold` · `test_prompt_version_rewritten_and_row_exists` · `test_tighten_called_with_converted_pct` · `test_node_error_goes_to_finalize_and_cancels_unclaimed` → `FAILED`, `cancel_open` 1회 · `test_interrupt_not_swallowed` · `test_state_is_json_plain_and_small` → `json.dumps` 가능, 2 KB 미만 · `test_graph_budget_default` → 98.0 · `test_paper_shadow_counts_as_acted` |
 | `test_runtime.py` | `test_launch_twice_contract_error` · `test_resume_cas_single_winner`(동시 2회 → True 하나) · `test_resume_reinterrupt_returns_to_waiting` · `test_resume_without_checkpoint_abandons` · `test_abandon_cancels_unclaimed_and_is_idempotent` · `test_drain_cancels_model_call_and_saves_hold` → 판단 `HOLD_FALLBACK(CANCELLED)` · `test_drain_abandons_running_keeps_waiting` · `test_launch_refused_while_draining` · `test_ainvoke_error_marks_failed` · `test_recover_abandons_waiting_without_thread` · `test_recover_deletes_orphan_threads` → 5단계에서 닫힌 실행의 스레드가 없다 · `test_abandon_running_tx` → 실행 `ABANDONED`, 미청구 의도 `CANCELED`, 대기 승인 `canceled` + 이벤트, `SUBMITTING` 의도는 그대로 · `test_inflight_listing` · `test_invoke_args` → `durability="sync"`, `recursion_limit`, `thread_id` |
-| `test_cycle.py` | `test_same_slot_runs_once` · `test_skip_reasons`(G1~G4, G7~G9마다) → `SKIPPED` + 사유, 스냅샷 없음 · `test_snapshot_saved_before_launch` · `test_model_name_rules_when_gate_says` · `test_busy_second_cycle_failed` · `test_agent_disabled_failed` · `test_pre_graph_timeout_failed`(기본 설정에서 142초) · `test_never_raises_on_ledger_error` · `test_manual_kind_slot` |
+| `test_cycle.py` | `test_same_slot_runs_once` · `test_skip_reasons`(G1~G4, G7~G9마다) → `SKIPPED` + 사유, 스냅샷 없음 · `test_every_cycle_reconciles_once`(앞 스냅샷이 80초 됐고 모델이 20초 걸림, 31초 됐고 45초 걸림) → `ensure_fresh`가 인자 `0`으로 한 번 불리고, `propose`가 불릴 때 계좌 스냅샷의 나이가 `RISK_MAX_ACCOUNT_AGE_S`보다 작다 · `test_snapshot_saved_before_launch` · `test_model_name_rules_when_gate_says` · `test_busy_second_cycle_failed` · `test_agent_disabled_failed` · `test_pre_graph_timeout_failed`(기본 설정에서 142초) · `test_never_raises_on_ledger_error` · `test_manual_kind_slot` |
 
-필요한 것: `@virtual`, `open_db`, `ledger_path`, `ids`, `make_settings`, `ScriptedDecisionModel`·`hold`·`decide`·`fail`·`hang`·`enter_decision`·`exit_decision`, `PortSpy`(`IntentSink`, `OrderExecutionPort`, `ProtectiveStopsPort`, `ApprovalPort`, `PortfolioPort`, `PromptPort`), `EventLog`, `testkit.db.ledger_rows`, 그리고 체크포인터(가정 A-STO-2). 충돌 주입(`testkit/crash.py`)을 쓰는 시험은 e2e S08·S09(W5)의 몫이다.
+필요한 것: `@virtual`, `open_db`, `ledger_path`, `ids`, `make_settings`, `ScriptedDecisionModel`·`hold`·`decide`·`fail`·`hang`·`enter_decision`·`exit_decision`, `PortSpy`(`IntentSink`, `OrderExecutionPort`, `ProtectiveStopsPort`, `ApprovalPort`, `PortfolioPort`, `PromptPort`, `RunControlPort`), `an_account_snapshot`, `EventLog`, `testkit.db.ledger_rows`, 그리고 체크포인터(가정 A-STO-2). `ContextBuilder`는 W3-14의 실제 클래스를 12.6절의 대본 포트로 만들어 쓴다. 충돌 주입(`testkit/crash.py`)을 쓰는 시험은 e2e S08·S09(W5)의 몫이다.
 
 ## 13. 패키지 표
 
 | 패키지 | 파일(부록 A와 같다) | critical | 규모(프로덕션 줄) | 같은 웨이브에서 필요한 것 | 수용 검사(브로커·LLM·Telegram 없이) |
 |---|---|---|---|---|---|
 | W2-08 | `llm/schema_lint.py`, `prompts.py`, `pricing.py`, `rules_model.py` | 예(`LLM_MODE`의 기본값이 `rules`라 규칙 모델의 출력이 곧 주문 제안이고, 비용 계산이 예산 가드를 움직인다) | 850 (`prompts.py`가 400을 넘으면 서식 도우미를 파일 안 비공개 함수로 묶는다. 파일은 늘리지 않는다) | 없음 | `pytest tests/unit/llm/test_schema_lint.py test_prompts.py test_pricing.py test_rules_model.py` · 고정 해시 2개 일치 · `mypy --strict` · 이 네 파일에 `anthropic`·`httpx` import 없음(가드) |
-| W2-09 | `llm/anthropic_model.py`, `openai_compat.py`, `kit_model.py`, `factory.py` | 예(LLM 키를 다룬다) | 900. 넘으면 `openai_compat.py` + `kit_model.py`를 둘째 엔지니어에게 | W2-08: `prompts.render_user`, `system_blocks`, `system_text`, `decision_schema`, `request_hash`, `parse_decision`, `pricing.price_for`, `cost_usd_micros`, `rules_model.RulesDecisionModel`, `rules_stop_tp`, `schema_lint.assert_decision_schema` | 12.2절 전부 · 판정 표의 행 수 = 테스트 수 · 카나리 키가 `ModelCall`·로그에 없음 · 실제 소켓 0(네트워크 가드) |
+| W2-09 | `llm/anthropic_model.py`, `openai_compat.py`, `kit_model.py`, `factory.py` | 예(LLM 키를 다룬다) | 900. 넘으면 `openai_compat.py` + `kit_model.py`를 둘째 엔지니어에게 | W2-08(먼저 병합된다): `prompts.render_user`, `system_blocks`, `system_text`, `decision_schema`, `request_hash`, `parse_decision`, `pricing.price_for`, `cost_usd_micros`, `rules_model.RulesDecisionModel`, `rules_stop_tp`, `schema_lint.assert_decision_schema` | 12.2절 전부 · 판정 표의 행 수 = 테스트 수 · 카나리 키가 `ModelCall`·로그에 없음 · `KIT_PATH`에만 있는 `KIT_AGENT`가 적재됨 · 실제 소켓 0(네트워크 가드) |
 | W2-19 | `agent/features.py`, `screen.py` | 아니오 | 650 | 없음 | 5.3절 골든 전부 일치 · `float`이 반환 형에 없음(mypy) |
-| W2-20 | `agent/validator.py`, `drafts.py` | 예(주문 초안과 손절 값을 만든다) | 550 | 없음 | V1~V12마다 테스트 · 초안의 종목·수량이 모델 출력에서 오지 않음을 보이는 테스트 |
+| W2-20 | `agent/validator.py`, `drafts.py` | 예(주문 초안과 손절 값을 만든다) | 550 | 없음 | V1~V12마다 테스트 · 초안의 종목·수량이 모델 출력에서 오지 않음을 보이는 테스트 · `DecisionItem.raw`에 `float`이 없음 |
 | W3-13 | `approval/service.py` | 예(주문 승인) | 400 | W3-09 `IntentSink.expire_due`(포트), W3-15 `RunControlPort.resume`(포트) | 12.5절 전부 · 동시 판정 1회 효력 · 만료는 거부 |
 | W3-14 | `agent/snapshot.py`, `gate.py` | 예(진입 허용 여부를 정한다) | 550 | W3-04 `MarketDataPort`, W3-06 `RiskPort`, W3-07 `TradingStatePort`·`RuntimeSettingsService.effective`(전부 포트·주입. 테스트는 `PortSpy`) | 12.6절 전부 · REST 0건 테스트 · G1~G10마다 테스트 |
-| W3-15 | `agent/graph.py`, `runtime.py`, `cycle.py` | 예(주문 제출을 부른다) | 950. 넘으면 `cycle.py`를 둘째 엔지니어에게 | W3-14: `agent.snapshot.ContextBuilder`(`draft`, `finish`, `day_block`), `agent.gate.pre_gate`·`evaluate_gate`·`GateResult`; W3-13 `ApprovalPort`; W3-09 `IntentSink`·`OrderExecutionPort`; W3-12 `ProtectiveStopsPort`; W3-05 `PortfolioPort`; W3-07 `TradingStatePort`·`RuntimeSettingsService.effective` | 12.7절 전부 · 판단 재사용(모델 0회) · 재개 CAS 단일 승자 · 드레인 뒤 `RUNNING` 0건 · `langgraph` import가 `graph.py`·`runtime.py`뿐(가드) |
+| W3-15 | `agent/graph.py`, `runtime.py`, `cycle.py` | 예(주문 제출을 부른다) | 950. 넘으면 `cycle.py`를 둘째 엔지니어에게 | W3-14(먼저 병합된다): `agent.snapshot.ContextBuilder`(`draft`, `finish`, `day_block`), `agent.gate.pre_gate`·`evaluate_gate`·`GateResult`; W3-13 `ApprovalPort`; W3-09 `IntentSink`·`OrderExecutionPort`; W3-12 `ProtectiveStopsPort`; W3-05 `PortfolioPort`; W3-07 `TradingStatePort`·`RuntimeSettingsService.effective` | 12.7절 전부 · 사이클마다 `ensure_fresh(0)` 한 번 · 판단 재사용(모델 0회) · 재개 CAS 단일 승자 · 드레인 뒤 `RUNNING` 0건 · `langgraph` import가 `graph.py`·`runtime.py`뿐(가드) |
 
-## 14. 계약 변경 요청
+**같은 웨이브 안의 순서**(부록 A): W2-08 → W2-09, W3-14 → W3-15. 뒤 패키지는 앞 패키지의 구체 함수를 그대로 부르고, 대신할 가짜가 없다. 앞 패키지가 병합되기 전에는 이 문서의 시그니처에 맞춰 코드를 쓰고 테스트 실행만 미룬다.
 
-| id | 대상 | 변경 | 이유 | 심각도 |
-|---|---|---|---|---|
-| CR-AG-01 | `core/ports_services.py` (새 `PromptPort`) | 아래 Protocol을 추가하고 아키텍처 6.4절 포트 표에 `PromptPort` → `llm.prompts.PromptKit` 행을 넣는다 | `ContextSnapshot.rendered_text`("모델에게 보낸 user 메시지 원문")와 `CycleRequest.day_block`, `prompt_versions` 행은 모델 호출 **전에** `agent`(L4)가 만들어야 하는데, 렌더러는 `llm`(L2)에 있고 L4는 L2를 import할 수 없다(4.3절 규칙 3). 영역 간 호출은 core의 Protocol로만 한다(4.4절) | blocking |
-| CR-AG-02 | `core/ports_services.py` `ProtectiveStopsPort.tighten` docstring | "`new_stop_pct`는 평균단가 대비 %이며 **0 이하일 수 있다**(새 손절가가 평균단가 이상). 새 손절가 = 틱 내림(`avg_cost × (1 − new_stop_pct / 100)`)"을 명시 | 수익 중인 포지션의 조이기는 손절가가 평균단가 위로 간다. 양수만 받는 구현이면 조이기의 주된 용도가 전부 거절된다 | blocking |
-| CR-AG-03 | 아키텍처 5.1절 금지 호출 표의 `run_in_executor` 허용 목록, 아키텍처 5.7절 "블로킹 금지", 가드 `tests/unit/guards/test_time_sources.py`의 THREAD 허용 표 | `llm/kit_model.py`를 허용 목록에 추가(기본 executor로 `run_in_executor` 한 곳) | 아키텍처 6.6절이 킷 에이전트를 동기 `decide(context: dict)`로 정했다. 스레드 없이는 이벤트 루프가 막힌다. 거절되면: 코루틴 함수만 받고 동기 호출체는 시작 때 `ConfigError` | blocking(킷 경로만) |
-| CR-AG-04 | `core/ports_services.py` `DecisionModel.decide_cycle` docstring | "자기 제공자 말고는 아무것도 건드리지 않는다"에 예외 한 줄: `llm/factory.py`의 차단기 래퍼는 kv `KV_LLM_BREAKER`와 이벤트 `agent.model_fallback`만 쓴다 | 이벤트 목록(아키텍처 6.7절)이 이미 `llm/factory`를 발행자로 적었고 게이트 G5가 그 kv를 읽는다. 문서 간 모순 제거 | nice_to_have |
-| CR-AG-05 | `core/ports_services.py` `RunControlPort.launch` docstring | 돌려주는 상태에 `ABANDONED`(드레인 중이거나 체크포인터가 없어 시작하지 못함)를 추가 | 종료 T2 도중의 `launch`가 돌려줄 값이 계약에 없다 | nice_to_have |
+**검사 범위**(부록 A 규칙 6): `llm`은 W2-08·W2-09가, `agent`는 웨이브 2의 W2-19·W2-20과 웨이브 3의 W3-14·W3-15가 나눠 가진다. 그래서 이 여섯 패키지의 완료는 `scripts/check.sh --own <자기 src 파일들과 테스트 파일들>`로 판정하고(`testing.md` 3.5절), `scripts/check.sh llm`과 `scripts/check.sh agent`는 그 웨이브가 끝날 때의 합동 관문이다. W3-13은 `approval`을 혼자 맡으므로 `scripts/check.sh approval`을 쓴다.
 
-```python
-class PromptPort(Protocol):
-    """프롬프트 렌더링(순수, I/O 없음). 같은 입력이면 같은 바이트."""
-    def render_day_block(self, trade_date: date, session: SessionInstants, settings: TraderSettings,
-                         rates: Mapping[InstrumentClass, ActiveRates],
-                         watchlist: Sequence[WatchlistEntry], instruments: Mapping[str, Instrument]) -> str: ...
-    def render_user(self, context: CycleContext) -> str: ...
-    def system_version(self, day_block: str, created_at: datetime) -> PromptVersion: ...
-```
+## 14. 계약 변경 요청과 남은 한계
 
-**결정(계약 스튜어드, `CONTRACT_VERSION` 1.1.0)**: CR-AG-01~05는 모두 수락되어 반영됐다. `PromptPort`는 위 본문 그대로 `core/ports_services.py`에 있고(`agent/snapshot.py`는 그것을 import한다. 조립 루트가 `llm.prompts.PromptKit()`을 넘긴다) 아키텍처 6.4절 표에 행이 있다. `ProtectiveStopsPort.tighten`(0 이하의 `new_stop_pct` 허용), `DecisionModel.decide_cycle`(차단기 래퍼의 예외), `RunControlPort.launch`(`ABANDONED`)의 독스트링과 아키텍처 5.1·5.7절의 `llm/kit_model.py` 허용도 그렇다. 표의 "거절되면"은 요청 당시의 대안이고 지금은 해당하지 않는다.
+열린 계약 변경 요청은 없다. 이 문서가 냈던 다섯 건은 core 계약과 아키텍처에 모두 반영되어 지웠다. 다른 문서가 아직 번호로 가리키는 경우를 위해 뜻만 남긴다: `CR-AG-01` = `PromptPort`, `CR-AG-02` = `ProtectiveStopsPort.tighten`이 0 이하의 값을 받음, `CR-AG-03` = `llm/kit_model.py`의 스레드 허용, `CR-AG-04` = 차단기 래퍼의 원장 쓰기, `CR-AG-05` = `RunControlPort.launch`가 `ABANDONED`를 돌려줌.
+
+v1이 알고도 남기는 한계:
+
+| 한계 | 결과 | 지금 할 수 있는 것 |
+|---|---|---|
+| 실제 LLM을 가상 시계에서 부르는 명령이 없다. `hold`는 언제나 `None`이다(2.1절) | 가상 하루는 규칙 모델, `fake`, 시나리오의 대본으로만 돈다. 실제 모델로 하루를 미리 돌려 볼 수 없다 | 실제 모델은 실제 시계로 도는 `trader`(모의 환경)에서 확인한다. 나중에 넣으려면 `vtime.clock.hold_if_virtual(clock, SIM_LLM_LATENCY_S)`를 돌려주는 함수를 `TraderOverrides.hold`에 준다 |
+| 동기 킷 에이전트는 도중에 끊을 수 없다 | 기한을 넘긴 호출이 스레드에서 계속 돈다. 끝날 때까지 뒤 사이클은 `TIMEOUT`(`kit_busy`)이라 HOLD다. 그 호출이 도는 동안 trader를 멈추면 `asyncio.run`이 스레드를 기다리므로 프로세스가 바로 끝나지 않는다(Compose에서는 `STOP_GRACE_PERIOD_S`가 지나 SIGKILL로 끝난다) | 연속 실패로 차단기가 열리면 규칙 모델이 판단한다(4.4·4.5절). 종료가 늦어져도 원장·체크포인트·락은 T11에서 이미 닫혔으므로 기록은 온전하다. 코루틴으로 쓴 킷 에이전트는 기한에 취소되므로 해당하지 않는다 |
+| 가격을 모르는 모델의 비용은 0으로 적힌다 | 일일 예산(G5)이 그 모델을 막지 못한다 | 시작할 때 경고 로그 `llm.price_unknown`이 남는다. `LLM_PRICE_INPUT_USD_PER_MTOK`과 `LLM_PRICE_OUTPUT_USD_PER_MTOK`을 주면 비용이 계산된다(3.3절) |
+| 모르는 슬롯과 중복 슬롯(V2·V3)은 `decision_items`에 행이 없다 | 대시보드의 판단 화면에 보이지 않는다 | 원문은 `llm_calls.response_text`에, 사유는 로그 `agent.validator.dropped`에 있다(6.1절) |
+| `obi5`는 이름과 달리 최우선 호가 한 단계의 잔량이다 | 다섯 단계 불균형으로 읽으면 안 된다. 프롬프트의 `obi` 설명은 한 단계로 적혀 있다 | core의 `BookTop`이 한 단계만 가진다(5.2절) |
 
 ## 15. 다른 영역에 대한 가정
 
@@ -1562,22 +1565,24 @@ class PromptPort(Protocol):
 |---|---|---|
 | A-OPS-1 | ops.md W3-07 | `RuntimeSettingsService.effective() -> TraderSettings`가 동기이고 런타임 덮어쓰기를 반영한다. `SettingsFn`으로 주입된다 |
 | A-OPS-2 | ops.md W3-08 | `approval.decide` 처리기가 `approval_no`·`nonce`를 대조한 뒤 `ApprovalPort.decide(approval_id, verdict, actor, note)`를 부르고 `StaleStateError` → `rejected(precondition_failed)`, `NotFound` → `rejected(not_found)`로 옮긴다. `agent.run_now`는 `CyclePort.run_cycle(RunKind.MANUAL, ids.manual_slot(command_id))` |
-| A-OPS-3 | ops.md W4-01 | 조립 순서(2.1절): `build_model_set(settings, clock, db=, kv=, events=, override=overrides.decision_model, hold=)` → `PromptKit()` → `ApprovalService` → `ContextBuilder(llm_present=models.llm is not None)` → `AgentDeps` → `RunRegistry` → `approval.attach(registry)` → `CycleRunner(agent_enabled=lambda: app.agent_enabled, llm_name=models.llm.name 또는 None, rules_name=models.rules.name)`; `approval.subscribe(bus)`, `registry.subscribe(bus)`. `LoopSpec("approval.sweeper", approval.run_sweeper, stage=13)` |
+| A-OPS-3 | ops.md W4-01 | 조립 순서(2.1절): `build_model_set(settings, clock, db=, kv=, events=, override=overrides.decision_model, hold=overrides.hold)`(`hold`는 v1에서 언제나 `None`) → `PromptKit()` → `ApprovalService` → `ContextBuilder(llm_present=models.llm is not None)` → `AgentDeps` → `RunRegistry` → `approval.attach(registry)` → `CycleRunner(agent_enabled=lambda: app.agent_enabled, llm_name=models.llm.name 또는 None, rules_name=models.rules.name)`. `approval.subscribe(bus)`와 `registry.subscribe(bus)`는 조립이 아니라 시작 6단계의 `AppOps.subscribe_bus`가 한 번씩 부른다(`ops.md` 8.2절). `LoopSpec("approval.sweeper", approval.run_sweeper, stage=13)` |
 | A-OPS-4 | ops.md W4-02 | 5단계 `cleanup_tx`에 `approval.expire_due_tx`, `registry.abandon_running_tx`를 넣는다. 8단계 `open_checkpoints`: 성공하면 `registry.attach_checkpointer(saver)`, 실패하면 `attach_checkpointer(None)`; 어느 쪽이든 그 뒤 `await registry.recover()`. T2는 `run_control.request_drain("shutdown")`, T9는 `ModelSet.aclose()` |
-| A-SIM-1 | simulator.md / testing.md W4-04 | `sim day`에서 실제 LLM을 쓸 때만 `hold = lambda: clock.hold(SIM_LLM_LATENCY_S)`를 `build_model_set`에 넘긴다. 그 밖에는 `None` |
+| A-OPS-5 | ops.md W4-03 | `KIT_AGENT`가 있으면 `doctor --kit`이 그 호출체도 불러와 본다(아키텍처 14.6절). 적재되는지와 4.4절처럼 쓸 수 있는지(클래스면 인자 없이 만들어지고 `__call__(self, context)`가 있다, 아니면 위치 인자 하나를 받는다)를 시그니처로만 보고(`ops.md` 10.3절 1번), 만들거나 판단을 시키지는 않는다. `app/doctor.py`는 `llm`을 import하지 못하므로(아키텍처 4.3절 규칙 6) `load_kit_agent`를 쓸 수 없다. 대신 `broker.md` 8.5절 `load_kit`과 같은 경로 규칙으로 적재한다 |
+| A-SIM-1 | simulator.md / testing.md W4-04 | `sim day`는 실제 LLM을 부르지 않고 `TraderOverrides.hold`를 채우지 않는다. 그래서 v1에서 `hold`는 언제나 `None`이다(14절). 가상 지연 `SIM_LLM_LATENCY_S`는 `fake` 모델과 시나리오 대본이 스스로 잔다 |
 | A-TST-1 | testing.md W1-10 | `hold_decision`·`enter_decision`·`exit_decision`이 `CycleDecision.snapshot_id`에 `request.snapshot_token`을 넣는다. `ScriptedDecisionModel`의 `ModelCall.prompt_version`은 비어 있지 않은 아무 값(`decide` 노드가 바꿔 쓴다) |
-| A-TST-2 | testing.md W1-06·W1-10 | 12절이 이름으로 든 픽스처·빌더·가짜: `@virtual`, `open_db`, `ledger_path`, `ids`, `make_settings`, `canary`, `log_records`, `PortSpy`, `EventLog`, `testkit.db.ledger_rows(ledger_path, sql, params=())`, `a_cycle_context`, `a_cycle_request`, `a_cycle_decision`, `an_entry_proposal`, `a_holding_action`, `a_decision_outcome`, `a_model_call`, `an_agent_run`, `an_approval`, `an_intent`, `a_risk_view`, `a_position`, `a_plan`, `a_quote`, `a_book`, `a_bar`, `some_bars`, `an_instrument`, `a_session`, `kst` |
-| A-TST-3 | testing.md W0-06 | 가드의 THREAD 허용 표에 `llm/kit_model.py`가 들어간다(CR-AG-03). 가상 루프가 `run_in_executor`를 추적한다 |
+| A-TST-2 | testing.md W1-06·W1-10 | 12절이 이름으로 든 픽스처·빌더·가짜: `@virtual`, `open_db`, `ledger_path`, `ids`, `make_settings`, `canary`, `log_records`, `PortSpy`, `EventLog`, `testkit.db.ledger_rows(ledger_path, sql, params=())`, `a_cycle_context`, `a_cycle_request`, `a_cycle_decision`, `an_entry_proposal`, `a_holding_action`, `a_decision_outcome`, `a_model_call`, `an_agent_run`, `an_approval`, `an_intent`, `a_risk_view`, `an_account_snapshot`, `a_position`, `a_plan`, `a_quote`, `a_book`, `a_bar`, `some_bars`, `an_instrument`, `a_session`, `kst` |
+| A-TST-3 | testing.md W0-06 | 가드의 THREAD 허용 표와 동적 import 허용 표에 `llm/kit_model.py`가 있다. 가상 루프는 `run_in_executor`의 작업을 추적하고, 그 작업이 도는 동안 가상 시간을 멈춘다(그래서 `test_timeout_then_busy`만 실제 시계를 쓴다) |
 | A-STO-1 | storage.md W2-14 | `prompt_versions.version`은 64자까지의 임의 문자열을 받는다(`p1:` + 해시 12자). `llm_calls.prompt_version`의 FK 때문에 `ensure_prompt_version`이 같은 트랜잭션에서 먼저 불린다. `AgentRunRepo.runs_in`·`IntentRepo.by_run`이 `tx`를 받는다(core 그대로) |
 | A-STO-2 | storage.md W2-15 | `storage/checkpoints.py`가 LangGraph `BaseCheckpointSaver` 호환 객체(`AsyncSqliteSaver`, 전용 파일·전용 연결)를 여는 팩토리를 준다. `RunRegistry`는 그 객체를 `attach_checkpointer`로 받기만 한다. 7일 보존 정리(`MaintenancePort.cleanup_checkpoints`)는 storage가 한다(시작 때의 고아 스레드 삭제는 `RunRegistry.recover()`가 `adelete_thread`로 한다). 12.7절의 테스트는 같은 팩토리로 임시 파일을 연다 |
-| A-EXE-1 | execution.md W3-09 | `IntentSink.propose`가 승인이 필요한 의도에 대해 같은 트랜잭션에서 `approvals` 행(`approval_id = ids.approval_id(intent_id)`, `expires_at = tx.now + APPROVAL_TTL_S`, `nonce`)과 `approval.requested` 이벤트를 만들고, 그 의도의 `valid_until ≥ expires_at`이다(execution.md 4.1절). `ProposeResult.state`가 `APPROVED` / `AWAITING_APPROVAL` / `SHADOWED` / `RISK_REJECTED`로 구분된다 |
+| A-EXE-1 | execution.md W3-09 | `IntentSink.propose`가 승인이 필요한 의도에 대해 같은 트랜잭션에서 `approvals` 행(`approval_id = ids.approval_id(intent_id)`, `expires_at = tx.now + APPROVAL_TTL_S`, `nonce`)과 `approval.requested` 이벤트를 만들고, 그 의도의 `valid_until ≥ expires_at`이다(execution.md 4.1절). `ProposeResult.state`가 `APPROVED` / `AWAITING_APPROVAL` / `SHADOWED` / `RISK_REJECTED`로 구분된다. 새 진입 초안의 현재가와 호가는 게이트 전에, 트랜잭션 밖에서 `propose`가 확보한다(core `IntentSink.propose`) |
 | A-EXE-2 | execution.md W3-09 | `IntentSink.cancel_open`이 `IntentFilter.run_id`를 지원하고 승인을 같은 트랜잭션에서 `canceled`로 만든다. `expire_due()`가 `intent.updated`를 내고 딸린 승인을 정리한다. `OrderExecutionPort.submit`은 `APPROVED`가 아닌 의도에 `ALREADY_HANDLED`를 준다 |
+| A-EXE-3 | execution.md W3-05 | `PortfolioPort.ensure_fresh(0)`은 스냅샷의 나이와 무관하게 전체 대사를 한 번 돌린다. 이미 도는 전체 대사가 있으면 그 결과를 함께 쓴다. 그 대사가 `FAILED`가 아니면 새 스냅샷을 나이로 다시 거르지 않고 돌려준다(core `ensure_fresh`의 독스트링). `FAILED`면 `AccountStale`이다 |
 | A-RISK-1 | risk.md W3-06 | `RiskPort.build_view(symbols, run_id=...)`가 `run_id`가 주어지면 그 실행의 스냅샷에서 `RiskView.run_entries_allowed`(= `CycleContext.entries_allowed`)와 `RiskView.regime`(= `MarketBlock.regime`)을 채운다. 게이트의 값과 리스크 규칙 B08·B09의 값이 같은 원천이다 |
 | A-RISK-2 | risk.md W3-06 | `build_view(run_id=None)`의 `counters`·`open_positions`·`open_entry_intents`·`symbols[*].blocks`가 8.1절이 읽는 뜻 그대로다. `counters.entries_today`는 오늘 받아들여진 진입 의도 수다 |
-| A-RISK-3 | risk.md W3-12 | `ProtectiveStopsPort.tighten`이 0 이하의 `new_stop_pct`를 받는다(CR-AG-02). 틱 내림·`STOPS_MIN_TIGHTEN_TICKS`·"더 느슨하면 거절"은 그쪽이 판정하고 `TightenResult.reason`으로 알린다. 같은 `source_key`의 반복은 `duplicate` |
+| A-RISK-3 | risk.md W3-12 | `ProtectiveStopsPort.tighten`이 0 이하의 `new_stop_pct`를 받는다(core의 독스트링). 틱 내림·`STOPS_MIN_TIGHTEN_TICKS`·"더 느슨하면 거절"은 그쪽이 판정하고 `TightenResult.reason`으로 알린다. 같은 `source_key`의 반복은 `duplicate` |
 | A-MD-1 | marketdata.md W3-04 | `quote`·`book`·`status`는 캐시만 읽는 동기 호출이고, `bars(symbol, interval, n)`은 원장·메모리만 읽는다(브로커 호출 없음). 완결되지 않은 봉은 `complete=False`로 구분된다 |
 | A-MD-2 | marketdata.md W3-04 | 감시 계획의 P2(후보)를 시세 서비스가 유니버스 순위로 채운다. 에이전트는 `set_watch_plan`을 부르지 않는다 |
-| A-MD-3 | architecture W1-05 | `market.ticks.tick_size(price, market, instrument_class)` 꼴의 순수 함수가 있다(L1이라 `agent`가 import할 수 있다). 이름·인자가 다르면 W3-14가 그에 맞춘다 |
+| A-MD-3 | marketdata.md W1-05 | `market/ticks.py`에 순수 함수 `tick_size(price: int, market: Market, instrument_class: InstrumentClass) -> int`가 있다(양수가 아닌 가격은 `ValueError`). `market`은 계층 1이라 `agent`가 import할 수 있다 |
 | A-NTF-1 | notify_reporting.md | `approval.requested`의 알림 규칙이 버튼 메시지를 만들고(`approvals` 행에서 `approval_no`·`nonce`를 읽는다), `approval.decided`·`approval.expired`의 규칙이 원 메시지를 고친다. `reporting/outcomes.py`(W3-16)가 10절의 정의를 구현한다 |
 | A-API-1 | api.md | `/api/system/status`와 `/api/llm/usage`가 `KV_LLM_BREAKER` 값을 2.4절의 꼴 그대로 내보낸다(해석은 2.4절 규칙) |
 

@@ -306,6 +306,9 @@ def test_rejection_keeps_code_and_text_but_hides_text_from_the_message() -> None
 
 def test_other_broker_error_details() -> None:
     assert BrokerNotSent(cause_kind="pool_timeout").cause_kind == "pool_timeout"
+    closed = BrokerNotSent(cause_kind=errors.NOT_SENT_GATE_CLOSED)
+    assert closed.cause_kind == "gate_closed"
+    assert closed.never_reached_server is True
     assert BrokerMaintenance().retry_after_s == 120.0
     wire = WireContractError(missing_keys=["a"], unexpected_keys=["b", "c"])
     assert wire.missing_keys == ("a",)

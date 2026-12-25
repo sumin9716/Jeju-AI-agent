@@ -14,6 +14,7 @@ import re
 import subprocess
 import sys
 import typing
+from collections.abc import Callable
 from pathlib import Path
 from types import MappingProxyType, ModuleType, NoneType, UnionType
 
@@ -621,6 +622,37 @@ def test_documented_edges_of_service_ports() -> None:
     for name in ("place_order", "cancel_order"):
         doc = inspect.getdoc(methods_of(ports_broker.BrokerPort)[name]) or ""
         assert "BrokerActionMismatch" in doc, name
+
+
+def test_an_order_can_be_stopped_right_before_it_is_sent() -> None:
+    """차례를 기다리는 동안 온 kill이 이긴다. 확인은 선택이고, 없으면 예전과 같다."""
+    member = methods_of(ports_broker.BrokerPort)["place_order"]
+    params = list(inspect.signature(member).parameters.values())[1:]
+    assert [(param.name, param.kind.name) for param in params] == [
+        ("request", "POSITIONAL_OR_KEYWORD"),
+        ("deadline_at", "KEYWORD_ONLY"),
+        ("may_send", "KEYWORD_ONLY"),
+    ]
+    assert params[2].default is None
+    assert typing.get_type_hints(member)["may_send"] == Callable[[], bool] | None
+    doc = inspect.getdoc(member) or ""
+    assert "gate_closed" in doc
+    assert "limiter_timeout" in doc
+    runner = inspect.getdoc(methods_of(ports_broker.CallRunnerPort)["run_order"]) or ""
+    assert "gate_closed" in runner
+    # 취소는 위험을 줄이는 동작이라 이 확인을 받지 않는다.
+    cancel = inspect.signature(methods_of(ports_broker.BrokerPort)["cancel_order"])
+    assert "may_send" not in cancel.parameters
+
+
+def test_cash_headroom_keeps_the_shortfall_that_available_cash_hides() -> None:
+    proto = ports_services.PortfolioPort
+    member = methods_of(proto)["cash_headroom"]
+    assert inspect.iscoroutinefunction(member)
+    assert typing.get_type_hints(member) == {"return": int}
+    assert "max(0, cash_headroom)" in (inspect.getdoc(member) or "")
+    fresh = inspect.getdoc(methods_of(proto)["ensure_fresh"]) or ""
+    assert "`max_age_s=0`이면 언제나 대사를 한 번" in fresh
 
 
 def test_database_port_is_the_single_write_entry() -> None:

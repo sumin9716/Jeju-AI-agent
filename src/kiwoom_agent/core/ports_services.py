@@ -308,6 +308,10 @@ class PortfolioPort(Protocol):
     ) -> AccountSnapshot:
         """스냅샷이 `max_age_s`초 안이면 그대로, 아니면 대사를 한 번 돌려 새로 만든다.
 
+        `max_age_s=0`이면 언제나 대사를 한 번 돌린다(판단 사이클이 이렇게 부른다). 요청 범위를 덮는
+        대사가 이미 돌고 있으면 그 결과를 함께 쓴다. 그 대사가 `FAILED`가 아니면 새 스냅샷을 그대로
+        돌려준다 — 방금 만든 스냅샷의 나이를 `max_age_s`로 다시 재지 않는다.
+
         Raises:
             AccountStale: 갱신하지 못함(조회 실패는 전부-아니면-전무라 이전 스냅샷이 나이만 먹는다).
         """
@@ -319,6 +323,17 @@ class PortfolioPort(Protocol):
 
     async def available_cash(self) -> int:
         """지금 새 매수에 쓸 수 있는 현금(원, 0 이상). 열린 매수 의도의 예약과 완충분을 뺀 값이다.
+
+        Raises:
+            AccountStale: 스냅샷이 하나도 없다.
+        """
+        ...
+
+    async def cash_headroom(self) -> int:
+        """예약·지출·완충분을 뺀 현금(원). **음수일 수 있다**(예약이 주문 가능 금액을 넘었을 때).
+
+        `available_cash`는 `max(0, cash_headroom)`이다. 전송 직전 재검사(P7)는 자기 의도의 예약을
+        되돌려 더해야 하므로 0에서 자르기 전의 이 값을 쓴다(`RiskView.cash_headroom_krw`).
 
         Raises:
             AccountStale: 스냅샷이 하나도 없다.
@@ -350,7 +365,11 @@ class ReconcilerPort(Protocol):
     def request(
         self, scope: ReconcileScope, trigger: ReconcileTrigger = ReconcileTrigger.EVENT
     ) -> None:
-        """대사를 곧 돌려 달라는 신호. 묶어서(디바운스) 처리하며 즉시 반환한다."""
+        """대사를 곧 돌려 달라는 신호. 묶어서(디바운스) 처리하며 즉시 반환한다.
+
+        이 요청보다 먼저 조회를 시작한 실행은 요청을 채우지 못한다 — 그 실행이 끝난 뒤 한 번 더
+        돈다(방금 기록된 체결이 빠진 계좌를 최신으로 여기지 않게).
+        """
         ...
 
 
@@ -392,6 +411,10 @@ class IntentSink(Protocol):
         - **멱등**: 같은 `intent_id`를 다시 내면 `created=False`와 현재 상태를 돌려준다.
         - 처리 순서는 매도 먼저, 매수 나중이다. 반환 순서는 입력 순서와 같다.
         - 초안 하나의 실패가 다른 초안을 무효화하지 않는다.
+        - 새 진입 초안은 게이트 전에 현재가와 호가를 한 번 확보한다(`ensure_quote`·`ensure_book`).
+          기준 나이는 `RISK_MAX_QUOTE_AGE_BUY_S`의 절반이다 — 확보와 판정 사이에 흐르는 시간 때문에
+          다시 낡지 않게. `propose` 한 번이 기한 `EXEC_SUBMIT_WAIT_S`를 나눠 쓴다. 트랜잭션 밖의
+          일이고, 확보하지 못하면 신선도 규칙(B12)이 거절한다.
         - 모의 주문 모드(`paper`)면 통과한 의도가 `SHADOWED`로 끝난다.
 
         Raises:
@@ -422,8 +445,9 @@ class OrderExecutionPort(Protocol):
         - `ALREADY_HANDLED`: 의도가 `APPROVED`가 아니다(이미 청구됐거나 끝남). 그래서 멱등이다.
         - `BLOCKED`: 지금은 낼 수 없다(거래 상태, 종목 차단, 세션, 살아 있는 주문). 의도는 남는다.
         - `REJECTED`: 전송 직전 재검사나 브로커가 거부.
-        - `NOT_SENT`: 접수되지 않았음이 증명됨(미도달, 재전송 소진). `UNKNOWN`: 결과를 알 수 없음
-          (재전송하지 않는다). 실패의 분류는 `errors.classify_order_failure`를 따른다.
+        - `NOT_SENT`: 접수되지 않았음이 증명됨(미도달, 재전송 소진, 전송 직전 확인이 거짓).
+          `UNKNOWN`: 결과를 알 수 없음(재전송하지 않는다). 실패의 분류는
+          `errors.classify_order_failure`를 따른다.
 
         `wait_s`가 None이면 설정의 기본 대기 시간을 쓴다. 전송은 호출자가 취소돼도 끝까지 가서
         결과를 원장에 기록한다.
@@ -436,6 +460,10 @@ class OrderExecutionPort(Protocol):
         이미 끝난 주문이면 `MOOT`. 취소는 위험을 줄이는 동작이라 `permits_cancel`만 본다.
         그것이 거짓이면(주문 경로를 믿을 수 없는 사유) 취소 시도를 기록하지도 보내지도 않고
         `NOT_SENT`를 돌려준다(주문은 그대로 살아 있다).
+
+        재시도 상한 3회는 요청이 나갔을 수 있는 시도만 센다. 미전송이 증명된 시도는 세지 않고 간격을
+        두고 다시 보낸다. 사유가 `KILL`·`PREEMPT`·`OPERATOR`·`EOD`인 호출은 **자기가 보낸 시도만**
+        센다 — 앞선 자동 취소가 상한을 다 쓴 주문에도 다시 나간다.
 
         Raises:
             NotFound: 그 주문이 없다.
@@ -465,7 +493,10 @@ class OrderExecutionPort(Protocol):
         ...
 
     async def expire_day_orders(self, trade_date: date) -> int:
-        """장이 끝난 뒤 그날의 남은 주문을 `EXPIRED`로 닫는다(당일 주문은 장 종료로 소멸한다)."""
+        """장이 끝난 뒤 그날의 남은 주문을 `EXPIRED`로 닫는다(당일 주문은 장 종료로 소멸한다).
+
+        닫기 전에 빠진 체결을 먼저 채운다. 닫은 주문 수를 돌려준다. 멱등.
+        """
         ...
 
     async def live_orders(self, symbol: str | None = None) -> tuple[Order, ...]:
@@ -477,9 +508,12 @@ class ProtectiveStopsPort(Protocol):
     """보호 청산(손절·익절·시간 손절). 보호 청산 의도를 만들 수 있는 유일한 서비스다."""
 
     async def sync_position(self, symbol: str) -> PositionPlan | None:
-        """포지션에 맞춰 계획을 만들거나 고치거나 닫는다. 현재 계획을 돌려준다(보유 없으면 None).
+        """포지션에 맞춰 계획을 만들거나 고치거나 닫고, 현재 계획을 돌려준다.
 
-        계획 없는 보유에는 기본 계획을 붙이고 알린다. 멱등.
+        보유가 없거나, 오늘의 가격을 몰라 기본 계획을 미뤘으면 None.
+
+        계획 없는 보유에는 기본 계획을 붙이고 알린다. 오늘의 가격을 모르면 알게 될 때까지
+        미룬다(틀린 기준으로 곧바로 파는 것보다 낫다). 멱등.
         """
         ...
 

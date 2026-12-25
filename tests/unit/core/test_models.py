@@ -14,7 +14,7 @@ from decimal import Decimal
 from typing import Any
 
 import pytest
-from pydantic import AwareDatetime, BaseModel, SecretStr, ValidationError
+from pydantic import AwareDatetime, BaseModel, SecretStr, TypeAdapter, ValidationError
 
 from kiwoom_agent.core import (
     models_account,
@@ -30,6 +30,7 @@ from kiwoom_agent.core.enums import (
     ArtifactKind,
     BarInterval,
     BlockScope,
+    CancelReason,
     CommandSource,
     Conviction,
     DataQuality,
@@ -57,6 +58,7 @@ from kiwoom_agent.core.enums import (
     Market,
     MarketView,
     NotificationOp,
+    OrderActionState,
     OrderEventKind,
     OrderState,
     OrderType,
@@ -84,7 +86,7 @@ from kiwoom_agent.core.enums import (
     TightenReject,
     TradingState,
 )
-from kiwoom_agent.core.model import Value, WireModel
+from kiwoom_agent.core.model import JsonPlain, Value, WireModel
 from kiwoom_agent.core.models_account import (
     AccountSnapshot,
     Holding,
@@ -789,6 +791,25 @@ def test_float_appears_only_in_the_documented_exceptions() -> None:
     }
 
 
+@pytest.mark.parametrize("bad", [1.0, 0.0, 2.0, 1.5, b"x", {"pct": 1.0}, [1, [2.0]]])
+def test_json_plain_refuses_floats_instead_of_converting_them(bad: Any) -> None:
+    """느슨한 검증은 1.0을 True로, 2.0을 2로 바꿔 이벤트·명령·kv에 조용히 남긴다."""
+    with pytest.raises(ValidationError):
+        TypeAdapter(JsonPlain).validate_python(bad)
+
+
+def test_json_plain_keeps_every_allowed_value_as_it_is() -> None:
+    adapter = TypeAdapter(JsonPlain)
+    value = {"a": True, "b": 1, "c": "x", "d": None, "e": [0, False, "1", {}], "f": {"g": -7}}
+    text = json.dumps(value)
+    # 글자로 비교해야 True와 1이 구별된다.
+    assert json.dumps(adapter.validate_python(value)) == text
+    assert json.dumps(adapter.validate_json(text)) == text
+    for bad in ("1.0", "0.0", '{"pct": 2.0}', "[1.5]"):
+        with pytest.raises(ValidationError):
+            adapter.validate_json(bad)
+
+
 def test_every_instant_field_is_timezone_aware() -> None:
     """naive datetime을 받는 필드가 하나도 없다(모두 UtcDateTime)."""
     aware_fields = 0
@@ -1206,6 +1227,25 @@ def test_risk_view_gives_an_empty_view_for_unprepared_symbols() -> None:
     assert view.counters.entries_today == 0
 
 
+def test_cash_headroom_may_be_negative_while_available_cash_may_not() -> None:
+    """예약이 주문 가능 금액을 넘으면 그 부족분이 보여야 한다(P7이 자기 예약을 되돌려 더한다)."""
+    base = {"as_of": T0, "trade_date": D0, "trading": trading_record()}
+    view = RiskView(**base, phase=SessionPhase.CONTINUOUS, cash_headroom_krw=-400_000)
+    assert view.available_cash_krw == 0
+    assert view.cash_headroom_krw + 1_000_000 == 600_000
+    with pytest.raises(ValidationError):
+        RiskView(**base, phase=SessionPhase.CONTINUOUS, available_cash_krw=-1)
+
+
+def test_reserved_totals_keep_reservation_and_spending_apart() -> None:
+    empty = models_trading.ReservedTotals()
+    assert (empty.cash_krw, empty.spent_cash_krw, empty.qty_by_symbol) == (0, 0, {})
+    both = models_trading.ReservedTotals(cash_krw=700_000, spent_cash_krw=350_050)
+    assert both.cash_krw + both.spent_cash_krw == 1_050_050
+    with pytest.raises(ValidationError):
+        models_trading.ReservedTotals(spent_cash_krw=-1)
+
+
 # --------------------------------------------------------------------------- 주문·체결
 
 
@@ -1278,6 +1318,20 @@ def test_pending_submit_order_has_no_broker_trace() -> None:
 def test_resend_counter_is_capped_at_one() -> None:
     assert order(not_sent_resends=1).not_sent_resends == 1
     _rejects(order, not_sent_resends=2)
+
+
+def test_cancel_attempts_are_numbered_without_an_upper_bound() -> None:
+    """시도 행은 보내기 전에 쓴다. 번호에 상한이 있으면 그 뒤로는 kill도 취소를 보낼 수 없다."""
+    base = {
+        "order_id": 1,
+        "reason": CancelReason.KILL,
+        "state": OrderActionState.PENDING,
+        "created_at": T0,
+    }
+    for attempt in (1, 3, 4, 17):
+        assert models_trading.OrderAction(**base, attempt=attempt).attempt == attempt
+    with pytest.raises(ValidationError):
+        models_trading.OrderAction(**base, attempt=0)
 
 
 def test_exec_fill_rules() -> None:
@@ -1669,7 +1723,7 @@ def test_notification_kind_is_free_text_for_event_types_and_direct_kinds() -> No
 
 
 def test_audit_action_names_are_shared_constants() -> None:
-    """api(로그인), trader(명령 감사), Telegram(`/audit`)이 같은 글자를 쓴다."""
+    """api(로그인)와 trader(명령 감사)가 쓰고 감사 감시기와 대시보드가 읽는 글자가 같다."""
     assert models_ops.AUDIT_ACTION_LOGIN == "login"
     assert models_ops.AUDIT_ACTION_LOGIN_LOCKOUT == "login_lockout"
     assert models_ops.AUDIT_ACTION_LOGOUT == "logout"

@@ -2,20 +2,20 @@
 
 대상 패키지: W0-05, W2-16, W2-22, W2-23, W3-19, W3-20. 기준은 `docs/ARCHITECTURE.md`(이하 "아키텍처")의 13절·7.6절·7.7.3절과 `src/kiwoom_agent/core`(이하 core)다. 이 문서는 그 둘이 남겨 둔 것만 정한다. 어긋나면 아키텍처와 core가 이긴다.
 
-표기: `[CR-API-nn]`은 14절의 계약 변경 요청이 받아들여진다고 보고 쓴 문장, `[A-xx-nn]`은 15절의 가정(다른 문서가 제공해야 하는 것), `⟦X⟧`는 "core 모델 `X`의 모든 필드를 같은 이름·같은 타입으로"(3.1절)이다.
+표기: `[A-xx-nn]`은 15절의 가정(다른 문서가 제공해야 하는 것), `⟦X⟧`는 "core 모델 `X`의 모든 필드를 같은 이름·같은 타입으로"(3.1절)이다.
 
 ## 0. 읽기 안내
 
 | 패키지 | 소유 파일 | 이 문서에서 읽을 절 | 아키텍처 | core |
 |---|---|---|---|---|
-| W0-05 API 계약 | `api/schemas.py`, `api/openapi.py`, 스텁(`api/app.py`, `api/routes_auth.py`, `api/routes_trading.py`, `api/routes_agent.py`, `api/routes_market.py`, `api/routes_control.py`, `api/routes_system.py`, `api/sse.py`), `web/openapi.json`, `web/src/api/schema.d.ts`, `web/src/api/fixtures/sse_contract.json`, `web/src/api/fixtures/command_catalogue.json`, `web/tools/openapi-gen/**` | 2, 3, 4, 10, 12.1, 13 | 4.5, 13.1~13.4, 6.7, 6.8, 부록 A 규칙 5 | `model`, `money`, `timeutil`, `enums`, `about`, `models_*`(투영 원본), `commands`(payload 모델), `events.EventRecord`, `settings.RuntimeSettingSpec`, `ids.IDEMPOTENCY_KEY_*` |
-| W2-16 읽기 모델 | `storage/repos/readmodels.py` | 2.4, 5, 12.2, 13 | 5.8, 9.2, 13.1-5 | `ports_repos`(머리말), `models_ops.Page`, `models_trading.Fill`·`Order`, `models_agent.DecisionRecord`·`DecisionItem`, `transitions.LIVE_ORDER_STATES`·`OPEN_INTENT_STATES`, `errors.ContractError`, `about.PAGE_LIMIT_*`, `timeutil.utc_text` |
+| W0-05 API 계약 | `api/schemas.py`, `api/openapi.py`, 스텁(`api/app.py`, `api/routes_auth.py`, `api/routes_trading.py`, `api/routes_agent.py`, `api/routes_market.py`, `api/routes_control.py`, `api/routes_system.py`, `api/sse.py`), `web/openapi.json`, `web/src/api/schema.d.ts`, `web/src/api/fixtures/sse_contract.json`, `web/src/api/fixtures/command_catalogue.json`, `web/tools/openapi-gen/**` | 2, 3, 4, 8.2(경로 블록), 10, 12.1, 13 | 4.5, 13.1~13.4, 6.7, 6.8, 부록 A 규칙 5 | `model`, `money`, `timeutil`, `enums`, `about`, `models_*`(투영 원본), `commands`(payload 모델), `events.EventRecord`, `settings.RuntimeSettingSpec`, `ids.IDEMPOTENCY_KEY_*` |
+| W2-16 읽기 모델 | `storage/repos/readmodels.py` | 2.4, 5, 12.2, 13, 15(A-ST). 함께 읽을 것: `storage.md` 2·3·5.4~5.7절, `risk.md` 7.1·7.4절 | 5.8, 9.2, 13.1-5 | `ports_repos`(머리말), `enums`(5.3절의 매개변수), `models_ops.Page`, `models_trading.Fill`·`Order`, `models_agent.DecisionRecord`·`DecisionItem`, `transitions`(`LIVE_ORDER_STATES`, `OPEN_INTENT_STATES`, `UNCLAIMED_INTENT_STATES`), `errors.ContractError`, `about.PAGE_LIMIT_*`, `timeutil.utc_text` |
 | W2-22 API 핵심 | `api/app.py`, `api/server.py`, `api/deps.py`, `api/errors.py`, `api/commands.py` | 2, 3.2, 6, 10.1, 11, 12.3, 13 | 4.3, 5.4, 5.7, 7.6, 7.7.3(A1~A4), 13.1, 13.3(미들웨어·헤더), 16(F49, F51, F53~F56) | `errors`, `commands`(`parse_command_payload`, `new_command`, `command_spec`), `ports_repos`(`DatabasePort`, `Tx`, `CommandRepo`, `AuditRepo`, `HeartbeatRepo`, `KvRepo`, `KV_*`), `models_ops`(`CommandRecord`, `AuditEntry`, `Heartbeat`, `AuthSession`, `EffectiveConfig`, `AUDIT_ACTION_COMMAND_PREFIX`), `clock.WallClock`, `ids`(`IdFactory`, `is_valid_idempotency_key`), `settings.ApiSettings` |
-| W2-23 API 인증·스트림 | `api/auth.py`, `api/routes_auth.py`, `api/sse.py` | 2.5, 3.2, 3.8, 7, 8, 10.4, 10.5, 11, 12.4, 13 | 13.3, 13.4, 5.1(벽시계 허용 목록), 5.7, 7.7.3(A2), 16(F57, F60) | `settings`(`ApiSettings`), `models_ops`(`AuthSession`, `AuditEntry`, `Heartbeat`, `TradingStateRecord`, `AUDIT_ACTION_LOGIN`, `AUDIT_ACTION_LOGIN_LOCKOUT`, `AUDIT_ACTION_LOGOUT`), `ports_repos`(`AuditRepo`, `EventRepo`, `MarketDataRepo`, `HeartbeatRepo`, `TradingStateRepo`, `KvRepo`, `KV_META_STREAM_EPOCH`, `KV_SYSTEM_CONFIG`), `events.EventRecord`, `models_market`(`Quote`, `QuoteBatch`), `ports_services.MarketCalendarPort`, `clock`, `timeutil.trade_date_of`, `errors.CalendarMissing` |
-| W3-19 API 경로 A | `api/routes_trading.py`, `api/routes_agent.py` | 2, 3.1~3.4, 4.2, 4.3, 6.1, 6.4, 8.1, 9.1~9.3, 12.5, 13 | 13.2, 13.3(`expect`), 6.8 | `ports_repos`(쓰는 저장소), `models_trading`, `models_account`, `models_agent`, `commands`, `money`(`pct_change`, `quantize_pct`), `timeutil`, `ids.snapshot_id` |
-| W3-20 API 경로 B | `api/routes_market.py`, `api/routes_control.py`, `api/routes_system.py` | 2, 3.1, 3.5~3.8, 4.4~4.6, 6.1, 6.4, 8.1, 9.1, 9.4~9.6, 12.6, 13 | 13.2, 13.3, 3.4, 8.3, 6.8, 6.9, 부록 B(표시용) | `transitions`(`allowed_triggers`, `plan_trading_change`, `REASON_RULES`, `TRADING_PERMISSIONS`), `settings`(`RUNTIME_SETTING_SPECS`, `normalize_runtime_value`, `is_loosening`, `setting_catalogue`, `redacted_summary`, `setting_sources`), `ports_repos`, `models_market`, `models_ops`, `commands` |
+| W2-23 API 인증·스트림 | `api/auth.py`, `api/routes_auth.py`, `api/sse.py` | 2.3, 2.5, 3.2, 3.8, 6.1, 6.6, 7, 8, 10.4, 10.5, 11, 12.4, 13 | 13.3, 13.4, 5.1(벽시계 허용 목록), 5.7, 7.7.3(A2), 16(F57, F60) | `settings`(`ApiSettings`), `models_ops`(`AuthSession`, `AuditEntry`, `Heartbeat`, `TradingStateRecord`, `AUDIT_ACTION_LOGIN`, `AUDIT_ACTION_LOGIN_LOCKOUT`, `AUDIT_ACTION_LOGOUT`), `ports_repos`(`AuditRepo`, `EventRepo`, `MarketDataRepo`, `HeartbeatRepo`, `TradingStateRepo`, `KvRepo`, `KV_META_STREAM_EPOCH`, `KV_SYSTEM_CONFIG`), `events.EventRecord`, `models_market`(`Quote`, `QuoteBatch`), `ports_services.MarketCalendarPort`, `clock`, `timeutil.trade_date_of`, `errors`(`CalendarMissing`, `StorageError`, `LedgerUnavailableError`, `DuplicateKeyError`) |
+| W3-19 API 경로 A | `api/routes_trading.py`, `api/routes_agent.py` | 2, 3.1~3.4, 4.2, 4.3, 5.2, 6.1, 6.4, 8.1, 9.1~9.3, 12.5, 13 | 13.2, 13.3(`expect`), 6.8 | `ports_repos`(쓰는 저장소), `models_trading`, `models_account`, `models_agent`, `commands`, `money`(`pct_change`, `quantize_pct`), `timeutil`, `ids.snapshot_id` |
+| W3-20 API 경로 B | `api/routes_market.py`, `api/routes_control.py`, `api/routes_system.py` | 2, 3.1, 3.3, 3.5~3.8, 4.4~4.6, 5.2, 6.1, 6.4, 8.1, 9.1, 9.2, 9.4~9.6, 12.6, 13 | 13.2, 13.3, 3.4, 8.3, 6.8, 6.9, 부록 B(표시용) | `transitions`(`allowed_triggers`, `plan_trading_change`, `REASON_RULES`, `TRADING_PERMISSIONS`), `settings`(`RUNTIME_SETTING_SPECS`, `normalize_runtime_value`, `is_loosening`, `setting_catalogue`, `redacted_summary`, `setting_sources`), `ports_repos`, `models_market`, `models_ops`, `commands` |
 
-모든 패키지는 2.7절(라이브러리 규칙)을 지킨다.
+모든 패키지는 2.7절(라이브러리와 로그의 규칙)과 12절 머리의 공통 테스트 규칙을 지킨다.
 
 ## 1. 범위
 
@@ -39,7 +39,7 @@
 | `UtcDateTime` | `YYYY-MM-DDTHH:MM:SS[.ffffff]Z` | pydantic 기본 직렬화. 요청 값이 naive면 422 |
 | `date` / `HhMm` | `YYYY-MM-DD`(KST 거래일) / `HH:MM`(KST) | |
 | `StrEnum` | 값 문자열 | `core/enums.py` 그대로 |
-| `JsonObject`, `JsonPlain` | 그대로 | 불투명 데이터(float 없음). OpenAPI에 `JsonObject`, `JsonPlain` 스키마로 나온다 |
+| `JsonObject`, `JsonPlain` | 그대로 | 불투명 데이터(float 없음). 요청 본문의 float는 `1.0`이라도 422다 — 소수는 문자열로 보낸다(`SettingSetIn.value`). OpenAPI에 `JsonObject`, `JsonPlain` 스키마로 나온다 |
 | `tuple[X, ...]` | 배열 | |
 | `t` | 정수(unix 초) | 차트 계열 응답에만 추가 |
 | 모름·없음 | `null` | **필드를 생략하지 않는다** |
@@ -53,20 +53,20 @@ api가 내보내는 시각 가운데 `now`·`as_of`·`remaining_s`의 기준은 
 3. `*Out`의 필드에는 **기본값이 없다**(전부 OpenAPI `required`, 없으면 `null`). `*In`의 선택 필드만 기본값을 갖는다.
 4. 투영형 `*Out`(3.1절의 `⟦X⟧`)은 필드를 **명시적으로 다시 선언**하고(core 모델을 상속하지 않는다), 순수 함수 `of(...)` classmethod 하나로 만든다. 공용 도우미: `_project(cls, src, /, **extra)` = `cls(**{n: getattr(src, n) for n in cls.model_fields if n not in extra}, **extra)`. core의 중첩 모델은 대응하는 `*Out`으로 바꾼다.
 5. 투영 표를 코드로도 둔다: `PROJECTIONS: Final[Mapping[type[ApiModel], Projection]]`, `Projection(source: type[Value], drop: frozenset[str], add: frozenset[str])`. 단위 테스트가 `set(Out.model_fields) == set(source.model_fields) - drop | add`를 모델마다 단언한다(core가 바뀌면 여기서 깨진다).
-6. 이 파일에는 와이어 계약과 함께 **웨이브 0에 있어야 하는 API 내부 공용 이름**도 둔다: `ErrorCode`, `ERROR_STATUS`, `ERROR_MESSAGES_KO`, `ApiError`(2.5절), 매개변수 별칭(`CursorParam`, `LimitParam`, `IdPath`, `SymbolPath`, `IdempotencyKeyHeader`), `COMMAND_RESPONSES`, `ERROR_RESPONSES`. W2-23이 같은 웨이브의 `api/errors.py`·`api/deps.py`를 import하지 않게 하기 위해서다(6.1절).
+6. 이 파일에는 와이어 계약과 함께 **웨이브 0에 있어야 하는 API 내부 공용 이름**도 둔다: `ErrorCode`, `ERROR_STATUS`, `ERROR_MESSAGES_KO`, `ApiError`(2.5절), 매개변수 별칭(`CursorParam`, `LimitParam`, `IdPath`, `SymbolPath`, `SymbolQuery`, `RowIdPath`, `RowIdAliasPath`, `RowIdQuery`, `EventIdQuery`, `FromDateQuery`, `ToDateQuery`, `FromInstantQuery`, `ToInstantQuery`, `IdempotencyKeyHeader`), `COMMAND_RESPONSES`, `ERROR_RESPONSES`. W2-23이 같은 웨이브의 `api/errors.py`·`api/deps.py`를 import하지 않게 하기 위해서다(6.1절).
 7. `from __future__ import annotations`를 `api/` 어디에도 쓰지 않는다(2.7절).
 
 ### 2.3 스텁과 `operation_id`
 
 - `operation_id` = 처리 함수 이름(4절 표). `FastAPI(generate_unique_id_function=lambda route: route.name)`. 함수 이름은 앱 전체에서 유일하다(테스트로 단언).
-- 스텁(W0-05)은 경로마다 **최종 시그니처**를 갖는다: 데코레이터(메서드, 경로, `response_model`, 명령이면 `responses=COMMAND_RESPONSES`), 첫 인자 `request: Request`, 경로·질의 매개변수, 본문 모델, 명령이면 `idempotency_key: IdempotencyKeyHeader = None`. 본문은 `raise NotImplementedError`. `Depends`는 쓰지 않는다(의존성은 `request.app.state`에서 꺼낸다 — OpenAPI가 구현과 무관하게 고정된다).
-- 넘겨받은 패키지(W2-22·W2-23·W3-19·W3-20)는 함수 본문만 채운다. 경로, 함수 이름, 와이어에 보이는 매개변수, 응답 모델은 바꾸지 못한다(아키텍처 4.5절).
+- 스텁(W0-05)은 경로마다 **최종 시그니처**를 갖는다: 데코레이터(메서드, 경로, `response_model`, 명령이면 `responses=COMMAND_RESPONSES`), 첫 인자 `request: Request`, 경로·질의 매개변수, 본문 모델, 명령이면 `idempotency_key: IdempotencyKeyHeader = None`. 본문은 `raise NotImplementedError`. `Depends`는 쓰지 않는다(의존성은 `request.app.state`에서 꺼낸다 — OpenAPI가 구현과 무관하게 고정된다). `GET /api/stream`의 스텁은 8.2절의 시그니처 그대로이고 `raise NotImplementedError` 뒤에 닿지 않는 `yield ServerSentEvent()`를 둔다(비동기 생성기가 아니면 등록에서 `FastAPIError`가 난다. OpenAPI는 달라지지 않는다).
+- 넘겨받은 패키지(W2-22·W2-23·W3-19·W3-20)는 함수 본문만 채운다. 경로, 함수 이름, 와이어에 보이는 매개변수, 응답 모델, docstring은 바꾸지 못한다(아키텍처 4.5절). docstring은 OpenAPI의 `description`이 되므로 고치면 `check_openapi`가 실패한다 — 구현 메모는 주석으로 쓴다.
 - 각 `routes_*.py`와 `sse.py`는 `router = APIRouter(prefix="/api")` 하나를 내보낸다. `app.py`는 `/healthz`, `/readyz`를 직접 갖는다.
 
 ```python
 # 스텁의 모양 (routes_trading.py)
 @router.post("/orders/{order_id}/cancel", response_model=CommandOut, responses=COMMAND_RESPONSES)
-async def cancel_order(request: Request, order_id: Annotated[int, Path(gt=0)], body: CommandIn,
+async def cancel_order(request: Request, order_id: RowIdPath, body: CommandIn,
                        idempotency_key: IdempotencyKeyHeader = None) -> JSONResponse:
     raise NotImplementedError
 ```
@@ -75,7 +75,7 @@ async def cancel_order(request: Request, order_id: Annotated[int, Path(gt=0)], b
 
 - 질의: `cursor: CursorParam = None`(`Annotated[str | None, Query(max_length=256, pattern=r"^[A-Za-z0-9_-]+$")]`), `limit: LimitParam = None`(`Annotated[int | None, Query(ge=1, le=PAGE_LIMIT_MAX)]`). 처리 함수는 `deps.resolve_limit(settings, limit)`으로 확정한다: `None` → `API_PAGE_LIMIT_DEFAULT`, `API_PAGE_LIMIT_MAX` 초과 → 422.
 - api 계층은 커서를 **해석하지 않는다**. 받은 문자열을 같은 저장소 메서드에 같은 필터와 함께 그대로 넘긴다. 해석 실패는 저장소가 `ContractError`로 알리고 api는 422로 바꾼다.
-- **커서 바이트 형식**(읽기 모델이 쓰고, 저장소 포트의 `page`도 같은 형식이어야 한다 [A-ST-03]): `base64url(JSON 배열)`에서 패딩 `=`을 뗀 ASCII 문자열. JSON 배열은 그 쪽 **마지막 행의 정렬 키**를 정렬 순서대로 담은 것으로 `json.dumps(keys, separators=(",", ":"), ensure_ascii=True)`로 만든다. 원소는 정수 또는 문자열뿐이다(예: 정수 키 하나면 `[1234]` → `WzEyMzRd`). 해석: 길이 ≤ 256, base64url 복원, JSON 배열, 원소 수와 타입이 그 질의의 키와 일치 — 하나라도 어긋나면 `ContractError`.
+- **커서 바이트 형식**(읽기 모델과 저장소 포트의 `page`가 함께 쓴다 [A-ST-03]. 구현은 `storage/sqlreg.py`의 `encode_cursor`·`decode_cursor` 하나뿐이다, W1-01): `base64url(JSON 배열)`에서 패딩 `=`을 뗀 ASCII 문자열. JSON 배열은 그 쪽 **마지막 행의 정렬 키**를 정렬 순서대로 담은 것으로 `json.dumps(keys, separators=(",", ":"), ensure_ascii=True)`로 만든다. 원소는 정수 또는 문자열뿐이다(예: 정수 키 하나면 `[1234]` → `WzEyMzRd`). 해석: 길이 ≤ 256, base64url 복원, JSON 배열, 원소 수와 타입이 그 질의의 키와 일치 — 하나라도 어긋나면 `ContractError`.
 - 쪽 알고리즘: `WHERE key < :before ORDER BY key DESC LIMIT :limit + 1`로 읽어 `limit`개를 넘으면 `next_cursor = encode(items[limit-1]의 키)`, 아니면 `None`. 커서가 없으면 `:before = 2**63 - 1`.
 - 정렬은 언제나 "최신부터"(정수 키 내림차순). 쪽 사이에 새 행이 끼어들어도 중복·누락이 없다(키가 단조 증가).
 
@@ -111,7 +111,7 @@ class ApiError(Exception):
 | 503 | `ledger_unavailable` | `LedgerUnavailableError`, `SchemaMismatchError`, `/readyz` 실패 | `{}` + `Retry-After: 1` |
 | 503 | `shutting_down` | 종료 중(A1 이후)의 새 요청 | `{}` |
 | 503 | `trader_unavailable` | 위험 증가 명령인데 trader가 가용하지 않음 | `{"trader_status", "age_s"}` |
-| 503 | `login_unavailable` [CR-API-02] | `DASHBOARD_PASSWORD_HASH` 미설정 | `{}` |
+| 503 | `login_unavailable` | `DASHBOARD_PASSWORD_HASH` 미설정 | `{}` |
 
 `loc`은 pydantic 위치를 `.`으로 이은 문자열(`body.…`, `query.…`, `path.…`, `header.…`)이다. 스트림 경로는 이 표를 쓰지 않는다(거절도 200 + `bye`, 8절).
 
@@ -141,13 +141,15 @@ SQLite(W2-16): DO NOT: Use SQL features newer than 3.46 without testing in the i
 
 `FastAPI(max_body_size=…)`는 쓰지 않는다 — 그 413은 사용자 미들웨어 **바깥**에서 평문으로 나간다(6.2절의 자체 가드가 대신한다).
 
+로그는 `logging.getLogger(__name__)`으로 남긴다. 한 줄에 실리는 키는 정해져 있고(아키텍처 5.5절) 그 밖의 `extra`는 말없이 버려진다(`ops.md` 3.2절). 그래서 `extra`에는 `event`·`elapsed_ms`·`command_id`만 주고, `request_id`·상태 코드·경로처럼 목록에 없는 값은 `msg`에 적는다: `log.info("%s %s %d request_id=%s user=%s", method, path, status, request_id, user, extra={"event": "http_request", "elapsed_ms": n})`. `exc_info`를 붙이면 예외의 종류와 문구가 남고, 스택은 `LOG_LEVEL=DEBUG`일 때만 나온다.
+
 ## 3. 스키마 목록 (`api/schemas.py`, W0-05)
 
 ### 3.1 표기
 
-- `⟦X⟧` = core 모델 `X`의 모든 필드(같은 이름, 같은 타입, 기본값 없이 필수). `−{a, b}`는 뺀 필드, `+{…}`는 더한 필드. core의 중첩 모델은 같은 표의 `*Out`으로 바꾼다(`PricePolicy → PricePolicyOut`, `RuleResult → RuleResultOut`, `Holding → HoldingOut`).
+- `⟦X⟧` = core 모델 `X`의 모든 필드(같은 이름, 같은 타입, 기본값 없이 필수). `−{a, b}`는 뺀 필드, `+{…}`는 더한 필드. core의 중첩 모델은 같은 표의 `*Out`으로 바꾼다(`PricePolicy → PricePolicyOut`, `RuleResult → RuleResultOut`).
 - `name: str | None`은 종목명이다(`SymbolNames`, 6.1절). 모르면 `null`.
-- 그대로 투영(더하고 빼는 것 없음): `PricePolicyOut⟦PricePolicy⟧`, `RuleResultOut⟦RuleResult⟧`, `RiskVerdictOut⟦RiskVerdict⟧`, `OrderActionOut⟦OrderAction⟧`, `PositionPlanOut⟦PositionPlan⟧`, `PlanEventOut⟦PositionPlanEvent⟧`, `HoldingOut⟦Holding⟧`, `ReconcileRunOut⟦ReconcileRun⟧`, `DecisionOut⟦DecisionRecord⟧`, `OutcomeLabelOut⟦OutcomeLabel⟧`, `LlmUsageRowOut⟦LlmUsage⟧`, `InstrumentOut⟦Instrument⟧`, `MarketDayOut⟦MarketDay⟧`, `CalendarYearOut⟦CalendarYear⟧`, `SessionInstantsOut⟦SessionInstants⟧`, `FeeRateOut⟦FeeRate⟧`, `TaxRateOut⟦TaxRate⟧`, `AuditOut⟦AuditEntry⟧`, `JobRunOut⟦JobRun⟧`, `ConformanceRunOut⟦ConformanceRun⟧`, `ConformanceFindingOut⟦ConformanceFinding⟧`, `ReportBlockOut⟦ReportBlock⟧`.
+- 그대로 투영(더하고 빼는 것 없음): `PricePolicyOut⟦PricePolicy⟧`, `RuleResultOut⟦RuleResult⟧`, `RiskVerdictOut⟦RiskVerdict⟧`, `OrderActionOut⟦OrderAction⟧`, `PositionPlanOut⟦PositionPlan⟧`, `PlanEventOut⟦PositionPlanEvent⟧`, `ReconcileRunOut⟦ReconcileRun⟧`, `DecisionOut⟦DecisionRecord⟧`, `OutcomeLabelOut⟦OutcomeLabel⟧`, `LlmUsageRowOut⟦LlmUsage⟧`, `InstrumentOut⟦Instrument⟧`, `MarketDayOut⟦MarketDay⟧`, `CalendarYearOut⟦CalendarYear⟧`, `SessionInstantsOut⟦SessionInstants⟧`, `FeeRateOut⟦FeeRate⟧`, `TaxRateOut⟦TaxRate⟧`, `AuditOut⟦AuditEntry⟧`, `JobRunOut⟦JobRun⟧`, `ConformanceRunOut⟦ConformanceRun⟧`, `ConformanceFindingOut⟦ConformanceFinding⟧`, `ReportBlockOut⟦ReportBlock⟧`.
 - 이 파일이 정의하는 열거형(와이어 전용): `ErrorCode`, `ControlAction`(`kill`, `pause`, `resume`, `reset`, `flatten`), `ResetReason`(`bad_last_event_id`, `epoch_changed`, `ahead_of_server`, `too_far_behind`), `ByeReason`(`shutdown`, `session_expired`, `too_many_streams`, `too_slow`), `MarkerKind`(`fill`, `decision`), `RiskLimitKey`(`daily_loss`, `drawdown`, `entries`, `entry_orders`, `positions`, `gross_exposure`), `ApprovalStatusQuery`(`pending`, `approved`, `denied`, `expired`, `canceled`, `all`).
 
 ### 3.2 공통·명령·인증
@@ -158,7 +160,7 @@ SQLite(W2-16): DO NOT: Use SQL features newer than 3.46 without testing in the i
 | `OkOut`, `HealthOut`, `ReadyOut` | `ok: bool` / `status: Literal["ok"]` / `status: Literal["ready"]`, `profile: str` |
 | `ExpectIn` / `ExpectVersionIn` | `profile: str`(1~64자), `version: int \| None = None`(`ge=0`) / `profile: str`, `version: int`(`ge=0`) |
 | `CommandIn` | `expect: ExpectIn`. 본문이 더 없는 명령은 이것을 그대로 쓴다 |
-| `CommandOut` | `command_id: int`, `type: str`, `status: CommandStatus`, `result: JsonObject \| None`, `error_code: CommandErrorCode \| None`, `error_message: str \| None` [CR-API-04], `created_at: UtcDateTime`, `finished_at: UtcDateTime \| None`. `of(rec: CommandRecord)` |
+| `CommandOut` | `command_id: int`, `type: str`, `status: CommandStatus`, `result: JsonObject \| None`, `error_code: CommandErrorCode \| None`, `error_message: str \| None`, `created_at: UtcDateTime`, `finished_at: UtcDateTime \| None`. `of(rec: CommandRecord)` |
 | `CommandRowOut` / `CommandPage` | `CommandOut`의 필드 + `payload: JsonObject`, `source: CommandSource`, `actor: str`, `priority: int`, `expires_at: UtcDateTime`, `claimed_at: UtcDateTime \| None` / `items: tuple[CommandRowOut, ...]` |
 | `LoginIn` | `username: str`(1~64자), `password: str`(1~256자) |
 | `SessionOut` | `username: str`, `csrf_token: str`, `created_at: UtcDateTime`, `expires_at: UtcDateTime`, `profile: str` |
@@ -190,9 +192,9 @@ SQLite(W2-16): DO NOT: Use SQL features newer than 3.46 without testing in the i
 |---|---|
 | `EquityPointOut` / `EquityPointList` | `⟦EquityPoint⟧ + {t: int}` / `items` |
 | `DailySummaryOut` / `DailySummaryList` | `⟦DailySummary⟧ + {return_pct: Ratio \| None}` / `items` |
-| `AccountBriefOut` | `⟦AccountSnapshot⟧ − {holdings} + {n_holdings: int}` |
+| `AccountBriefOut` | `⟦AccountSnapshot⟧ − {holdings} + {n_holdings: int}`. 브로커가 알려 준 보유 목록은 어느 경로도 내보내지 않는다(종목별 수량은 원장의 `PositionOut`) |
 | `TradingBriefOut` | `state: TradingState`, `reasons: tuple[StateReason, ...]`, `version: int`, `changed_at: UtcDateTime` |
-| `DayCountersOut` | 5.2절 `DayCounters`의 11개 필드(전부 `int`) |
+| `DayCountersOut` | 5.2절 `DayCounters`의 11개 필드(전부 `int`). 뜻은 5.3절 |
 | `OverviewOut` | `as_of: UtcDateTime`, `trade_date: date`, `phase: SessionPhase \| None`, `trading: TradingBriefOut \| None`, `trader: TickTraderOut`, `equity: EquityPointOut \| None`, `day_start_equity_krw: int \| None`, `day_pnl_krw: int \| None`, `day_pnl_pct: Ratio \| None`, `account: AccountBriefOut \| None`, `counts: DayCountersOut`, `last_run: RunOut \| None`, `last_reconcile: ReconcileRunOut \| None`, `llm_spend_usd_micros: int` |
 | `SymbolBlockOut` | `⟦SymbolBlock⟧ + {name, active: bool}` |
 | `PositionOut` / `PositionList` | `⟦Position⟧ + {name, last_price: int \| None, last_price_at: UtcDateTime \| None, quote_stale: bool \| None, eval_krw: int \| None, unrealized_pnl_krw: int \| None, unrealized_pnl_pct: Ratio \| None, plan: PositionPlanOut \| None, blocks: tuple[SymbolBlockOut, ...], live_order_id: int \| None}` / `items` |
@@ -231,7 +233,7 @@ SQLite(W2-16): DO NOT: Use SQL features newer than 3.46 without testing in the i
 | `CandleOut` / `CandleList` | `t: int`, `start_at: UtcDateTime`, `open: int`, `high: int`, `low: int`, `close: int`, `volume: int`, `turnover_krw: int \| None`, `complete: bool` / `symbol: str`, `interval: BarInterval`, `items` |
 | `MarkerOut` / `MarkerList` | `t: int`, `at: UtcDateTime`, `kind: MarkerKind`, `ref_id: str`, `side: Side \| None`, `qty: int \| None`, `price: int \| None`, `action: DecisionAction \| None`, `result: ItemResult \| None`, `order_id: int \| None`, `run_id: str \| None`, `text_ko: str \| None` / `symbol: str`, `items` |
 
-`QuoteOut.last` = `Quote.price`. `bid1`·`ask1`은 core `Quote`에 필드가 없어 계약 1.x에서 **항상 `null`**이다(아키텍처 13.4절이 그렇게 적는다. CR-API-01의 결정: `Quote`·`quotes_latest`·`SCHEMA_VERSION`은 바꾸지 않는다). 화면은 두 값이 `null`인 경우를 정상으로 그린다.
+`QuoteOut.last` = `Quote.price`. `bid1`·`ask1`은 core `Quote`에 필드가 없어 계약 1.x에서 **항상 `null`**이다(아키텍처 13.4절, 14절의 한계 1). 화면은 두 값이 `null`인 경우를 정상으로 그린다.
 
 ### 3.6 제어·리스크·설정 (W3-20)
 
@@ -284,7 +286,7 @@ SQLite(W2-16): DO NOT: Use SQL features newer than 3.46 without testing in the i
 
 ## 4. 경로 표 (스텁의 계약)
 
-읽는 법: 질의의 `[]`는 반복 매개변수(`states=A&states=B`), `P`는 `cursor`+`limit`(2.4절), 본문은 3.2절의 모델, "출처"의 `rm.`은 읽기 모델(5절), 그 밖은 `ApiDeps`의 저장소 포트(6.1절)다. 응답이 `CommandOut`인 행은 명령 경로다(2.6절). 경로 매개변수: `{symbol}`은 `SymbolPath`(`^[0-9A-Z]{6}$`), 문자열 id는 `IdPath`(1~200자), 정수 id는 `gt=0`. 아키텍처가 `{id}`로 적은 경로는 템플릿을 그대로 두고 인자 이름만 `Path(alias="id")`로 바꾼다. 날짜 범위의 질의 이름은 `from`·`to`(`Query(alias=…)`)다.
+읽는 법: 질의의 `[]`는 반복 매개변수(`states=A&states=B`), `P`는 `cursor`+`limit`(2.4절), 본문은 3.2절의 모델, "출처"의 `rm.`은 읽기 모델(5절), 그 밖은 `ApiDeps`의 저장소 포트(6.1절)다. 응답이 `CommandOut`인 행은 명령 경로다(2.6절). 경로 매개변수: `{symbol}`은 `SymbolPath`(`^[0-9A-Z]{6}$`), 문자열 id는 `IdPath`(1~200자), 정수 id는 `RowIdPath`(1~2^53−1, JavaScript가 정확히 다루는 범위). 아키텍처가 `{id}`로 적은 경로는 템플릿을 그대로 두고 인자 이름만 `Path(alias="id")`로 바꾼다(`RowIdAliasPath`). 날짜·시각 범위의 질의 이름은 `from`·`to`(`Query(alias=…)`)이고 2000~2100년 밖이면 422다.
 
 ### 4.1 상태·인증·스트림 (`app.py`, `routes_auth.py`, `sse.py`)
 
@@ -296,7 +298,7 @@ SQLite(W2-16): DO NOT: Use SQL features newer than 3.46 without testing in the i
 | `POST /api/auth/logout` | `logout` | — | `OkOut` + 쿠키 삭제 | 7.5절 |
 | `GET /api/auth/session` | `get_session` | — | `SessionOut` | 7.5절 |
 | `GET /api/meta` | `get_meta` | — | `MetaOut` | 설정과 상수만. 원장을 읽지 않는다 |
-| `GET /api/stream` | `stream` | `last_event_id: str \| None`(≤64자) + 헤더 `Last-Event-ID` | `text/event-stream` | 8절 |
+| `GET /api/stream` | `stream` | `last_event_id: str \| None`(≤64자) | `text/event-stream` | 8절. 헤더 `Last-Event-ID`는 매개변수로 선언하지 않고 `request.headers`에서 읽는다 |
 
 ### 4.2 개요·계좌·의도·주문·체결 (`routes_trading.py`)
 
@@ -306,10 +308,10 @@ SQLite(W2-16): DO NOT: Use SQL features newer than 3.46 without testing in the i
 | `GET /api/equity` | `get_equity` | `from: date \| None`, `to: date \| None` | `EquityPointList` | 기본은 둘 다 현재 거래일. 범위 ≤ 31일(아니면 422). `account.equity_points(kst_instant(from, 00:00), kst_instant(to + 1일, 00:00))`. 점이 `EQUITY_MAX_POINTS`(2,000)를 넘으면 `k = ceil(n / 2000)`번째마다 하나와 마지막 점만 남긴다 |
 | `GET /api/performance/daily` | `list_daily_performance` | `from`, `to`: `date \| None` | `DailySummaryList` | 기본 `to` = 현재 거래일, `from` = `to` − 90일. 범위 ≤ 400일. `account.daily_summaries`. `return_pct = pct_change(end, start)`(`start_equity_krw > 0`일 때) |
 | `GET /api/positions` | `list_positions` | `include_closed: bool = False` | `PositionList` | 9.2절 |
-| `GET /api/positions/{symbol}` | `get_position` | — | `PositionDetailOut` | `positions.get`이 없으면 404. `plan_events(position_id)`, `orders.live(symbol)`, `intents.page(IntentFilter(symbol=…), None, 20)` |
+| `GET /api/positions/{symbol}` | `get_position` | — | `PositionDetailOut` | `positions.get`이 없으면 404. `position`의 파생 필드는 9.2절 `list_positions`의 식이고 재료는 그 종목의 `marketdata.latest_quotes((symbol,))`, `positions.plan(position_id)`(닫힌 계획도 그대로), `account.active_blocks(symbol)`, `orders.live(symbol)`(`live_orders`도 이것이다)이다. `instrument = reference.instrument(symbol)`(없으면 `null`), `positions.plan_events(position_id)`, `recent_intents` = `intents.page(IntentFilter(symbol=…), None, 20)` + `rm.intent_order_aggs(ids)` |
 | `POST /api/positions/{symbol}/exit` | `exit_position` | `ManualExitIn` | `CommandOut` | `order.manual_exit` |
 | `GET /api/intents` | `list_intents` | `states[]: IntentState`, `purposes[]: IntentPurpose`, `sources[]: IntentSource`, `symbol`, `run_id`, `trade_date: date`, `P` | `IntentPage` | `intents.page(IntentFilter(…))` + `rm.intent_order_aggs(ids)` |
-| `GET /api/intents/{intent_id}` | `get_intent` | — | `IntentDetailOut` | `intents.get`(없으면 404), `intents.verdicts`, `approvals.get_by_intent`, `orders.by_intent`, `runs.item(decision_item_id)` |
+| `GET /api/intents/{intent_id}` | `get_intent` | — | `IntentDetailOut` | `intents.get`(없으면 404) + `rm.intent_order_aggs([intent_id])`, `intents.verdicts`, `approvals.get_by_intent`(있으면 + `rm.intent_briefs([intent_id])`. `remaining_s`는 9.3절), `orders.by_intent`, `runs.item(decision_item_id)`(`decision_item_id`가 있을 때. + `runs.outcomes(item_id)`) |
 | `GET /api/orders` | `list_orders` | `states[]: OrderState`, `live: bool = False`, `purposes[]`, `symbol`, `side: Side`, `intent_id`, `trade_date`, `needs_operator: bool \| None`, `P` | `OrderPage` | `live=true`면 `states = LIVE_ORDER_STATES`(둘 다 주면 422). `orders.page(OrderFilter(…))` |
 | `GET /api/orders/{order_id}` | `get_order` | — | `OrderDetailOut` | `orders.get`(없으면 404), `by_intent`, `actions`, `fills`, `brokerlog.calls_for_order` |
 | `GET /api/fills` | `list_fills` | `symbol`, `side`, `trade_date`, `order_id: int`, `intent_id`, `P` | `FillPage` | `rm.fills_page` |
@@ -324,13 +326,13 @@ SQLite(W2-16): DO NOT: Use SQL features newer than 3.46 without testing in the i
 | 경로 | `operation_id` | 질의·본문 | 응답 | 출처·규칙 |
 |---|---|---|---|---|
 | `GET /api/runs` | `list_runs` | `trade_date`, `kind: RunKind`, `statuses[]: RunStatus`, `P` | `RunPage` | `runs.page(RunFilter(…))` + `rm.decision_briefs(run_ids)` |
-| `GET /api/runs/{run_id}` | `get_run` | — | `RunDetailOut` | `runs.get`(없으면 404), `runs.decision`, 항목별 `runs.outcomes`, `intents.by_run`(+ `rm.intent_order_aggs`), `llm_calls.calls`, `approvals.count_pending` |
+| `GET /api/runs/{run_id}` | `get_run` | — | `RunDetailOut` | `runs.get`(없으면 404) + `rm.decision_briefs([run_id])`, `runs.decision`, 항목별 `runs.outcomes`, `intents.by_run` + `rm.intent_order_aggs(ids)`, `llm_calls.calls`, `approvals.count_pending` |
 | `GET /api/runs/{run_id}/snapshot` | `get_run_snapshot` | — | `SnapshotOut` | `runs.snapshot(run.snapshot_id or snapshot_id(run_id))`. 없으면 404 |
 | `GET /api/llm-calls/{id}` | `get_llm_call` | — | `LlmCallOut` | `llm_calls.get`(없으면 404) + `llm_calls.prompt_version(call.prompt_version)` |
 | `GET /api/llm/usage` | `get_llm_usage` | `from`, `to`: `date \| None` | `LlmUsageOut` | 기본 `to` = 현재 거래일, `from` = `to` − 30일. 범위 ≤ 400일. `llm_calls.usage`, `spend_usd_micros(현재 거래일)`, `daily_budget_usd` = 9.1절 `config_text("LLM_DAILY_BUDGET_USD")`, `breaker = kv.get(*KV_LLM_BREAKER)` |
 | `POST /api/agent/run-now` | `run_agent_now` | `CommandIn` | `CommandOut` | `agent.run_now` |
 | `GET /api/approvals` | `list_approvals` | `status: ApprovalStatusQuery = pending`, `P` | `ApprovalPage` | `approvals.page(None if all else (ApprovalStatus(status),))` + `rm.intent_briefs(intent_ids)`. `remaining_s`는 9.3절 |
-| `GET /api/approvals/{approval_id}` | `get_approval` | — | `ApprovalDetailOut` | `approvals.get`(없으면 404), `intents.get`, `intents.verdicts`, `notifications.by_approval` |
+| `GET /api/approvals/{approval_id}` | `get_approval` | — | `ApprovalDetailOut` | `approvals.get`(없으면 404) + `rm.intent_briefs([intent_id])`(`remaining_s`는 9.3절), `intents.get(intent_id)` + `rm.intent_order_aggs([intent_id])`, `intents.verdicts`, `notifications.by_approval`. `intent_id`는 승인 행의 것이다 |
 | `POST /api/approvals/{approval_id}/decision` | `decide_approval` | `ApprovalDecisionIn` | `CommandOut` | `approval.decide`. api는 승인 행을 고치지 않는다(판정은 trader의 CAS) |
 
 ### 4.4 시장 (`routes_market.py`)
@@ -393,24 +395,24 @@ SQLite(W2-16): DO NOT: Use SQL features newer than 3.46 without testing in the i
 | `POST /api/system/backups/run` | `run_backup` | `CommandIn` | `CommandOut` | `backup.run` |
 | `POST /api/system/notify-test` | `send_notify_test` | `CommandIn` | `CommandOut` | `notify.test` |
 
-합계 76개 경로(4.1절 7, 4.2절 14, 4.3절 9, 4.4절 8, 4.5절 12, 4.6절 26), 명령 경로 21개가 `COMMAND_CATALOGUE`의 21개 타입과 일대일이다(테스트로 단언). 같은 접두사의 고정 경로(`/orders/cancel-all`)는 매개변수 경로보다 먼저 선언한다.
+합계 76개 경로(4.1절 7, 4.2절 14, 4.3절 9, 4.4절 8, 4.5절 12, 4.6절 26), 명령 경로 21개가 `COMMAND_CATALOGUE`의 21개 타입과 일대일이다(테스트로 단언). 같은 접두사의 고정 경로(`/orders/cancel-all`, `/reports/export`)는 매개변수 경로보다 먼저 선언한다.
 
 ## 5. 읽기 모델 (`storage/repos/readmodels.py`, W2-16)
 
 ### 5.1 범위와 규칙
 
 - 저장소 포트로 답할 수 없는 **여러 테이블을 잇는 읽기 7개**만 둔다(R1~R7). 한 집계 안의 읽기는 경로가 포트를 직접 쓴다(4절). 이 파일은 포트가 없고 `api`만 쓴다(core `ports_repos` 머리말).
-- 읽기 전용 연결만 쓴다. 쓰기 문장은 없다. 모든 문장은 `sqlreg.register()`로 등록한다(이름은 아래 `-- readmodels.<name>`) [A-ST-01].
+- 읽기 전용 연결만 쓴다. 쓰기 문장은 없다. 모든 문장은 `sqlreg.register(name, sql)`로 등록한다(이름은 아래 `-- readmodels.<name>`). 표 전체를 훑는 R5만 `scan_ok=True`를 준다 — 빠뜨리면 `Database.open()`의 자기 검사가 `ContractError`를 내고 api가 뜨지 않는다 [A-ST-01].
 - 열 이름은 "core 모델의 필드 이름 그대로, JSON 열은 `<필드>_json`, 열거형은 값 문자열, 시각은 27자 UTC 텍스트, bool은 0/1"이라고 가정한다 [A-ST-02]. `storage.md`의 DDL이 다르면 **문장의 열 이름만** 맞추고(`docs/modules/W2-16.md`에 기록) 아래 결과 타입과 메서드 시그니처는 바꾸지 않는다.
-- 문장 안에 열거형 값을 글자로 쓰지 않는다. `:entry`, `:pending` 같은 매개변수에 core 열거형의 `.value`를 묶는다.
+- 문장 안에 열거형 값을 글자로 쓰지 않는다. `:entry`, `:done` 같은 매개변수에 core 열거형의 `.value`를 묶는다. 예외는 부분 인덱스를 태우는 조건 하나다(R5): 매개변수로는 SQLite가 부분 인덱스를 쓰지 못하므로 DDL과 같은 리터럴 목록을 적고 `INDEXED BY`를 붙인다(`storage.md` 2.2절 Q8). 그 목록이 core의 집합과 같은지는 12.2절의 테스트가 본다.
 - 행 → 모델 변환은 이 파일 안에 둔다(다른 저장소 파일의 비공개 도우미를 import하지 않는다). 시각은 `timeutil.parse_utc_text`, 비율은 `money.decimal_from_text`.
 - id 목록은 `json.dumps(list(ids))`를 `:ids_json`에 묶어 `json_each`로 푼다. 500개를 넘으면 `ContractError`. 빈 목록이면 질의하지 않고 빈 매핑을 돌려준다.
 
 ### 5.2 공개 이름
 
 ```python
-def encode_cursor(keys: Sequence[int | str]) -> str                      # 2.4절의 바이트 형식
-def decode_cursor(cursor: str, kinds: Sequence[type[int] | type[str]]) -> tuple[int | str, ...]   # ContractError
+from kiwoom_agent.storage.db import RepoBase                              # W1-01
+from kiwoom_agent.storage.sqlreg import check_limit, decode_cursor, encode_cursor, register   # W1-01. 커서 부호화를 여기서 다시 만들지 않는다
 
 @dataclass(frozen=True, slots=True)
 class FillFilter:      symbol: str | None = None; side: Side | None = None; trade_date: date | None = None
@@ -430,8 +432,7 @@ class FillMarker:      fill_id: int; order_id: int; at: datetime; side: Side; qt
 class DecisionMarker:  item_id: str; run_id: str; at: datetime; action: DecisionAction; result: ItemResult
                        ref_price: int | None; text_ko: str | None
 
-class ReadModels:
-    def __init__(self, db: Database) -> None                 # storage.db.Database (W1-01)
+class ReadModels(RepoBase):                                  # 생성자는 RepoBase의 것이다: ReadModels(db)
     async def fills_page(self, flt: FillFilter | None = None, cursor: str | None = None,
                          limit: int = PAGE_LIMIT_DEFAULT) -> Page[FillRow]                    # R1
     async def intent_briefs(self, intent_ids: Collection[str]) -> Mapping[str, IntentBrief]   # R2
@@ -442,7 +443,7 @@ class ReadModels:
     async def decision_markers(self, symbol: str, since: datetime, until: datetime, limit: int) -> tuple[DecisionMarker, ...]  # R7
 ```
 
-(위 dataclass는 전부 `frozen=True, slots=True`다.) 결과 타입의 필드 이름은 3절 `*Out`의 추가 필드 이름과 같다 — 경로는 `IntentOut.of(intent, name=…, **agg의 필드)`처럼 그대로 넘긴다. 오류: 원장 장애는 `LedgerUnavailableError`, 잘못된 `limit`(1~`PAGE_LIMIT_MAX` 밖)·커서·id 개수는 `ContractError`. 없는 id는 매핑에서 빠진다. 동시성: 메서드는 재진입 가능하고 상태가 없다.
+(위 dataclass는 전부 `frozen=True, slots=True`다.) 결과 타입의 필드 이름은 3절 `*Out`의 추가 필드 이름과 같다. 경로는 행의 키(`intent_id`, `run_id`)를 **뺀** 필드를 키워드로 넘긴다(`IntentOut.of(intent, name=…, n_orders=agg.n_orders, …)`. 키까지 펼치면 `TypeError`다). 매핑에 없는 id는 주문이나 판단이 없는 것이므로 0·`None`·`False`를 적어 넘긴다. `of`에는 기본값이 없다 — 집계 읽기를 빠뜨린 경로가 '주문 0건, 개입 필요 없음'을 보이는 대신 mypy와 실행에서 실패하게 하려는 것이다. 오류: 원장 장애는 `LedgerUnavailableError`, 잘못된 `limit`(1~`PAGE_LIMIT_MAX` 밖)·커서·id 개수는 `ContractError`. 없는 id는 매핑에서 빠진다. 동시성: 메서드는 재진입 가능하고 상태가 없다.
 
 ### 5.3 SQL
 
@@ -478,17 +479,25 @@ SELECT d.run_id, d.status AS decision_status, d.fallback_reason, d.market_view, 
        (SELECT COUNT(*) FROM order_intents AS i WHERE i.run_id = d.run_id) AS n_intents
 FROM decisions AS d WHERE d.run_id IN (SELECT value FROM json_each(:ids_json));
 
--- readmodels.day_counters          (R5. 한 행)
+-- readmodels.day_counters          (R5. 한 행. scan_ok=True)
 SELECT
- (SELECT COUNT(DISTINCT intent_id) FROM orders WHERE trade_date = :d AND purpose = :entry AND sent_at IS NOT NULL) AS entries_today,
- (SELECT COUNT(*) FROM orders WHERE trade_date = :d AND purpose = :entry AND sent_at IS NOT NULL) AS entry_orders_today,
- (SELECT COUNT(*) FROM orders WHERE state IN (SELECT value FROM json_each(:live_states_json))) AS live_orders,
+ (SELECT COUNT(*) FROM order_intents WHERE trade_date = :d AND purpose = :entry
+     AND (state IN (SELECT value FROM json_each(:counted_states_json)) OR (state = :done AND result <> :not_sent))) AS entries_today,
+ (SELECT COALESCE(SUM(1 + not_sent_resends + reauth_resend_used), 0) FROM orders WHERE trade_date = :d AND purpose = :entry)
+   + (SELECT COUNT(*) FROM order_intents INDEXED BY ix_order_intents_open
+       WHERE state IN ('AWAITING_APPROVAL','APPROVED','SUBMITTING')
+         AND state IN (SELECT value FROM json_each(:unclaimed_states_json)) AND trade_date = :d AND purpose = :entry) AS entry_orders_today,
+ (SELECT COUNT(*) FROM orders INDEXED BY ux_orders_one_live_per_symbol
+   WHERE state IN ('PENDING_SUBMIT','SUBMITTING','SUBMITTED','PARTIALLY_FILLED','CANCEL_PENDING','UNKNOWN')) AS live_orders,
  (SELECT COUNT(*) FROM orders WHERE needs_operator = 1) AS needs_operator_orders,
- (SELECT COUNT(*) FROM order_intents WHERE state IN (SELECT value FROM json_each(:open_intent_states_json))) AS open_intents,
- (SELECT COUNT(*) FROM approvals WHERE status = :pending) AS pending_approvals,
+ (SELECT COUNT(*) FROM order_intents INDEXED BY ix_order_intents_open
+   WHERE state IN ('AWAITING_APPROVAL','APPROVED','SUBMITTING')) AS open_intents,
+ (SELECT COUNT(*) FROM approvals INDEXED BY ix_approvals_pending WHERE status = 'pending') AS pending_approvals,
  (SELECT COUNT(*) FROM positions WHERE qty > 0) AS open_positions,
- (SELECT COUNT(*) FROM reconcile_diffs WHERE resolved_at IS NULL AND severity = :blocking) AS blocking_diffs,
- (SELECT COUNT(*) FROM symbol_blocks WHERE cleared_at IS NULL AND (expires_at IS NULL OR expires_at > :now)) AS active_blocks,
+ (SELECT COUNT(*) FROM reconcile_diffs INDEXED BY ix_reconcile_diffs_open
+   WHERE resolved_at IS NULL AND severity = :blocking) AS blocking_diffs,
+ (SELECT COUNT(*) FROM symbol_blocks INDEXED BY ux_symbol_blocks_active
+   WHERE cleared_at IS NULL AND (expires_at IS NULL OR expires_at > :now)) AS active_blocks,
  (SELECT COUNT(*) FROM fills AS f JOIN orders AS o ON o.id = f.order_id WHERE o.trade_date = :d AND f.kind = :exec) AS fills_today,
  (SELECT COUNT(*) FROM agent_runs WHERE trade_date = :d) AS runs_today;
 
@@ -506,11 +515,11 @@ WHERE di.symbol = :symbol AND d.created_at >= :since AND d.created_at < :until
 ORDER BY d.created_at DESC, di.item_id DESC LIMIT :limit;
 ```
 
-매개변수의 출처: `:entry` = `IntentPurpose.ENTRY`, `:entry_kind` = `DecisionItemKind.ENTRY`, `:pending` = `ApprovalStatus.PENDING`, `:blocking` = `DiffSeverity.BLOCKING`, `:exec` = `FillKind.EXEC`, `:hold` = `DecisionAction.HOLD`, `:implicit` = `ItemResult.IMPLICIT`, `:live_states_json` = `LIVE_ORDER_STATES`, `:open_intent_states_json` = `OPEN_INTENT_STATES`, `:d` = `date_text(trade_date)`, 시각 = `utc_text(…)`. R3의 `needs_operator = needs_operator_n > 0`, `SUM`이 `NULL`일 수 없다(그룹에 행이 하나 이상).
+매개변수의 출처: `:entry` = `IntentPurpose.ENTRY`, `:entry_kind` = `DecisionItemKind.ENTRY`, `:counted_states_json` = `OPEN_INTENT_STATES | {IntentState.SHADOWED}`, `:unclaimed_states_json` = `UNCLAIMED_INTENT_STATES`, `:done` = `IntentState.DONE`, `:not_sent` = `IntentResult.NOT_SENT`, `:blocking` = `DiffSeverity.BLOCKING`, `:exec` = `FillKind.EXEC`, `:hold` = `DecisionAction.HOLD`, `:implicit` = `ItemResult.IMPLICIT`, `:d` = `date_text(trade_date)`, 시각 = `utc_text(…)`. R3의 `needs_operator = needs_operator_n > 0`, `SUM`이 `NULL`일 수 없다(그룹에 행이 하나 이상).
 
-`entries_today`·`entry_orders_today`는 core `RiskCounters`의 같은 이름과 정의를 맞춘 **표시용 근사치**다(전송까지 간 진입 의도 수 / 진입 주문 수). 판정에 쓰이는 값은 trader의 리스크 엔진만 계산한다.
+`entries_today`·`entry_orders_today`의 뜻은 core `RiskCounters`의 같은 이름과 같다(`risk.md` 7.1절. 식은 7.4절의 참조 SQL을 옮긴 것이다). 앞의 것은 오늘의 진입 의도 가운데 승인 대기·승인·전송 중·`SHADOWED`와 `NOT_SENT`가 아닌 `DONE`의 수이고, 뒤의 것은 진입 주문마다 1 + 재전송 횟수에 아직 청구되지 않은 진입 의도를 더한 수다. 전송된 것만 세면 규칙 B08이 이미 거절하는 때에 화면이 `2/3`을(종이 모드에서는 `0/3`을) 보여 준다. 뜻이 같아도 화면의 값은 **표시용**이다: 판정은 trader의 리스크 엔진이 자기가 읽은 값으로만 한다.
 
-EXPLAIN 기대(단위 테스트가 `EXPLAIN QUERY PLAN`으로 단언): R1은 `fills`를 기본 키 역순으로 훑고 정렬용 임시 B-트리가 없다. R2·R3·R4는 `json_each`가 바깥이고 `order_intents`·`orders`·`decisions`를 인덱스로 찾는다(`SCAN orders`가 없다). R6·R7은 `orders(symbol)`·`decision_items(symbol)` 인덱스를 쓴다. 필요한 인덱스는 15절 [A-ST-04].
+EXPLAIN 기대(단위 테스트가 `EXPLAIN QUERY PLAN`으로 단언): R1은 `fills`를 기본 키 역순으로 훑고 정렬용 임시 B-트리가 없다. R2·R3·R4는 `json_each`가 바깥이고 `order_intents`·`orders`·`decisions`를 인덱스로 찾는다(`SCAN orders`가 없다). R6·R7은 `orders(symbol)`·`decision_items(symbol)` 인덱스를 쓴다. R5가 표 전체를 훑는 곳은 정확히 셋이다: `order_intents`(`entries_today`), `orders`(`needs_operator_orders`), `positions`(`open_positions`). 나머지는 `INDEXED BY`로 적은 부분 인덱스와 거래일 인덱스를 탄다. `scan_ok=True`인 문장은 등록부가 더 검사하지 않으므로 넷째 훑기를 막는 것은 이 단언뿐이다. 셋을 위한 인덱스는 만들지 않는다 — 개요와 리스크 화면이 요청할 때만 읽고, 주문과 의도가 2만 행씩이어도 약 30 ms다(측정값). 필요한 인덱스는 15절 [A-ST-04].
 
 ## 6. API 핵심 (W2-22)
 
@@ -575,7 +584,7 @@ def config_int(cfg: EffectiveConfig | None, name: str) -> int | None
 def config_decimal(cfg: EffectiveConfig | None, name: str) -> Decimal | None
 ```
 
-- `ApiDeps`의 필드 타입은 전부 core 포트이거나 이 파일의 Protocol이다(구현 클래스 이름은 조립 루트 W4-01에만 나온다. 아키텍처 4.4절 [A-OP-05]). 저장소는 일반 읽기 연결에 묶인 것이고, `StreamHub`가 쓰는 꼬리 전용 연결의 저장소는 조립 루트가 `StreamHub` 생성자에 따로 넘긴다(8.2절).
+- `ApiDeps`의 필드 타입은 전부 core 포트이거나 이 파일의 Protocol이다(구현 클래스 이름은 조립 루트 W4-01에만 나온다. 아키텍처 4.4절 [A-OP-05]). 예외는 `readmodels` 하나다: 같은 웨이브인 W2-16의 구체 타입이고 `TYPE_CHECKING`에서만 import한다. W2-16의 파일이 아직 없을 때 그 import 줄에 나는 mypy 오류는 W2-22의 실패가 아니다(13절). 저장소는 일반 읽기 연결에 묶인 것이고, `StreamHub`가 쓰는 꼬리 전용 연결의 저장소는 조립 루트가 `StreamHub` 생성자에 따로 넘긴다(8.2절).
 - api의 대기(허브 루프, 명령 장폴링)는 `asyncio.sleep`을 직접 쓴다(아키텍처 5.1절의 허용 목록). 가상 루프에서도 루프 자신의 타이머는 실제 시간이라서(`testing.md` 4절) `sim day --serve`와 e2e에서 그대로 돈다 [A-TK-05].
 - `SymbolNames`: 처음 쓸 때 `reference.instruments()` 전체를 읽어 `{symbol: name}`으로 둔다. 모르는 종목을 물었고 마지막 적재가 `reload_after_s`보다 오래됐으면 한 번 다시 읽는다.
 - `EffectiveConfig.values`의 값은 JSON-plain이다(정수는 정수, 소수·실수는 문자열). `config_decimal`은 둘 다 받는다. 변환에 실패하면 `None`.
@@ -609,8 +618,8 @@ BODY_LIMIT_BYTES: Final = 65_536
 1. `request_id = deps.ids.token_hex(8)`(16자 hex. 클라이언트가 보낸 값은 쓰지 않는다). `scope.setdefault("state", {})["request_id"] = request_id`.
 2. `runtime.shutting_down`이고 경로가 `/healthz`가 아니면 503 `shutting_down`으로 답하고 끝낸다.
 3. `send`를 감싸 `http.response.start`에 헤더를 더한다: `X-Request-ID`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Content-Security-Policy`(아키텍처 13.3절의 값. `API_DOCS_ENABLED`일 때 `/api/docs`만 예외), 그리고 `Cache-Control` — 응답에 이미 있으면 두고(스트림의 `no-cache`), 없으면 `/api/*`·`/healthz`·`/readyz`는 `no-store`, `/assets/*`는 `public, max-age=31536000, immutable`, 그 밖(`index.html`과 SPA 폴백)은 `no-cache`.
-4. 안쪽 앱이 예외를 내면: 응답이 시작되기 전이면 500 `internal_error` 봉투를 직접 보내고, 시작된 뒤면 기록만 한다(다시 올리지 않는다).
-5. 끝에 접근 로그 1줄: `request_id`, `method`, 경로 템플릿(`scope["route"].path`, 없으면 원 경로), `status`, `duration_ms`(`wall.wall_monotonic()`), `user`. **질의 문자열·헤더·본문은 기록하지 않는다.**
+4. 안쪽 앱이 예외를 내면: 응답이 시작되기 전이면 500 `internal_error` 봉투를 직접 보내고, 시작된 뒤면 기록만 한다(다시 올리지 않는다). 어느 쪽이든 6.3절 끝의 오류 로그를 남긴다.
+5. 끝에 접근 로그 1줄(`event = "http_request"`): `msg`에 메서드, 경로 템플릿(`scope["route"].path`, 없으면 원 경로), 상태, `request_id`, 사용자 이름을 적고 걸린 시간(`wall.wall_monotonic()`의 차)은 `extra`의 `elapsed_ms`로 준다(2.7절). **질의 문자열·헤더·본문은 기록하지 않는다.**
 
 **`BodyGuardMiddleware`** (`POST`·`PUT`·`PATCH`·`DELETE`만. `GET`은 `receive`를 건드리지 않고 넘긴다 — 스트림의 연결 끊김 감지를 깨지 않기 위해서다)
 
@@ -649,11 +658,13 @@ def install_error_handlers(app: FastAPI) -> None     # ApiError, RequestValidati
 | `NotFound` | 404, `details = {"kind", "key"}` |
 | `CommandRejected` | `invalid_payload` → 422(`details.fields`는 `"body." + 필드`), 그 밖 → 400 `bad_request`(`message = safe_message_ko`) |
 | `ConfigError` | 422, `details = {"problems": list(exc.problems)}` |
-| `ContractError`(하위 포함) | 422(잘못된 커서·`limit`). `details = {}`. 스택과 함께 warning으로 기록한다 |
+| `ContractError`(하위 포함) | 422(잘못된 커서·`limit`). `details = {}`. `exc_info`를 붙여 warning으로 기록한다 |
 | `LedgerUnavailableError`, `SchemaMismatchError` | 503 `ledger_unavailable`, `Retry-After: 1` |
-| 그 밖(`WriteNotAllowedError`, `CalendarMissing` 포함) | 500 `internal_error`. 스택은 로그에만 남는다 |
+| 그 밖(`WriteNotAllowedError`, `CalendarMissing` 포함) | 500 `internal_error`. 원인은 로그에만 남는다(아래) |
 
-422 본문에는 입력값, pydantic의 `msg`·`ctx`·`input`을 싣지 않는다(비밀번호가 되돌아가지 않게 한다). 모든 오류 응답은 `JSONResponse(ErrorOut.model_dump(mode="json"))`이고 `request_id`는 `request.state.request_id`다.
+422 본문에는 입력값, pydantic의 `msg`·`ctx`·`input`을 싣지 않는다(비밀번호가 되돌아가지 않게 한다). 로그도 같다: `RequestValidationError`의 `str()`·`repr()`과 스택에는 거부한 입력값이 그대로 들어 있으므로 `loc`과 `type`만 적고 `exc_info`를 주지 않는다. 모든 오류 응답은 `JSONResponse(ErrorOut.model_dump(mode="json"))`이고 `request_id`는 `request.state.request_id`다.
+
+500을 만드는 두 곳(위 표의 마지막 행, 6.2절 `RequestContextMiddleware`의 4단계)은 `log.error("처리하지 못한 예외 request_id=%s", request_id, exc_info=exc, extra={"event": "api_internal_error"})`를 남긴다. 응답에는 `request_id`밖에 없으므로 이 줄이 원인을 찾는 유일한 단서다.
 
 ### 6.4 `api/commands.py`
 
@@ -675,7 +686,7 @@ def command_response(record: CommandRecord) -> JSONResponse       # finished면 
 4. `payload = parse_command_payload(command_type, fields)`. `expect.version`이 필요한 명령은 호출자가 `fields["expect_version"]`에 넣어 준다.
 5. `command_spec(command_type).risk_increasing`이면 `await refresh_trader(deps)` 뒤 `deps.trader_clock.available()`이 거짓일 때 503 `trader_unavailable`(`details = {"trader_status", "age_s"}`). 위험을 줄이는 명령은 이 검사를 하지 않는다(F54).
 6. `new = new_command(payload, source=CommandSource.DASHBOARD, actor=actor_of(session), idempotency_key=key, wall_now=deps.wall.wall_now())`.
-7. 한 트랜잭션 `await deps.db.write(fn, durable=True)`:
+7. 한 트랜잭션 `await deps.db.write(fn)`(옵션 없음. 6.6절):
    1. `record, created = await deps.commands.insert(tx, new)`.
    2. `created`가 거짓이고 (`record.type != new.type` 또는 `record.payload != new.payload`) → `ApiError(IDEMPOTENCY_KEY_REUSE, details={"command_id": record.id, "type": record.type})`를 올린다(롤백. F55).
    3. `created`면 `await deps.audit.append(tx, AuditEntry(at=new.created_at, actor=new.actor, source=CommandSource.DASHBOARD, action=AUDIT_ACTION_COMMAND_PREFIX + new.type, target=target, outcome=AuditOutcome.OK, ip=client_ip(request), user_agent=UA 앞 200자, command_id=record.id, detail={}))`. payload는 감사 행에 넣지 않는다.
@@ -683,7 +694,7 @@ def command_response(record: CommandRecord) -> JSONResponse       # finished면 
 
 `wait_command`: `deadline = wall_monotonic() + wait_ms / 1000`. 반복: `rec = await commands.get(id)`(없으면 `None` 반환) → `rec.finished`거나 `runtime.shutting_down`이거나 `wall_monotonic() >= deadline`이면 반환 → `await asyncio.sleep(COMMAND_POLL_S)`. `wait_ms = 0`이면 한 번만 읽는다.
 
-거절(1~5단계)은 원장에 쓰지 않고 구조화 로그 `command_refused`(`type`, `code`, `request_id`)만 남긴다. `expect.version`·전제 조건의 판정은 trader 처리기의 몫이고 결과는 `CommandOut.status = "rejected"`, `error_code`, `error_message`로 돌아온다(`result`는 성공일 때만 결과 모델이고 그 밖에는 `{"detail": …}` 또는 `null`이다 — `ops.md` 7절. api는 해석하지 않고 그대로 내보낸다). api는 `trading_state`·`approvals`·`runtime_settings`를 쓰지 않는다(쓰기 가드가 막는다).
+거절(1~5단계)은 원장에 쓰지 않고 로그 한 줄(`event = "command_refused"`, `msg`에 명령 종류·오류 코드·`request_id`. 2.7절)만 남긴다. `expect.version`·전제 조건의 판정은 trader 처리기의 몫이고 결과는 `CommandOut.status = "rejected"`, `error_code`, `error_message`로 돌아온다(`result`는 성공일 때만 결과 모델이고 그 밖에는 `{"detail": …}` 또는 `null`이다 — `ops.md` 7절. api는 해석하지 않고 그대로 내보낸다). api는 `trading_state`·`approvals`·`runtime_settings`를 쓰지 않는다(쓰기 가드가 막는다).
 
 ### 6.5 `api/server.py`
 
@@ -700,7 +711,7 @@ async def close_streams(app: FastAPI) -> None                                   
 async def stop_server(server: EmbeddedServer, serving: asyncio.Future[None], grace_s: float) -> None   # A3
 ```
 
-- 설정: `uvicorn.Config(app, host=host or settings.api_host, port=port or settings.api_port, lifespan="on", log_config=None, access_log=False, proxy_headers=False, server_header=False, date_header=True, timeout_graceful_shutdown=settings.api_shutdown_grace_s)`. `port=0`이면 빈 포트(테스트, `sim day --serve`).
+- 설정: `uvicorn.Config(app, host=settings.api_host if host is None else host, port=settings.api_port if port is None else port, lifespan="on", log_config=None, access_log=False, proxy_headers=False, server_header=False, date_header=True, timeout_graceful_shutdown=settings.api_shutdown_grace_s)`. `port=0`이면 빈 포트다(테스트, `sim day --serve`. 실제 번호는 `bound_port`). `port or settings.api_port`로 쓰지 않는다 — 0이 거짓이라 `API_PORT`에 붙고, 같은 기계에서 도는 테스트끼리 부딪힌다(고정 포트 금지: 아키텍처 5.9절).
 - uvicorn은 시작 실패(포트 사용 중, lifespan 실패)에서 `SystemExit(3)`을 낸다. `serve_forever`가 `ApiStartupError`로 바꾼다(F53: 수명주기가 종료 코드를 정한다).
 - 수명주기(W4-02)가 부르는 순서와 뜻: **A1** `begin_shutdown` = `runtime.shutting_down = True` + `server.should_exit = True`(uvicorn이 수신 소켓을 닫고, 남은 keep-alive 요청은 6.2절의 503을 받는다). **A2** `close_streams` = `await app.state.hub.close()`(8.6절). **A3** `stop_server` = `serving`을 `grace_s + 1`초 기다리고, 안 끝나면 `server.force_exit = True` 뒤 1초 더, 그래도 안 끝나면 취소한다. A4(heartbeat `stopped`, 연결 닫기)는 수명주기의 것이다.
 - A2를 A3보다 먼저 하는 이유: 열린 스트림은 uvicorn의 정상 종료를 `timeout_graceful_shutdown`까지 붙잡는다.
@@ -708,7 +719,8 @@ async def stop_server(server: EmbeddedServer, serving: asyncio.Future[None], gra
 ### 6.6 동시성과 트랜잭션
 
 - 처리 함수는 전부 `async def`이고 블로킹 호출이 없다(`asyncio.to_thread`는 `api/auth.py`의 scrypt뿐).
-- 쓰기 트랜잭션은 세 가지뿐이다: 명령 삽입 + 감사(6.4절), 로그인 세션 + 감사(7.4절), 로그아웃 폐기 + 감사(7.5절). 그 밖의 경로는 읽기만 한다. 한 요청 안의 여러 읽기는 같은 스냅샷이 아니다(읽기 연결은 자동 커밋). 화면은 이벤트로 다시 조회하므로 허용한다.
+- 쓰기 트랜잭션은 네 가지뿐이다: 명령 삽입 + 감사(6.4절), 실패한 로그인의 감사 행(7.4절 4번), 로그인 세션 + 감사(7.4절 5번), 로그아웃 폐기 + 감사(7.5절). 넷 다 `db.write(fn)`이고 옵션을 주지 않는다. `durable=True`는 trader 전용이라 api의 연결에서는 `ContractError`다(아키텍처 5.8절, `storage.md` 5.3절) — 주면 로그인과 kill을 포함한 모든 명령이 422로 끝난다. 보통 커밋은 프로세스가 죽어도 남는다. `fn`은 잠금 경합 때 처음부터 다시 불릴 수 있으므로 트랜잭션 밖의 상태를 바꾸지 않는다.
+- 그 밖의 경로는 읽기만 한다. 한 요청 안의 여러 읽기는 같은 스냅샷이 아니다(읽기 연결은 자동 커밋). 화면은 이벤트로 다시 조회하므로 허용한다.
 - 공유 상태: `RuntimeFlags`, `SymbolNames`, `LoginThrottle`(7.3절), `StreamHub`(8절). 전부 한 이벤트 루프 안에서만 만지고 `await` 사이에 불변식이 깨지는 구간이 없게 짠다(락 없음).
 
 ## 7. 인증 (W2-23: `api/auth.py`, `api/routes_auth.py`)
@@ -736,7 +748,7 @@ async def stop_server(server: EmbeddedServer, serving: asyncio.Future[None], gra
 ### 7.2 공개 이름 (`api/auth.py`)
 
 ```python
-# 감사 action의 글자는 core 상수다(AuditWatcher(W3-08)와 같은 이름을 본다) [CR-API-05]:
+# 감사 action의 글자는 core 상수다(AuditWatcher(W3-08)와 같은 이름을 본다):
 # from kiwoom_agent.core.models_ops import AUDIT_ACTION_LOGIN, AUDIT_ACTION_LOGIN_LOCKOUT, AUDIT_ACTION_LOGOUT, AUDIT_ACTION_COMMAND_PREFIX
 def hash_password(password: str) -> str                 # 새 salt = secrets.token_bytes(16). W4-03 `admin hash-password`가 부른다
 def verify_password(password: str, encoded: str) -> bool        # 동기(약 90 ms). 형식이 틀리면 False. hmac.compare_digest(bytes)
@@ -786,11 +798,11 @@ class SessionService:                                   # deps.Authenticator를 
 
 ### 7.4 로그인 (`POST /api/auth/login` → `SessionService.login`)
 
-1. (미들웨어가 `Origin`을 확인했다.) `login_enabled`가 거짓이면 503 `login_unavailable` [CR-API-02].
+1. (미들웨어가 `Origin`을 확인했다.) `login_enabled`가 거짓이면 503 `login_unavailable`.
 2. `retry = throttle.retry_after_s(ip)`. 0보다 크면 429 `login_throttled`(`Retry-After: retry`, `details.retry_after_s`). 감사 행은 쓰지 않는다(잠금이 걸릴 때 이미 썼다).
 3. `ok_pw = await asyncio.to_thread(verify_password, password, 해시)` — 사용자 이름이 틀려도 **항상** 실행한다(시간 차를 없앤다). 동시에 도는 검증은 `asyncio.Semaphore(2)`로 묶는다(호출당 메모리 약 32 MiB). `ok_user = hmac.compare_digest(username.encode(), DASHBOARD_ADMIN_USERNAME.encode())`.
 4. 실패(`not (ok_user and ok_pw)`): `until = throttle.record_failure(ip)`. 한 트랜잭션으로 감사 행 `login`/`denied`를 쓰고, `until`이 있으면 `login_lockout`/`denied` 행도 쓴다. 응답은 사유와 무관하게 같은 401 `unauthenticated`. **입력한 사용자 이름은 맞지 않으면 어디에도 남기지 않는다**(비밀번호를 이름 칸에 친 경우를 막는다).
-5. 성공: `throttle.record_success(ip)`. `sid`를 만들고 `AuthSession(sid=sid_hash, username=관리자 이름, created_at, expires_at, ip, user_agent=앞 200자)`. 한 트랜잭션(`durable=True`): `audit.create_session(tx, session)` + 감사 행 `login`/`ok`. `DuplicateKeyError`면 `sid`를 새로 뽑아 한 번 더 한다.
+5. 성공: `throttle.record_success(ip)`. `sid`를 만들고 `AuthSession(sid=sid_hash, username=관리자 이름, created_at, expires_at, ip, user_agent=앞 200자)`. 한 트랜잭션(옵션 없음. 6.6절): `audit.create_session(tx, session)` + 감사 행 `login`/`ok`. `DuplicateKeyError`면 `sid`를 새로 뽑아 한 번 더 한다.
 6. 경로 함수가 `set_cookie` 후 `SessionOut`을 돌려준다. 이미 있던 다른 세션은 건드리지 않는다(탭·기기 여러 개 허용).
 
 비밀번호, `sid`, 쿠키 값, CSRF 토큰은 로그·감사·오류 응답에 넣지 않는다.
@@ -798,7 +810,7 @@ class SessionService:                                   # deps.Authenticator를 
 ### 7.5 세션·로그아웃·메타·감사 행
 
 - `GET /api/auth/session`: `SessionOut(username, csrf_token=auth.csrf_token(Cookie 헤더), created_at, expires_at, profile)`. 세션이 없으면 미들웨어가 401을 낸다(SPA는 이것으로 로그인 여부를 안다).
-- `POST /api/auth/logout`: 한 트랜잭션으로 `audit.revoke_session(tx, session.sid, wall_now())` + 감사 행 `logout`/`ok`. 이어서 `hub.close_session(session.sid)`(그 세션의 스트림에 `bye {reason: "session_expired"}`), `clear_cookie`, `OkOut(ok=True)`. 행을 지우지 않고 폐기 시각을 남긴다 — core 포트에 삭제가 없다 [CR-API-03].
+- `POST /api/auth/logout`: 한 트랜잭션으로 `audit.revoke_session(tx, session.sid, wall_now())` + 감사 행 `logout`/`ok`. 이어서 `hub.close_session(session.sid)`(그 세션의 스트림에 `bye {reason: "session_expired"}`), `clear_cookie`, `OkOut(ok=True)`. 행을 지우지 않고 폐기 시각을 남긴다(아키텍처 13.3절. 행은 보존 정리가 지운다).
 - `GET /api/meta`: `MetaOut(profile=settings.profile, env=settings.kiwoom_env, trading_mode=settings.trading_mode, build_id=settings.app_git_sha, contract_version=CONTRACT_VERSION)`.
 
 api가 쓰는 감사 행(AuditWatcher W3-08과의 인터페이스 [A-OP-03]). 공통: `at = wall_now()`, `source = CommandSource.DASHBOARD`, `ip`, `user_agent`.
@@ -881,7 +893,9 @@ async def stream(request: Request, last_event_id: Annotated[str | None, Query(ma
 
 허브의 상태: `epoch: str`, `cursor: int`(구독자에게 마지막으로 낸 `events.id`), `closed: bool`, `subs: set[_Subscription]`(발행 대상이자 한도의 기준), `open_streams: int`(8.4절 4단계에 들어가 `finally`에 닿지 않은 생성기 수), `_sent: dict[str, tuple[Quote, bool]]`(종목별 마지막으로 낸 시세와 `stale`), `stale_after_s: int`, 통계 카운터. `_Subscription`(`slots=True, eq=False`): `session: AuthSession`, `queue: asyncio.Queue[ServerSentEvent | None]`(`maxsize=API_SSE_QUEUE_SIZE`), `closing: ByeReason | None`.
 
-`prime()`(lifespan 시작에서 한 번. 멱등): `epoch = await kv.get(*KV_META_STREAM_EPOCH)`(문자열이 아니면 `ContractError` — 마이그레이션된 원장에는 반드시 있다 [A-ST-05]), `cursor = await tailer.max_event_id()`, `await tailer.quotes()`의 결과로 `_sent`를 채우되 **내보내지 않는다**, `stale_after_s` = `kv.get(*KV_SYSTEM_CONFIG)`의 `values["MARKETDATA_STALE_AFTER_S"]`(없으면 `DEFAULT_STALE_AFTER_S`), `await tailer.has_event(SimFinished.EVENT_TYPE)`이면 `trader_clock.mark_sim_finished()`. `stats()`는 동기이고 원장을 읽지 않는다 — `/api/system/status`와 api heartbeat 행의 `detail.sse_connections`(조립 루트의 탐침, `ops.md` 3.4.2절)가 쓴다.
+`prime()`(lifespan 시작에서 한 번. 멱등): 맨 먼저 `await calendar.reload()`를 부른다. `MarketCalendar`는 생성자에서 아무것도 읽지 않으므로 이 호출이 없으면 `phase`와 `session`이 계속 `null`이다. `StorageError`면 경고 로그(`event = "calendar_reload_failed"`)만 남기고 계속한다 — 캘린더를 못 읽었다고 api가 뜨지 않으면 안 되고, 8.3절의 틱이 다시 읽는다. `ApiDeps.calendar`는 허브의 `calendar`와 같은 객체라서 경로들도 이 적재로 답한다 [A-OP-05]. 이어서 `epoch = await kv.get(*KV_META_STREAM_EPOCH)`(문자열이 아니면 `ContractError` — 마이그레이션된 원장에는 반드시 있다 [A-ST-05]), `cursor = await tailer.max_event_id()`, `await tailer.quotes()`의 결과로 `_sent`를 채우되 **내보내지 않는다**, `stale_after_s` = `kv.get(*KV_SYSTEM_CONFIG)`의 `values["MARKETDATA_STALE_AFTER_S"]`(없으면 `DEFAULT_STALE_AFTER_S`), `await tailer.has_event(SimFinished.EVENT_TYPE)`이면 `trader_clock.mark_sim_finished()`. `stats()`는 동기이고 원장을 읽지 않는다 — `/api/system/status`와 api heartbeat 행의 `detail.sse_connections`(조립 루트의 탐침, `ops.md` 3.4.2절)가 쓴다.
+
+lifespan이 부르는 것은 `prime()`뿐이다. `run()`은 수명주기가 띄운다(`ApiLifecycle.start()`, `ops.md` 9.2절). 그러므로 서버 없이 앱만 구동하면 `hello`와 재생까지만 나오고 새 이벤트와 틱은 나오지 않는다 — 그것까지 보려는 테스트는 `ApiApp.hub_run`을 자기 태스크로 함께 돌린다 [A-TK-04].
 
 프레임 인코딩: 지속 이벤트는 `ServerSentEvent(raw_data=EventOut.of(rec).model_dump_json(), id=f"{epoch}-{rec.id}")`를 **이벤트당 한 번** 만들어 모든 구독자가 공유한다. 이름 있는 프레임은 `ServerSentEvent(event=이름, raw_data=frame.model_dump_json())`이고 `id:`가 없다(브라우저의 마지막 id가 바뀌지 않는다). `retry:`는 보내지 않는다. 한 프레임의 `data:`는 한 줄이다.
 
@@ -904,7 +918,7 @@ async def stream(request: Request, last_event_id: Annotated[str | None, Query(ma
 
 2단계가 동기 구간이어야 하는 이유: 구독 등록(8.4절 4단계)이 `cursor`를 읽는 순간과 발행 사이에 다른 코루틴이 끼면 재생 구간과 라이브 구간이 겹치거나 빈다. `events.id`는 커밋 순서이고 작성자가 trader 하나라서 id 순서로 따라가면 빠지는 행이 없다.
 
-`poll_quotes()`: `quotes = await tailer.quotes()`, `now = trader_clock.now()`. 보낼 항목 = 이번에 바뀐 종목 + `_sent`에 있는 종목 가운데 `quote_is_stale(…)`의 값이 마지막으로 보낸 값과 달라진 것. 비어 있지 않으면 종목 코드순의 `QuoteFrame` 하나를 **손실 허용**으로 발행하고 `_sent`를 고친다. `QuoteItem.last = Quote.price`, `bid1 = ask1 = None` [CR-API-01].
+`poll_quotes()`: `quotes = await tailer.quotes()`, `now = trader_clock.now()`. 보낼 항목 = 이번에 바뀐 종목 + `_sent`에 있는 종목 가운데 `quote_is_stale(…)`의 값이 마지막으로 보낸 값과 달라진 것. 비어 있지 않으면 종목 코드순의 `QuoteFrame` 하나를 **손실 허용**으로 발행하고 `_sent`를 고친다. `QuoteItem.last = Quote.price`, `bid1 = ask1 = None`(14절의 한계 1).
 
 `emit_tick()`:
 
@@ -912,9 +926,9 @@ async def stream(request: Request, last_event_id: Annotated[str | None, Query(ma
 2. `now = trader_clock.now()`, `trade_date = trade_date_of(now)`, `phase = calendar.phase(now)`(`CalendarMissing`이면 `None`).
 3. `TickFrame(now, clock_kind, clock_speed, trade_date, phase, last_event_id=cursor, trader=trader_clock.liveness(), trading_state=ts와 같은 state·version 또는 None)`을 손실 허용으로 발행한다.
 4. `wall_now() >= sub.session.expires_at`인 구독을 `SESSION_EXPIRED`로 닫는다.
-5. 60바퀴마다 `stale_after_s`를 다시 읽는다.
+5. 60바퀴마다 `stale_after_s`를 다시 읽고 `await calendar.reload()`를 부른다(`StorageError`는 기록만 하고 이전 캘린더를 그대로 쓴다). 캘린더 변경 이벤트가 알려 주지 않는 세 경우를 이것이 따라잡는다: `prime()`의 적재 실패, api보다 늦게 쓰인 kv `system/config`(세션 정책 값 [A-MD-01]), `kiwoom-agent calendar import`.
 
-손실 허용 발행: 큐가 절반 이상 찼으면(`qsize() >= maxsize // 2`) 그 구독자에게는 건너뛴다(`dropped_lossy += 1`). `too_slow`를 일으키지 않는다. 원장 읽기가 `LedgerUnavailableError`를 내면 그 바퀴를 건너뛰고(틱은 마지막으로 본 값으로 계속 낸다 — heartbeat 나이가 늘어 `stale`로 바뀐다) 1초 쉰다. 그 밖의 예외는 올려서 `run()`을 끝낸다(감독자가 백오프 재시작).
+손실 허용 발행: 큐가 절반 이상 찼으면(`qsize() >= maxsize // 2`) 그 구독자에게는 건너뛴다(`dropped_lossy += 1`). `too_slow`를 일으키지 않는다. 원장 읽기가 `LedgerUnavailableError`를 내면 그 바퀴를 건너뛰고(틱은 마지막으로 본 값으로 계속 낸다 — heartbeat 나이가 늘어 `stale`로 바뀐다) 1초 쉰다. 쉬는 곳은 `run()`의 루프뿐이다: `poll_events()`·`poll_quotes()`·`emit_tick()`은 스스로 기다리지 않으므로 테스트가 직접 여러 번 부를 수 있다. 그 밖의 예외는 올려서 `run()`을 끝낸다(감독자가 백오프 재시작).
 
 ### 8.4 연결 (`stream()` 생성기)
 
@@ -1066,7 +1080,7 @@ def check_openapi(path: Path) -> bool                  # 파일이 최신이면 
 
 - `new_fastapi`: `FastAPI(title=OPENAPI_TITLE, version=CONTRACT_VERSION, docs_url="/api/docs" if docs_enabled else None, redoc_url=None, openapi_url="/api/openapi.json" if docs_enabled else None, generate_unique_id_function=lambda route: route.name, responses=ERROR_RESPONSES, lifespan=lifespan)`. `include_contract_routes`는 순환 import를 피하려고 함수 안에서 라우터를 import한다.
 - `schemas.ERROR_RESPONSES = {c: {"model": ErrorOut} for c in (400, 401, 403, 404, 409, 422, 503)}`(앱 수준에 주면 기본 `HTTPValidationError` 스키마가 사라진다), `schemas.COMMAND_RESPONSES = {202: {"model": CommandOut}, 428: {"model": ErrorOut}}`, 로그인 경로는 `responses={429: {"model": ErrorOut}}`를 더한다.
-- `build_openapi`: (1) `app = app or contract_app()`. (2) `schema = fastapi.openapi.utils.get_openapi(title=app.title, version=app.version, routes=app.routes)`(캐시하는 `app.openapi()`를 쓰지 않는다). (3) `pydantic.json_schema.models_json_schema([(m, "serialization") for m in STREAM_FRAME_MODELS], ref_template="#/components/schemas/{model}")`의 `$defs`를 `components.schemas`에 합친다(스트림 경로의 응답은 일반 `itemSchema`라서 프레임 모델이 스스로 나오지 않는다). 같은 이름인데 내용이 다르면 `ContractError`. (4) 돌려준다.
+- `build_openapi`: (1) `app = app or contract_app()`. (2) `schema = fastapi.openapi.utils.get_openapi(title=app.title, version=app.version, routes=app.routes)`(캐시하는 `app.openapi()`를 쓰지 않는다). (3) 이름이 `-Input`·`-Output`으로 끝나는 스키마를 원래 이름으로 되돌린다(자기 자신을 가리키는 `JsonPlain`이 요청과 응답 양쪽에 쓰이면 생성기가 둘로 나눈다). (4) `pydantic.json_schema.models_json_schema([(m, "serialization") for m in STREAM_FRAME_MODELS], ref_template="#/components/schemas/{model}")`의 `$defs`를 `components.schemas`에 합친다(스트림 경로의 응답은 일반 `itemSchema`라서 프레임 모델이 스스로 나오지 않는다). (3)과 (4)에서 같은 이름인데 내용이 다르면 `ContractError`. (5) 원소가 자기 자신을 가리키는 배열(`JsonPlain`)의 `items`를 `{}`로 비운다(그대로 두면 생성된 TypeScript 타입이 순환 참조로 `any`가 되어 payload를 읽는 코드의 검사가 꺼진다). (6) 돌려준다.
 - `render_openapi`: `json.dumps(schema, indent=2, ensure_ascii=False, sort_keys=True) + "\n"`. 이 저장소에서 두 번 연달아 만든 결과가 바이트 단위로 같음을 확인했다. 결정적이기 위한 규칙: 스키마 생성이 설정·환경 변수·시각을 읽지 않는다, 모델·열거형의 선언 순서를 바꾸지 않는다, `description`은 docstring에서만 온다.
 - CLI(W4-03 [A-OP-06]): `kiwoom-agent api openapi --out web/openapi.json`은 `write_openapi`, `--check`는 `check_openapi`가 거짓이면 종료 코드 1과 한 줄 안내(`web/openapi.json is out of date; run: kiwoom-agent api openapi --out web/openapi.json`).
 - 구현 앱과의 일치: `build_openapi(create_app(settings, 대역 deps)) == build_openapi()`를 W2-22 테스트가 단언한다(미들웨어·잡이 경로·SPA는 스키마에 나오지 않는다).
@@ -1106,13 +1120,13 @@ tools/openapi-gen/node_modules/.bin/openapi-typescript openapi.json -o src/api/s
 
 ### 10.4 `web/src/api/fixtures/sse_contract.json`
 
-최상위: `{"version": 1, "contract_version": "1.1.0", "stream_epoch": "5f3a9c1e", "frames": {…}, "scenarios": […]}`(`contract_version`은 `core.about.CONTRACT_VERSION`과 같아야 하고 10.5절 1번이 단언한다). 날짜는 거래일 2026-12-23(시각은 UTC)으로 고정한다.
+최상위: `{"version": 1, "contract_version": "<CONTRACT_VERSION>", "stream_epoch": "5f3a9c1e", "frames": {…}, "scenarios": […]}`(`contract_version`은 여기와 `frames.hello`의 `data`에서 모두 `core.about.CONTRACT_VERSION`의 지금 값이고 10.5절 1번이 단언한다). core의 계약 버전이 오르면 W0-05의 생성물 넷(`openapi.json`, `command_catalogue.json`, `schema.d.ts`, 이 파일)을 같은 변경에서 다시 만든다. 날짜는 거래일 2026-12-23(시각은 UTC)으로 고정한다.
 
 `frames`의 값: `{"event": SSE 이벤트 이름 또는 null, "id": SSE id 또는 null, "model": 모델 이름, "data": 객체, "raw": 와이어 문자열}`. `raw`는 `data`를 그 모델로 검증해 `model_dump_json()`한 것을 `fastapi.sse.format_sse_event(data_str=…, event=…, id=…)`에 넣은 결과와 **바이트 단위로 같아야** 한다(줄 순서 `event:` → `data:` → `id:`, 끝은 빈 줄).
 
 | 키 | `event` / `id` | 내용 |
 |---|---|---|
-| `event_order_updated` | `null` / `5f3a9c1e-1041` | `EventOut`: `type = "order.updated"`, `topic = "order"`, `severity = "info"`, `subject = "order:17"`, `symbol = "005930"`, `payload`는 core `OrderUpdated`의 필드 |
+| `event_order_updated` | `null` / `5f3a9c1e-1041` | `EventOut`: `type = "order.updated"`, `topic = "order"`, `severity = "info"`, `subject = "17"`(주 대상의 id 그대로다. `order:` 같은 접두사를 붙이지 않는다 — 아키텍처 6.7절), `symbol = "005930"`, `payload`는 core `OrderUpdated`의 필드 |
 | `event_trading_state_changed` | `null` / `5f3a9c1e-1042` | `EventOut`: `type = "trading.state_changed"`, `severity = "warning"`, `payload`는 core `TradingStateChanged`의 필드 |
 | `hello` | `hello` / `null` | `HelloFrame`: `last_event_id = 1042`, `replay_count = 0`, `profile = "sim-live"`, `env = "sim"`, `trading_mode = "live"` |
 | `tick` | `tick` / `null` | `TickFrame`: `phase = "CONTINUOUS"`, `clock_kind = "system"`, `trader = {"status": "ok", "age_s": 2, "detail": null}`, `trading_state = {"state": "RUNNING", "version": 3}` |
@@ -1159,12 +1173,12 @@ tools/openapi-gen/node_modules/.bin/openapi-typescript openapi.json -o src/api/s
 
 ### 10.5 픽스처를 쓰는 테스트(내용을 여기서 정한다)
 
-1. 프레임: `frames`의 값마다 `data`가 `model`로 검증되고(`extra="forbid"`), 다시 직렬화해 만든 와이어 문자열이 `raw`와 같다. `STREAM_FRAME_MODELS`의 모든 모델과 `ResetReason`·`ByeReason`의 모든 값이 `frames`·`scenarios`에 한 번 이상 나온다. 최상위의 `contract_version`이 `core.about.CONTRACT_VERSION`과 같다.
+1. 프레임: `frames`의 값마다 `data`가 `model`로 검증되고(`extra="forbid"`), 다시 직렬화해 만든 와이어 문자열이 `raw`와 같다. `STREAM_FRAME_MODELS`의 모든 모델과 `ResetReason`·`ByeReason`의 모든 값이 `frames`·`scenarios`에 한 번 이상 나온다. 최상위와 `frames.hello`의 `contract_version`이 `core.about.CONTRACT_VERSION`과 같다.
 2. 시나리오: `given`대로 대역 저장소(epoch, 이벤트 id `min_id..cursor`)와 `StreamHub`를 만들고, `then`의 `action`을 허브 호출로 옮겨 가며(`publish_event` → 대역에 행 추가 + `poll_events()`, `server_close` → `close()`, `overflow` → 구독자가 읽지 않는 동안 이벤트 `API_SSE_QUEUE_SIZE + 1`개, `expire_session` → `FakeWallClock` 전진 + `emit_tick()`) `stream()`이 내는 프레임이 `then`과 순서·내용(부분 일치)까지 같음을 단언한다.
 
 1번은 W0-05, 2번은 W2-23의 단위 테스트다. W5-01의 `tests/contract/api/test_sse_contract.py`는 조립된 앱과 실제 원장(kv `meta/stream_epoch`과 `events` 행을 `given`대로 채운다)에서 같은 시나리오를 `AsgiClient.stream`으로 돌린다 [A-TK-04].
 
-### 10.6 `web/src/api/fixtures/command_catalogue.json` [CR-FE-05]
+### 10.6 `web/src/api/fixtures/command_catalogue.json`
 
 core `commands.describe_commands()`의 출력을 그대로 담은 생성물이다(명령 21종의 `type`, `priority`, `ttl_s`, `timeout_s`, `sources`, `confirm`, `long_running`, `rerun_on_restart`, `restricted_ok`, `risk_increasing`, `description_ko`, `payload_schema`, `result_schema`. `type` 순). W0-05가 만들어 커밋하고, 프런트엔드는 읽기만 한다(`frontend.md` `commands/catalogue.test.ts`가 확인 수준과 위험 방향을 이 파일과 비교한다).
 
@@ -1195,7 +1209,7 @@ def check_command_catalogue(path: Path) -> bool        # 파일이 최신이면 
 | 처리 함수의 예기치 않은 예외, 쓰기 가드 위반 | 예외 처리기, `RequestContextMiddleware` | 500 `internal_error`. 스택·원인은 로그에만 남는다(응답에는 `request_id`뿐) | — |
 | `DASHBOARD_SESSION_SECRET` 교체 | 서명 불일치 | 모든 쿠키가 401이 된다(다시 로그인). 의도한 동작이다 | — |
 | kv 값의 모양이 기대와 다름(`scheduler/plan`, `system/config`) | 방어적 해석 | 해당 필드를 `null`·`false`로 내고 요청은 성공시킨다 | — |
-| 캘린더에 그 연도가 없음 | `CalendarMissing` | `phase`·`session` 등이 `null`(거래는 trader가 `HALTED(calendar_missing)`로 막는다) | 5.1절 |
+| 캘린더에 그 연도가 없음, 시작할 때 캘린더를 읽지 못함 | `CalendarMissing`, `reload()`의 `StorageError` | api는 뜨고 `phase`·`session` 등이 `null`이다. 60틱마다 다시 읽는다(8.3절). 거래는 trader가 `HALTED(calendar_missing)`로 막는다 | 5.1절 |
 
 ## 12. 테스트 계획
 
@@ -1203,7 +1217,9 @@ def check_command_catalogue(path: Path) -> bool        # 파일이 최신이면 
 
 - 파일은 `tests/unit/api/`(W2-16만 `tests/unit/storage/`)에 둔다. 테스트 파일끼리 import할 수 없으므로 대역은 **그 파일 안에** 둔다. 브로커·LLM·Telegram·외부 네트워크를 쓰지 않는다.
 - HTTP 수준의 검사는 `asgi_client` 픽스처(`testkit.asgi.AsgiClient`: `login`, `command`, `stream`, `lifespan`)로 한다 [A-TK-03]. `TestClient`와 `httpx.ASGITransport`는 쓰지 않는다.
-- testkit에는 저장소 가짜가 없다. 각 파일은 `_Stub(**returns)`(호출을 기록하고 정해 둔 값을 돌려주는 async 대역, 15줄 안팎)와 `_deps(**ports) -> ApiDeps`(주지 않은 포트는 빈 `_Stub`)를 갖는다. 모델은 `testkit.builders`, 날짜는 `testkit.dates`, 벽시계는 `testkit.fakes.FakeWallClock`, id는 `ids` 픽스처, 설정은 `make_api_settings` 픽스처로 만든다 [A-TK-01, A-TK-02].
+- `tests/unit/api/`의 비동기 테스트는 `@virtual(real_io="timers")`이고 클라이언트는 `asgi_client(app, hold=clock.hold)`로 만든다 [A-TK-05]. api의 대기(장폴링, 허브의 루프, FastAPI가 스트림의 프레임마다 다시 거는 ping 타이머)가 실제 타이머라서 기본 `@virtual`은 그것을 막는다. 스트림에서는 원인과 상관없어 보이는 `RuntimeError: Attempted to exit a cancel scope …`로 나타난다. 실제 이벤트 루프와 소켓을 쓰는 파일은 `test_server.py`뿐이다(`testing.md` 2.2절 규칙 3).
+- 명령 경로를 부르는 테스트의 설정은 `make_api_settings(API_COMMAND_WAIT_MS=0)`이다. 기본값 3000이면 끝나지 않은 명령마다 3초를 기다려 단위 테스트의 2초 한도를 넘는다. 기한이 지나는 것을 보는 `test_wait_returns_200_when_finished`만 수십 ms의 값과 `SystemClock()` 벽시계를 쓴다 — `FakeWallClock`은 저절로 가지 않아 기한이 오지 않고 폴링이 끝나지 않는다.
+- testkit에는 저장소 가짜가 없다. 각 파일은 `_Stub(**returns)`(호출을 기록하고 정해 둔 값을 돌려주는 async 대역, 15줄 안팎)와 `_deps(**ports) -> ApiDeps`(주지 않은 포트는 빈 `_Stub`)를 갖는다. 모델은 `testkit.builders`, 날짜는 `testkit.dates`, 벽시계는 `testkit.fakes.FakeWallClock`, id는 `ids` 픽스처, 설정은 `make_api_settings` 픽스처로 만든다 [A-TK-01, A-TK-02]. `DatabasePort` 대역의 `write`는 `durable=True`를 받으면 `ContractError`를 낸다 — 실제 원장이 api 역할에게 하는 대로다. 무엇이든 받아 주는 대역이면 모든 명령이 거절되는 코드도 통과한다.
 - 경로 테스트(W3)는 `create_app(settings, _deps(…))`를 `AsgiClient`로 구동한다(실제 미들웨어와 오류 처리기를 거친다). 인증은 고정 `AuthSession`을 돌려주는 `Authenticator` 대역으로 통과시킨다. 실제 원장을 쓰는 왕복은 W5-01과 e2e(`with_api`)가 한다 [A-TK-04].
 
 ### 12.1 W0-05 — `test_schemas.py`, `test_openapi_contract.py`, `test_sse_fixture.py`
@@ -1223,18 +1239,19 @@ def check_command_catalogue(path: Path) -> bool        # 파일이 최신이면 
 
 ### 12.2 W2-16 — `tests/unit/storage/test_readmodels.py`
 
-`ledger_path` 픽스처의 원장에 표준 `sqlite3`로 행을 넣고(같은 웨이브의 저장소 구현을 쓰지 않는다) `open_db`로 연 `Database`로 `ReadModels`를 만든다.
+`ledger_path` 픽스처의 원장에 표준 `sqlite3`로 행을 넣고(같은 웨이브의 저장소 구현을 쓰지 않는다) `open_db(clock)`로 연 `Database`로 `ReadModels`를 만든다. 비동기 테스트는 기본 `@virtual`이다(실제 SQLite는 추적 연결로 돈다).
 
 | 테스트 | 단언 |
 |---|---|
-| `test_cursor_roundtrip_and_rejects` | `decode(encode(k)) == k`. 패딩 포함·잘못된 base64·객체 JSON·원소 수 불일치·257자는 `ContractError` |
+| `test_fills_page_rejects_bad_cursor_and_limit` | 깨진 커서, 원소의 수나 타입이 다른 커서, `limit` 0과 `PAGE_LIMIT_MAX + 1`은 `ContractError`(커서 형식 자체의 검사는 W1-01의 `test_sqlreg.py`에 있다) |
 | `test_fills_page_keyset` | 최신부터 나온다. 쪽 사이에 새 체결을 넣어도 중복·누락이 없다. 마지막 쪽의 `next_cursor`는 `None` |
 | `test_fills_page_filters` | `symbol`·`side`·`trade_date`·`order_id`·`intent_id` 각각과 조합 |
 | `test_intent_order_aggs` | 주문 사슬 3건의 합계, `last_order_state`는 `seq`가 가장 큰 주문의 것, `needs_operator` |
 | `test_briefs` | R2·R4의 값 대응. 없는 id는 빠진다. 빈 입력은 질의하지 않는다. 501개는 `ContractError` |
-| `test_day_counters` | 11개 값이 손으로 센 값과 같다(전송 전 주문은 `entries_today`에 들지 않는다, 만료된 차단은 빠진다) |
+| `test_day_counters` | 11개 값이 손으로 센 값과 같다. `entries_today`는 진입 의도의 상태마다 한 행씩 넣어 본다: `AWAITING_APPROVAL`·`APPROVED`·`SUBMITTING`·`SHADOWED`·`DONE`은 세고 `RISK_REJECTED`·`DENIED`·`EXPIRED`·`CANCELED`·`DONE(NOT_SENT)`는 세지 않는다. `entry_orders_today`는 재전송 횟수를 더하고 아직 청구되지 않은 의도를 1건씩 더한다. 다른 거래일의 행, 청산 의도, 만료된 차단은 빠진다 |
+| `test_partial_index_literals_match_core` | R5에 적은 리터럴 목록 셋이 `LIVE_ORDER_STATES`, `OPEN_INTENT_STATES`, `ApprovalStatus.PENDING`과 같다(등록된 문장의 글자에서 읽어 비교한다) |
 | `test_markers_window_and_limit` | 창 밖 제외, `limit`를 넘으면 가장 최근 것만, 오름차순, HOLD·암묵 항목 제외 |
-| `test_explain_plans` | 5.3절의 EXPLAIN 기대 |
+| `test_explain_plans` | 5.3절의 EXPLAIN 기대. R5가 표 전체를 훑는 곳은 정확히 셋이다. `scan_ok`인 문장은 R5뿐이다 |
 | `test_statements_are_selects` | 이 파일이 등록한 문장이 전부 `SELECT`다 |
 
 ### 12.3 W2-22 — `test_app_middleware.py`, `test_errors.py`, `test_commands.py`, `test_server.py`, `test_deps.py`
@@ -1246,16 +1263,17 @@ def check_command_catalogue(path: Path) -> bool        # 파일이 최신이면 
 | `test_body_guard` | 65,537바이트와 청크 초과는 413, `text/plain`은 415, `GET`의 `receive`는 건드리지 않는다 |
 | `test_public_paths_and_stream_passthrough` | `/api/meta`와 로그인은 세션 없이 통과한다. `/api/stream`은 세션 없이도 라우트에 닿는다. 그 밖은 401 |
 | `test_unknown_api_is_json_404`, `test_spa_mount` | 없는 `/api/*`와 메서드 불일치는 봉투 404. `index.html`이 있으면 폴백하고, 없으면 등록하지 않는다 |
-| `test_validation_error_never_echoes_input` | 본문의 `password` 값이 422 응답 어디에도 없다. JSON 문법 오류는 400 |
+| `test_validation_error_never_echoes_input` | 본문의 `password` 값이 422 응답에도 로그 레코드(메시지, 추가 필드, `exc_info`)에도 없다. JSON 문법 오류는 400 |
 | `test_exception_mapping` | 6.3절 표의 각 행 |
-| `test_unhandled_exception_is_enveloped` | 처리 함수의 `RuntimeError`가 500 봉투가 되고 예외 메시지가 응답에 없다 |
+| `test_unhandled_exception_is_enveloped` | 처리 함수의 `RuntimeError`가 500 봉투가 되고 예외 메시지가 응답에 없다. 오류 로그의 `msg`에 응답과 같은 `request_id`가 있다 |
+| `test_access_log_line` | 요청마다 `event = "http_request"` 한 줄: `msg`에 메서드·경로 템플릿·상태·`request_id`가 있고 질의 문자열은 없다. `elapsed_ms`가 있다 |
 | `test_shutdown_gate` | `begin_shutdown` 뒤의 새 요청은 503 `shutting_down`, `/healthz`는 200 |
 | `test_submit_order_of_checks` | 428 → 422(키 형식) → 409(프로필) → 422(확인 문구) → 422(payload) → 503(trader) 순서 |
-| `test_submit_writes_command_and_audit_in_one_tx` | `commands.insert`와 `audit.append`가 같은 `tx`로, `durable=True`인 한 번의 `db.write` 안에서 불린다. 감사 행의 `action`·`command_id`. `audit.append`의 예외가 `db.write` 밖으로 나온다 |
+| `test_submit_writes_command_and_audit_in_one_tx` | `commands.insert`와 `audit.append`가 같은 `tx`로, 옵션 없이 부른 한 번의 `db.write` 안에서 불린다. 감사 행의 `action`·`command_id`. `audit.append`의 예외가 `db.write` 밖으로 나온다 |
 | `test_idempotent_replay_and_reuse` | 같은 키·같은 내용은 같은 `command_id`(감사 행을 다시 쓰지 않는다), 다른 내용은 409 |
 | `test_risk_reducing_accepted_when_trader_down` | `TradingKill`은 heartbeat가 없어도 202, `TradingResume`은 503 |
 | `test_wait_returns_200_when_finished` | 대기 중 종결되면 200, 아니면 `API_COMMAND_WAIT_MS` 뒤 202, `0`이면 한 번만 읽는다. 종료 중이면 곧바로 돌아온다 |
-| `test_embedded_server_roundtrip` | `port=0`으로 띄워 `bound_port`에 표준 라이브러리 소켓으로 `GET /healthz`. A1 → A2 → A3 뒤 `serve_forever`가 끝난다. 포트 충돌은 `ApiStartupError` |
+| `test_embedded_server_roundtrip` | `API_PORT`를 이미 쓰이는 포트로 준 설정에서도 `port=0`이면 다른 빈 포트에 뜬다. `bound_port`에 표준 라이브러리 소켓으로 `GET /healthz`. A1 → A2 → A3 뒤 `serve_forever`가 끝난다. 포트 충돌은 `ApiStartupError` |
 | `test_create_app_matches_contract` | 10.1절의 일치 |
 | `test_symbol_names_reload`, `test_config_helpers` | 6.1절 |
 
@@ -1269,7 +1287,7 @@ def check_command_catalogue(path: Path) -> bool        # 파일이 최신이면 
 | `test_cookie_tamper_matrix` | 조각 수, 버전, payload 1비트, 서명 1비트, `exp` 경과, 폐기된 행, 없는 행, `sub` 불일치 → 전부 `None` |
 | `test_cookie_attributes` | `HttpOnly`, `SameSite=strict`, `Path=/`, `Max-Age`. 허용 출처가 https면 `Secure`와 `__Host-` 접두사 |
 | `test_hash_roundtrip_and_format` | `hash_password`의 결과가 core `_PASSWORD_HASH_RE`에 맞고 검증된다. 표준 base64로 적은 해시도 검증된다 |
-| `test_login_success_writes_session_and_audit` | 세션 행의 `sid`가 sha256 hex다. 감사 `login`/`ok`. 둘이 한 트랜잭션이다 |
+| `test_login_success_writes_session_and_audit` | 세션 행의 `sid`가 sha256 hex다. 감사 `login`/`ok`. 둘이 옵션 없이 부른 한 번의 `db.write` 안에 있다 |
 | `test_login_failure_is_uniform` | 이름이 틀린 경우와 비밀번호가 틀린 경우의 응답이 같다. 틀린 이름이 감사·로그에 없다. scrypt가 두 경우 모두 호출된다 |
 | `test_throttle_window_and_lock` | 5번째 실패에서 잠금 행. 잠긴 동안은 429(+`Retry-After`)이고 scrypt를 부르지 않는다. 창이 지나면 풀린다. 성공은 기록을 지운다. `max_entries` 축출 |
 | `test_login_unavailable_without_hash` | 503 `login_unavailable` |
@@ -1282,12 +1300,14 @@ def check_command_catalogue(path: Path) -> bool        # 파일이 최신이면 
 | `test_closed_sub_frees_slot` | 닫힌 구독은 생성기가 아직 끝나지 않았어도 한도에 세지 않고 발행받지 않는다. `close()`는 `open_streams`가 0이 되면 돌아온다 |
 | `test_quote_changes_and_stale_flip` | 바뀐 종목만 나간다. `stale`이 뒤집힌 종목은 다시 나간다. `prime()`의 씨앗은 나가지 않는다 |
 | `test_side_effects_after_publish` | 캘린더 변경 이벤트 뒤 `reload()`, 시뮬레이션 종료 이벤트 뒤 `detail = "sim_finished"` |
+| `test_prime_loads_calendar` | `prime()`이 `reload()`를 부르고 첫 틱의 `phase`가 `null`이 아니다. `reload()`가 `StorageError`를 내도 `prime()`은 끝까지 가고 `phase`만 `null`이다 |
+| `test_reload_retried_while_missing` | 적재에 실패한 뒤 `phase`는 60번째 `emit_tick()`이 다시 읽을 때까지 `null`이고 그다음 틱부터 값이 있다. 적재된 뒤의 다시 읽기가 실패하면 이전 캘린더로 계속한다 |
 | `test_hub_survives_ledger_errors`, `test_close_is_idempotent` | 읽기 실패 뒤에도 루프가 계속된다. `close()` 뒤의 새 연결은 `bye {shutdown}` |
 | `test_stream_route_refusal_is_200_bye` | 최소 앱(`sse.router` + `request.state.session = None`을 넣는 ASGI 래퍼)에서 `GET /api/stream`이 200 + `bye` 한 프레임, `text/event-stream` |
 
 ### 12.5 W3-19 — `test_routes_trading.py`, `test_routes_agent.py`
 
-`test_read_routes_ok_when_empty`(대역이 빈 값을 줄 때 모든 읽기 경로가 200 또는 404), `test_overview_numbers`, `test_positions_derived_fields`(시세가 없으면 다섯 값이 `null`), `test_orders_live_flag_conflict`, `test_order_detail_chain`, `test_fills_paging_passes_cursor_through`, `test_equity_downsample_and_range_limit`, `test_run_detail_and_snapshot_404`, `test_llm_call_includes_prompt`, `test_approvals_default_pending_and_remaining_s`, `test_approval_out_has_no_nonce`, `test_command_routes_payloads`(경로 6개가 3.2절 표의 payload와 `target`으로 들어간다), `test_limit_bounds`(0과 `PAGE_LIMIT_MAX + 1`은 422, 설정 상한 초과도 422).
+`test_read_routes_ok_when_empty`(대역이 빈 값을 줄 때 모든 읽기 경로가 200 또는 404), `test_overview_numbers`, `test_positions_derived_fields`(시세가 없으면 다섯 값이 `null`), `test_orders_live_flag_conflict`, `test_order_detail_chain`, `test_fills_paging_passes_cursor_through`, `test_equity_downsample_and_range_limit`, `test_run_detail_and_snapshot_404`, `test_detail_routes_include_aggregates`(`UNKNOWN` 주문이 있는 의도를 `get_position`·`get_intent`·`get_run`·`get_approval`이 목록 경로와 같은 `n_orders`·`filled_qty`·`last_order_state`·`needs_operator`로 내보낸다. `RunOut`의 `decision_status`·`n_items`와 `ApprovalOut.intent`도 채워진다), `test_llm_call_includes_prompt`, `test_approvals_default_pending_and_remaining_s`, `test_approval_out_has_no_nonce`, `test_command_routes_payloads`(경로 6개가 3.2절 표의 payload와 `target`으로 들어간다), `test_limit_bounds`(0과 `PAGE_LIMIT_MAX + 1`은 422, 설정 상한 초과도 422).
 
 ### 12.6 W3-20 — `test_routes_market.py`, `test_routes_control.py`, `test_routes_system.py`
 
@@ -1297,52 +1317,51 @@ def check_command_catalogue(path: Path) -> bool        # 파일이 최신이면 
 
 | id | 파일(부록 A와 같다) | critical | 규모(코드 줄) | 분할 지점 | 같은 웨이브에서 필요한 것 | 수용 검사 |
 |---|---|---|---|---|---|---|
-| W0-05 | 0절 | 아니오 | `schemas.py` 1,150(선언뿐) + `openapi.py` 120 + 스텁 8개 620 + 픽스처·도구 | (가) `schemas.py`·`openapi.py`·`openapi.json`·`schema.d.ts` / (나) 스텁·픽스처·`web/tools/openapi-gen/**`. (나)는 (가) 뒤에 한다 | 없음(core만) | 12.1절, `check_openapi`, 10.2절의 `--check` 명령이 0으로 끝난다, 스텁 앱이 import된다 |
-| W2-16 | `storage/repos/readmodels.py` | 아니오 | 520 | — | 없음(W0-03, W1-01) | 12.2절. 등록된 문장이 템플릿 원장에서 EXPLAIN된다 |
+| W0-05 | 0절 | 아니오 | `schemas.py` 1,150(선언뿐) + `openapi.py` 120 + 스텁 8개 620 + 픽스처·도구 | (가) `schemas.py`·`openapi.py`·`openapi.json`·`schema.d.ts` / (나) 스텁·픽스처·`web/tools/openapi-gen/**`. (나)는 (가) 뒤에 한다 | 없음(core만) | 12.1절. `check_openapi`와 `check_command_catalogue`가 참이다(지금의 `CONTRACT_VERSION`으로 만든 파일). 10.2절의 `--check` 명령이 0으로 끝난다. 스텁 앱이 import된다 |
+| W2-16 | `storage/repos/readmodels.py` | 아니오 | 520 | — | 없음 | 12.2절. 등록한 문장 7개가 이주한 원장에서 `Database.open()`의 자기 검사를 통과한다 |
 | W2-22 | `api/app.py`, `server.py`, `deps.py`, `errors.py`, `commands.py` | **예**(명령 삽입 = 대시보드에서 주문·한도·거래 상태로 가는 유일한 입구. 세션·Origin·CSRF 집행) | 900 | `app.py`의 미들웨어 3개 / 나머지 | W2-16 `ReadModels`(타입 이름만, `TYPE_CHECKING`). W2-23 `routes_auth.router`·`sse.router`는 스텁에 이미 있다. 테스트는 6.1절 Protocol의 파일 안 대역으로 한다 | 12.3절. 루프백 소켓 왕복(`port=0`) |
 | W2-23 | `api/auth.py`, `routes_auth.py`, `sse.py` | **예**(인증, 비밀) | 970(`auth.py` 380, `routes_auth.py` 90, `sse.py` 500) | `sse.py` | 없음(6.1절의 Protocol을 구조적으로 만족한다. `app.state.*`·`request.state.*`의 이름은 6.1·6.2절) | 12.4절. 공유 픽스처의 모든 시나리오 |
 | W3-19 | `api/routes_trading.py`, `routes_agent.py` | **예**(취소·청산·승인 판정 명령 경로) | 800 | 파일별 | 없음 | 12.5절 |
 | W3-20 | `api/routes_market.py`, `routes_control.py`, `routes_system.py` | **예**(kill·resume·reset·리스크 설정 명령 경로) | 950(230 / 300 / 420) | 파일별 | 없음 | 12.6절 |
 
-웨이브 병합 전의 단독 mypy에서 W2-22의 `TYPE_CHECKING` import(`storage.repos.readmodels`)는 풀리지 않을 수 있다. 병합 뒤의 전체 검사가 통과하면 된다. 모든 패키지의 공통 수용 검사: `ruff`, `mypy --strict`, 해당 테스트 파일, 가드(`tests/unit/guards/*`).
+앞 웨이브에서 필요한 것: W2-16은 W0-03·W1-01, W2-22·W2-23은 W0-05·W1-03(로그의 키, 2.7절), W3-19·W3-20은 W0-05·W2-16·W2-22·W2-23이다. 테스트에는 이 다섯이 모두 W1-04(`testkit.virtual`)와 W1-06(빌더·픽스처)을 쓰고, W2-16을 뺀 넷은 W1-10(`testkit.asgi`, `testkit.fakes`)도 쓴다.
+
+공통 수용 검사(아키텍처 부록 A 규칙 6). W0-05는 자기 웨이브에서 `api`를 혼자 맡으므로 `scripts/check.sh api`다. 나머지 다섯은 같은 웨이브의 다른 패키지와 검사 영역을 나눠 가지므로(W2-16은 `storage`, 나머지는 `api`) **패키지 범위의 검사**로 완료를 판정한다: `scripts/check.sh --own <자기 src 파일들> <자기 테스트 파일들>`(`testing.md` 3.5절. 준 파일만의 `ruff`·`mypy`·`pytest`와, 가드에서 자기 경로의 위반 0건). `scripts/check.sh api`와 `scripts/check.sh storage`는 웨이브가 끝날 때의 합동 관문이다. 관문이 남의 파일 때문에만 실패하면 고치지 않고 `docs/modules/<id>.md`에 적는다. W2-22의 `TYPE_CHECKING` import(`storage.repos.readmodels`)는 W2-16의 파일이 생기기 전에는 풀리지 않는다 — 그 줄의 오류도 남의 것으로 본다.
 
 ## 14. 계약 변경 요청
 
-| id | 대상 | 변경 | 이유 | 심각도 |
-|---|---|---|---|---|
-| CR-API-01 | `core/models_market.py` `Quote`(와 `quotes_latest`의 열) | `bid1: Price \| None = None`, `ask1: Price \| None = None`을 더하고 `MarketDataRepo.upsert_quotes`가 저장한다. 또는 아키텍처 13.4절의 `quote` 프레임에서 두 필드를 "없으면 null"로 적는다 | 13.4절의 `quote` 프레임에 `bid1`·`ask1`이 있지만 `quotes_latest`로 가는 유일한 길인 `Quote`에 그 필드가 없다. 이 문서의 모델은 둘 다 nullable이라 어느 쪽이든 바뀌지 않는다(거부되면 항상 `null`) | nice_to_have |
-| CR-API-02 | 아키텍처 13.1절 오류 표의 503 행 | `login_unavailable`을 더한다 | 13.3절이 "해시가 없으면 로그인은 503"을 요구하는데 고정된 코드 목록에 맞는 코드가 없다. `ErrorCode`(W0-05)에는 넣었다 | blocking |
-| CR-API-03 | 아키텍처 13.3절 "로그아웃은 행 삭제" | "로그아웃은 행 폐기(`revoked_at`)" | core `AuditRepo`에는 `revoke_session`만 있다. 이 문서는 core를 따랐다 | nice_to_have |
-| CR-API-04 | 아키텍처 13.2절의 `CommandOut` 괄호 | `error_message`를 더한다 | core `CommandRecord.error_message`(운영자에게 보여도 되는 문구)를 화면이 보여 줘야 한다. 추가 필드라 호환된다 | nice_to_have |
-| CR-API-05 | `core/models_ops.py` | 상수 `AUDIT_ACTION_LOGIN = "login"`, `AUDIT_ACTION_LOGIN_LOCKOUT = "login_lockout"`, `AUDIT_ACTION_LOGOUT = "logout"`, `AUDIT_ACTION_COMMAND_PREFIX = "command:"` | api(W2-22·W2-23)가 쓰고 AuditWatcher(W3-08)가 읽는 문자열인데 두 쪽이 서로 import할 수 없다. 받아들여지기 전에는 7.2·7.5절의 글자가 정의다(`ops.md` 7.1.4절이 같은 글자를 쓴다) | nice_to_have |
+열린 요청은 없다. CR-API-01~05와 `frontend.md`의 CR-FE-05는 계약 1.1.0에 반영됐고 본문은 그 결과를 적는다. 고치지 않기로 하고 남겨 둔 한계는 넷이다.
 
-**결정(계약 스튜어드, `CONTRACT_VERSION` 1.1.0)**: 다섯 건 모두 수락됐다. CR-API-01은 `storage.md`의 CR-STO-02와 같은 건이고 **둘째 안**으로 정했다 — core `Quote`와 `quotes_latest`, `SCHEMA_VERSION`은 그대로 두고 아키텍처 13.4절이 `quote` 프레임의 `bid1`·`ask1`을 "계약 1.x에서는 항상 null"로 적는다. CR-API-02(13.1절 503 행의 `login_unavailable`), CR-API-03(13.3절 "로그아웃은 행 폐기(`revoked_at`)"), CR-API-04(13.2절 `CommandOut`의 `error_message`)는 아키텍처에, CR-API-05는 `core/models_ops.py`에 반영됐다(`AUDIT_ACTION_LOGIN`, `AUDIT_ACTION_LOGIN_LOCKOUT`, `AUDIT_ACTION_LOGOUT`, `AUDIT_ACTION_COMMAND_PREFIX` — 7.2·7.5절의 글자는 이 상수의 값이다). `frontend.md`의 CR-FE-05도 수락되어 10.6절이 생겼다.
+1. **호가는 화면에 나오지 않는다.** `QuoteOut`과 `quote` 프레임의 `bid1`·`ask1`은 계약 1.x에서 항상 `null`이다. core `Quote`와 `quotes_latest`에 그 필드가 없다(CR-API-01의 결정, 아키텍처 13.4절).
+2. **카운터와 한도 표는 표시용이다.** 카운터의 뜻은 리스크 엔진과 같지만(5.3절) 읽은 시각이 다르다. 카나리가 켜져 있을 때 엔진이 쓰는 더 좁은 한도(포지션 수와 하루 진입 주문 수, `risk.md` 6.4절)는 한도 표의 `limit`에 나오지 않는다. 표에 여유가 보이는데 진입이 거절될 수 있고, 화면은 같은 응답의 `canary`로 그 단계임을 알린다.
+3. **명령과 세션은 보통 커밋이다.** 프로세스가 죽어도 남지만 호스트의 전원이 나가면 마지막 몇 건을 잃을 수 있다(아키텍처 5.8절). 주문·취소·거래 상태의 기록은 `durable`이라 앞선 커밋까지 함께 디스크에 내리므로, 잃는 명령은 그 기록을 남기기 전의 것이다. 잃은 명령은 그 id의 조회가 404가 되므로 다시 보내면 되고, 잃은 세션은 다시 로그인하면 된다.
+4. **화면의 장 단계는 원장보다 최대 60틱 늦다.** 캘린더 변경 이벤트 없이 바뀐 것(CLI의 캘린더 적재, trader가 새로 쓴 세션 정책 값)은 8.3절의 주기 적재가 따라잡는다 [A-MD-01]. 거래의 판정은 trader의 캘린더만 쓴다.
 
 ## 15. 다른 영역에 대한 가정
 
 | id | 문서·패키지 | 가정 |
 |---|---|---|
-| A-ST-01 | `storage.md`, W1-01 | `storage.db.Database`가 읽기 전용 연결에서 등록된 문장을 실행해 이름으로 열을 읽을 수 있는 행을 돌려주는 호출(여러 행·한 행)을 제공하고, `storage.sqlreg.register(name, sql)`이 문장을 등록한다. `ReadModels(db: Database)`는 그 둘만 쓴다 |
+| A-ST-01 | `storage.md` 5.2·5.4·5.6절, W1-01 | `storage.db.RepoBase(db)`의 `self._r(None)`이 읽기 연결의 `Reader`다(`one`·`all`·`scalar`에 등록한 문장과 이름 매개변수를 넘기고, 행의 열은 이름으로 읽는다). `storage.sqlreg`의 `register(name, sql, *, index=None, scan_ok=False)`가 문장을 등록하고 `encode_cursor`·`decode_cursor`·`check_limit`이 2.4절의 커서와 상한을 맡는다. `ReadModels`는 이것만 쓴다. `storage.md` 5.6절 7번이 `scan_ok`를 허용하는 문장에 `readmodels.day_counters`가 들어간다 |
 | A-ST-02 | `storage.md`, W0-03 | 5.1절의 열 이름 규칙이 5.3절의 문장에 나오는 열 전부에 맞는다(`fills`, `orders`, `order_intents`의 `price_policy_json` 포함, `decisions`, `decision_items`, `approvals.status`, `positions.qty`, `reconcile_diffs`, `symbol_blocks`, `agent_runs.trade_date`) |
 | A-ST-03 | `storage.md`, W1-02·W2-10·W2-12~15 | 저장소 구현의 `page`가 2.4절의 커서 형식을 쓰고 잘못된 커서·`limit`에 `ContractError`를 낸다. `api`용 쓰기 가드가 `commands`·`audit_log` 삽입, `auth_sessions` 삽입·갱신, 자기 `heartbeats` 행을 허용한다 |
-| A-ST-04 | `storage.md`, W0-03 | 인덱스: `orders(intent_id, seq)`, `orders(trade_date)`, `orders(symbol)`, `fills(order_id)`, `order_intents(run_id)`, `decision_items(decision_id)`, `decision_items(symbol)`. `decisions.run_id`의 유일 키는 아키텍처 9.2절에 있다 |
+| A-ST-04 | `storage.md`, W0-03 | 인덱스: `orders(intent_id, seq)`, `orders(trade_date)`, `orders(symbol)`, `fills(order_id)`, `order_intents(run_id)`, `decision_items(decision_id)`, `decision_items(symbol)`. `decisions.run_id`의 유일 키는 아키텍처 9.2절에 있다. R5가 이름으로 지목하는 부분 인덱스 다섯(`ux_orders_one_live_per_symbol`, `ix_order_intents_open`, `ix_approvals_pending`, `ix_reconcile_diffs_open`, `ux_symbol_blocks_active`)의 이름이나 조건이 바뀌면 문장이 준비되지 않아 api가 뜨지 않는다 |
 | A-ST-05 | `storage.md`, W0-03 | 마이그레이션된 원장에는 kv `meta/stream_epoch`(8자 hex)와 `meta/profile`이 있고, 복원하면 epoch이 새로 뽑힌다 |
 | A-OP-01 | `ops.md` 3절, W1-03 | `Supervisor.spawn(name, factory, *, restart=True, essential=False)`. `restart=True`인 태스크의 정상 반환은 재시작 대상이다(그래서 `hub.run`은 `close()` 뒤에 반환하지 않는다) |
 | A-OP-02 | `ops.md` 2.3·3.4.2절 | heartbeat 프로세스 행의 `component`는 `trader`, `api`. 디스크·시계 오차·안전 모드·브로커 스트림 상태는 컴포넌트 행의 `detail`에 있다(api는 불투명하게 전달한다). api 행의 `detail.sse_connections`는 조립 루트가 `hub.stats().connections`로 채운다 |
 | A-OP-03 | `ops.md` 7.1.4절, W3-08 | AuditWatcher가 7.5절 표의 `action`·`outcome`·`actor`·`detail`로 `security.dashboard_login`·`security.dashboard_lockout`을 만든다. 명령 처리기는 `error_code`·`error_message`를 채우고, `result`는 성공일 때만 결과 모델이다 |
 | A-OP-04 | `ops.md` 4.1.3절·6절 | kv `scheduler/plan`의 모양(`trade_date`, `slots: [{job_id, due, run_key}]`). trader가 시작할 때와 런타임 설정이 바뀔 때 kv `system/config`에 `EffectiveConfig`를 쓴다 |
-| A-OP-05 | `ops.md`, W4-01·W4-02 | `build_api_app`이 `SessionService`, `EventTailer`(꼬리 전용 읽기 연결의 `EventRepo`·`MarketDataRepo`), `StreamHub`(같은 연결의 `HeartbeatRepo`·`TradingStateRepo`·`KvRepo`), `TraderClockView`, `ReadModels`, `ApiDeps`를 만들어 `create_app`·`EmbeddedServer`에 넘기고, `hub.run`과 `server.serve_forever`를 `Supervisor`에 올린다. 수명주기가 6.5절의 A1 → A2 → A3를 이 순서로 부른다 |
+| A-OP-05 | `ops.md`, W4-01·W4-02 | `build_api_app`이 `SessionService`, `EventTailer`(꼬리 전용 읽기 연결의 `EventRepo`·`MarketDataRepo`), `StreamHub`(같은 연결의 `HeartbeatRepo`·`TradingStateRepo`·`KvRepo`), `TraderClockView`, `ReadModels`, `ApiDeps`를 만들어(`StreamHub`와 `ApiDeps.calendar`에는 **같은** 캘린더 객체를 준다) `create_app`·`EmbeddedServer`에 넘기고, `hub.run`과 `server.serve_forever`를 `Supervisor`에 올린다. 수명주기가 6.5절의 A1 → A2 → A3를 이 순서로 부른다 |
 | A-OP-06 | `ops.md`, W4-03 | CLI `api openapi --out\|--check`가 10.1절의 함수를, `admin hash-password`가 `api.auth.hash_password`를 부른다 |
-| A-MD-01 | `marketdata.md`, W1-05·W4-01 | api 프로세스의 `MarketCalendarPort` 구현이 trader와 같은 세션 정책 값으로 만들어져(kv `system/config`의 값, 없으면 기본값) `phase`·`session`이 trader와 일치한다. `reload()`는 api의 읽기 연결로 동작한다 |
+| A-MD-01 | `marketdata.md`, W1-05·W4-01 | api 프로세스의 `MarketCalendarPort` 구현은 `reload()`가 성공한 뒤 trader와 같은 세션 정책 값(kv `system/config`의 값, 없으면 기본값)으로 답해 `phase`·`session`이 trader와 일치한다. 원장을 열기 전에는 그 값을 읽을 수 없으므로(`build_api_app`에는 I/O가 없다) 늦어도 `reload()` 안에서 읽는다. `reload()`는 api의 읽기 연결로 동작하고, 부르는 것은 허브다: `prime()`, `market.calendar_changed`, 60틱마다(8.2·8.3절) |
 | A-MD-02 | `marketdata.md` | `Quote.received_at`은 trader의 업무 시계 값이다(`stale` 계산의 기준). kv `market/open_confirmed`는 JSON-plain이다 |
 | A-BR-01 | `broker.md` 3절 | kv `broker/wire_switches`는 `{스위치 이름: 값}`이고 이름은 `KIWOOM_WIRE_` 접두사를 뗀 것이다(`wire_switch_values`) |
 | A-BR-02 | `broker.md` | `broker_calls.request_json`·`response_text`는 저장 전에 계좌·비밀이 가려진다 |
 | A-NR-01 | `notify_reporting.md`, `ops.md`(백업) | `Artifact.rel_path`는 `settings.data_dir` 기준이다(core 독스트링). 프로필 디렉터리 기준으로 적는 쪽이 있어도 9.6절의 두 번째 후보가 받는다 |
-| A-RK-01 | `risk.md` | kv `risk/canary`는 JSON-plain이고 화면에 그대로 보여도 된다. 9.5절의 수치는 표시용이며 리스크 엔진의 값과 주기만큼 다를 수 있다 |
+| A-RK-01 | `risk.md` | kv `risk/canary`는 JSON-plain이고 화면에 그대로 보여도 된다. `entries_today`·`entry_orders_today`의 정의는 `risk.md` 7.1절이 주인이고 바뀌면 R5도 바꾼다. 9.5절의 수치는 표시용이며 리스크 엔진의 값과 주기만큼 다를 수 있다 |
 | A-TK-01 | `testing.md` 5절, W1-06 | 픽스처 `ids`, `make_api_settings`, `ledger_path`, `open_db`. `testkit.builders`의 core 모델 빌더(주문·체결·의도·판단·이벤트·heartbeat·세션). `testkit.dates`의 고정 거래일 |
 | A-TK-02 | `testing.md` 6.1절, W1-10 | `testkit.fakes.FakeWallClock`(수동으로 전진시키는 `WallClock`) |
 | A-TK-03 | `testing.md` 6.4절, W1-10 | `testkit.asgi.AsgiClient`(`request`, `login`, `command`, `stream`, `lifespan`)와 `SseStream.next`·`until`. 클라이언트는 `Origin`을 붙이고 `GET /api/auth/session`의 `csrf_token`을 쓴다 |
-| A-TK-04 | `testing.md` 8.1절, W5-01 | `tests/contract/api/test_openapi_drift.py`, `test_sse_contract.py`가 10.3·10.5절의 검사를 조립된 앱으로 돌린다. e2e가 `with_api`로 명령 왕복을 본다 |
-| A-TK-05 | `testing.md` 4절, W1-04 | 가상 루프에서도 `loop.time()`·`asyncio.sleep`은 실제 시간이다. API를 같은 루프에 올리는 실행은 실제 타이머를 허용하는 모드(`real_io="timers"` 또는 소켓)다. `sim day --hold`가 끝나면 `system.sim_finished`가 원장에 남는다 |
+| A-TK-04 | `testing.md` 8.1절, W5-01 | `tests/contract/api/test_openapi_drift.py`, `test_sse_contract.py`가 10.3·10.5절의 검사를 조립된 앱으로 돌린다. e2e가 `with_api`로 명령 왕복을 본다. 하네스는 `ApiApp.start()`를 부르지 않으므로 `with_api`면 언제나 `ApiApp.hub_run`을 자기 태스크로 함께 돌리고, 끝에서 `ops.close_streams()` 뒤에 취소한다(`testing.md` 7.2.2절 4번) — lifespan은 `prime()`만 부르고 허브의 루프를 띄우지 않는다(8.2절) |
+| A-TK-05 | `testing.md` 4절, W1-04 | 가상 루프에서도 `loop.time()`·`asyncio.sleep`은 실제 시간이다. API를 같은 루프에 올리는 실행은 실제 타이머를 허용하는 모드다(`testing.md` 4.1절의 `real_io`): `tests/unit/api/`(12절)와 e2e는 `"timers"`, `sim day --serve`는 `"sockets"`. `sim day --hold`가 끝나면 `system.sim_finished`가 원장에 남는다 |
 | A-FE-01 | `frontend.md`, W1-07·W1-08 | `web/package.json`에 10.2절의 두 스크립트가 있고 CI가 `gen:api:check`를 돌린다. 클라이언트는 반복 질의 매개변수(`states=A&states=B`)를 쓰고 경로의 id를 `encodeURIComponent`로 싼다. `sse_contract.json`은 읽기만 한다 |
 | A-DP-01 | `deploy.md`, W4-05 | 이미지의 `API_WEB_DIST_DIR`에 빌드 결과가 있고, 호스트에는 `127.0.0.1`로만 게시하며, `.env.api`에 `DASHBOARD_PASSWORD_HASH`가 작은따옴표로 들어간다 |

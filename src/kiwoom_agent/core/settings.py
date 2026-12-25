@@ -423,7 +423,7 @@ class _KiwoomSection(SettingsBase):
         description="실전 시크릿 키. 별칭 APP_SECRET",
     )
     kiwoom_account_no: SecretStr | None = _f(
-        None, "계좌번호. 있으면 계좌 확인 결과와 대조하고 다르면 시작을 거부한다"
+        None, "계좌번호. 있으면 계좌 확인 결과와 대조하고 다르면 KILLED로 멈춘다(sim 제외)"
     )
     kiwoom_rest_base_url: str | None = _f(None, "REST 호스트 덮어쓰기(비우면 환경별 기본값)")
     kiwoom_ws_url: str | None = _f(None, "WebSocket 주소 덮어쓰기(비우면 환경별 기본값)")
@@ -672,7 +672,7 @@ class _ExecSection(SettingsBase):
     SECTION: ClassVar[str] = "exec"
     TITLE_KO: ClassVar[str] = "주문 실행"
 
-    exec_submit_wait_s: float = _f(3.0, "submit이 접수를 기다리는 기본 시간(초)", ge=0)
+    exec_submit_wait_s: float = _f(3.0, "submit의 접수 대기와 주문 전 시세 확보의 기한(초)", ge=0)
     exec_entry_marketable_ttl_s: int = _f(20, "체결 가능한 진입 주문의 수명(초)", ge=1)
     exec_entry_passive_ttl_s: int = _f(120, "수동적 진입 주문의 수명(초)", ge=1)
     exec_entry_marketable_ticks: int = _f(2, "매수 지정가 = 매도 1호가 + 이 값(틱)", ge=0)
@@ -819,7 +819,7 @@ class _TelegramSection(SettingsBase):
     telegram_api_base_url: str = _f("https://api.telegram.org", "Bot API 주소(테스트용 덮어쓰기)")
     telegram_poll_timeout_s: float = _f(25.0, "장폴링 시간(초)", gt=0)
     telegram_min_interval_s: float = _f(1.05, "송신 최소 간격(초)", ge=0)
-    telegram_max_attempts: int = _f(8, "송신 시도 상한", ge=1)
+    telegram_max_attempts: int = _f(8, "송신 시도 상한(긴급 알림은 만료까지 보낸다)", ge=1)
     telegram_outbox_max_pending: int = _f(500, "대기 알림 상한", ge=1)
     telegram_max_command_age_s: int = _f(120, "이보다 오래된 명령 메시지는 무시(초)", ge=1)
     telegram_confirm_ttl_s: int = _f(30, "확인 버튼의 수명(초)", ge=1)
@@ -861,7 +861,7 @@ class _WireSection(SettingsBase):
         None, "발급 응답에 결과 코드가 반드시 있어야 한다"
     )
     kiwoom_wire_token_expires_tz: TokenTz | None = _f(None, "토큰 만료 시각의 시간대")
-    kiwoom_wire_token_min_issue_interval_s: int | None = _f(None, "토큰 발급 최소 간격(초)", ge=0)
+    kiwoom_wire_token_min_issue_interval_s: int | None = _f(None, "토큰 발급 최소 간격(초)", ge=1)
     kiwoom_wire_expired_token_signals: OptSignals = _f(None, "토큰 만료로 볼 신호(쉼표 구분)")
     kiwoom_wire_paging_first_request: PagingFirstRequest | None = _f(
         None, "연속조회 첫 요청의 헤더 처리"
@@ -900,12 +900,12 @@ class _WireSection(SettingsBase):
     kiwoom_wire_ws_watchdog_s: int | None = _f(
         None, "이 시간 프레임이 없으면 죽은 연결로 본다(초)", ge=1
     )
-    kiwoom_wire_ws_control_spacing_ms: int | None = _f(None, "등록·해제 프레임 간격(ms)", ge=0)
-    kiwoom_wire_limit_mock_per_tr_ms: int | None = _f(None, "모의: TR당 최소 간격(ms)", ge=0)
-    kiwoom_wire_limit_prod_account_ms: int | None = _f(None, "실전: 계좌 조회 최소 간격(ms)", ge=0)
-    kiwoom_wire_limit_prod_quote_ms: int | None = _f(None, "실전: 시세 조회 최소 간격(ms)", ge=0)
-    kiwoom_wire_limit_prod_order_ms: int | None = _f(None, "실전: 주문 최소 간격(ms)", ge=0)
-    kiwoom_wire_limit_global_ms: int | None = _f(None, "서로 다른 TR 사이 최소 간격(ms)", ge=0)
+    kiwoom_wire_ws_control_spacing_ms: int | None = _f(None, "등록·해제 프레임 간격(ms)", ge=1)
+    kiwoom_wire_limit_mock_per_tr_ms: int | None = _f(None, "모의: TR당 최소 간격(ms)", ge=1)
+    kiwoom_wire_limit_prod_account_ms: int | None = _f(None, "실전: 계좌 조회 최소 간격(ms)", ge=1)
+    kiwoom_wire_limit_prod_quote_ms: int | None = _f(None, "실전: 시세 조회 최소 간격(ms)", ge=1)
+    kiwoom_wire_limit_prod_order_ms: int | None = _f(None, "실전: 주문 최소 간격(ms)", ge=1)
+    kiwoom_wire_limit_global_ms: int | None = _f(None, "서로 다른 TR 사이 최소 간격(ms)", ge=1)
     kiwoom_wire_limit_overrides: OptIntMap = _f(
         None, "TR별 최소 간격 덮어쓰기(JSON 객체: TR 식별자 -> ms)"
     )
@@ -913,8 +913,8 @@ class _WireSection(SettingsBase):
     @field_validator("kiwoom_wire_limit_overrides", mode="after")
     @classmethod
     def _override_intervals(cls, value: dict[str, int] | None) -> dict[str, int] | None:
-        if value is not None and any(interval < 0 for interval in value.values()):
-            raise ValueError("간격은 0 이상이어야 한다")
+        if value is not None and any(interval <= 0 for interval in value.values()):
+            raise ValueError("간격은 1 이상이어야 한다")
         return value
 
 
@@ -1209,6 +1209,9 @@ def _trader_problems(s: TraderSettings) -> list[str]:
     # 스타터킷
     if s.kiwoom_broker_impl is BrokerImpl.KIT and s.kit_facade is None:
         add("KIT_FACADE: KIWOOM_BROKER_IMPL=kit이면 필요하다")
+    if s.kiwoom_broker_impl is BrokerImpl.KIT and s.kiwoom_env is KiwoomEnv.SIM:
+        # sim의 초기 상태·카나리 해제·가상 시계를 들고 진짜 서버와 말하게 된다
+        add("KIWOOM_ENV: 킷은 sim에서 쓸 수 없다(mock 또는 prod를 지정한다)")
     if s.kit_orders_via_kit and s.kiwoom_broker_impl is not BrokerImpl.KIT:
         add("KIT_ORDERS_VIA_KIT: KIWOOM_BROKER_IMPL=kit일 때만 쓸 수 있다")
     if s.kit_orders_via_kit and not s.kit_order_retry_free_ack:
@@ -1230,6 +1233,9 @@ def _trader_problems(s: TraderSettings) -> list[str]:
         add("AGENT_CYCLE_DEADLINE_S: AGENT_DECISION_TTL_S 이상이어야 한다")
     if s.agent_cycle_deadline_s > s.agent_cycle_interval_min * 60 - 30:
         add("AGENT_CYCLE_DEADLINE_S: AGENT_CYCLE_INTERVAL_MIN x 60 - 30 이하여야 한다")
+    # 사이클의 대사와 진입 게이트(B04) 사이에 모델 호출이 있다
+    if s.llm_deadline_s + 15 > s.risk_max_account_age_s:
+        add("RISK_MAX_ACCOUNT_AGE_S: LLM_DEADLINE_S + 15 이상이어야 한다")
     if s.shutdown_budget_s + 10 > s.stop_grace_period_s:
         add("STOP_GRACE_PERIOD_S: SHUTDOWN_BUDGET_S + 10 이상이어야 한다")
 
@@ -1251,10 +1257,12 @@ def _trader_problems(s: TraderSettings) -> list[str]:
             "SCHED_PRE_CLOSE_BEFORE_CONT_END_MIN: "
             "EXEC_NO_NEW_ORDER_BEFORE_CONT_END_MIN보다 커야 한다"
         )
-    if s.risk_entry_cutoff_before_cont_end_min < s.exec_no_new_order_before_cont_end_min:
+    # 점검 뒤에 나간 진입은 하루 넘김 한도와 당일 청산을 비껴간다. 위 검사와 합쳐 신규 주문 금지
+    # 구간보다도 앞선다
+    if s.risk_entry_cutoff_before_cont_end_min < s.sched_pre_close_before_cont_end_min:
         add(
             "RISK_ENTRY_CUTOFF_BEFORE_CONT_END_MIN: "
-            "EXEC_NO_NEW_ORDER_BEFORE_CONT_END_MIN 이상이어야 한다"
+            "SCHED_PRE_CLOSE_BEFORE_CONT_END_MIN 이상이어야 한다"
         )
     if s.sched_open_check_until_min <= s.sched_open_check_after_open_min:
         add("SCHED_OPEN_CHECK_UNTIL_MIN: SCHED_OPEN_CHECK_AFTER_OPEN_MIN보다 커야 한다")
@@ -1270,6 +1278,15 @@ def _trader_problems(s: TraderSettings) -> list[str]:
         add("AGENT_UNIVERSE_ETF_QUOTA: AGENT_UNIVERSE_SIZE 이하여야 한다")
     if s.exec_unknown_absence_window_s > s.exec_unknown_max_age_s:
         add("EXEC_UNKNOWN_MAX_AGE_S: EXEC_UNKNOWN_ABSENCE_WINDOW_S 이상이어야 한다")
+    # 부재 증명의 창은 우리 요청이 나갈 수 있는 마지막 순간을 여유 있게 덮어야 한다
+    if (
+        s.exec_unknown_absence_window_s
+        < s.kiwoom_order_total_timeout_s + s.exec_unknown_probe_interval_s
+    ):
+        add(
+            "EXEC_UNKNOWN_ABSENCE_WINDOW_S: "
+            "KIWOOM_ORDER_TOTAL_TIMEOUT_S + EXEC_UNKNOWN_PROBE_INTERVAL_S 이상이어야 한다"
+        )
     if s.marketdata_vi_hold_s > s.marketdata_vi_hold_timeout_s:
         add("MARKETDATA_VI_HOLD_TIMEOUT_S: MARKETDATA_VI_HOLD_S 이상이어야 한다")
     if s.system_clock_skew_warn_s > s.system_clock_skew_block_s:

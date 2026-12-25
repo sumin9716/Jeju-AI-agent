@@ -6,17 +6,17 @@
 
 | 패키지 | 소유 파일 | 이 문서 | 아키텍처 | core |
 |---|---|---|---|---|
-| W0-03 스키마 | `storage/migrations/0001_initial.sql`, `storage/migrate.py`, `storage/schema_snapshot.sql`, `storage/seeds/*` | 2, 3, 4, 9, 10.1, 11 | 4.3, 4.5, 5.8, 9.1~9.3, F23·F24·F51 | `about.py`, `errors.py`(저장 오류), `enums.py`, `settings.py`(`CommonSettings`), `timeutil.py`, `ids.py`(`new_ledger_id`, `new_stream_epoch`), `clock.py`(`WallClock`), `models_market.py`(`MarketDay`, `CalendarYear`, `FeeRate`, `TaxRate`) |
+| W0-03 스키마 | `storage/migrations/0001_initial.sql`, `storage/migrate.py`, `storage/schema_snapshot.sql`, `storage/seeds/*` | 2, 3, 4, 5.1(DO / DO NOT 표), 9, 10.1, 11 | 4.3, 4.5, 5.8, 9.1~9.3, F23·F24·F51 | `about.py`, `errors.py`(저장 오류), `enums.py`, `settings.py`(`CommonSettings`), `timeutil.py`, `ids.py`(`new_ledger_id`, `new_stream_epoch`), `clock.py`(`WallClock`), `models_market.py`(`MarketDay`, `CalendarYear`, `FeeRate`, `TaxRate`) |
 | W1-01 원장 접근 | `storage/db.py`, `sqlreg.py`, `guard.py` | 2, 5, 9, 10.2, 11 (3은 참고) | 4.3, 5.1, 5.7, 5.8, 7.7.1(2단계), F49·F51 | `ports_repos.py`(머리말, `Tx`, `DatabasePort`), `errors.py`, `clock.py`, `settings.py`, `about.py` |
 | W1-02 이벤트·제어 저장소 | `storage/eventlog.py`, `runtime/bus.py`, `storage/repos/kv.py`, `storage/repos/commands.py` | 2, 3.2(2~6·8·9번 표), 5.4~5.7, 6, 7.1~7.3, 10.3, 11 | 5.7, 5.8, 6.3, 6.4(`EventPublisher`, `EventBus`), 6.8, F55·F57 | `ports_repos.py`(`KvRepo`, `TradingStateRepo`, `CommandRepo`, `AuditRepo`, `EventRepo`), `ports_services.py`(`EventPublisher`, `EventBus`, `Subscription`, `NotifierPort`), `events.py`, `models_ops.py` |
-| W2-12 저장소: 거래 | `storage/repos/intents.py`, `approvals.py`, `orders.py` | 2, 3.2(29~34번), 5.4~5.7, 7.1, 7.6, 10.4, 11 | 5.8, 8.1, 8.2, 8.5, 9.2, F06·F17·F18 | `ports_repos.py`(`IntentRepo`, `ApprovalRepo`, `OrderRepo`), `models_trading.py`, `models_agent.py`(`ApprovalRequest`), `transitions.py`(상태 집합), `errors.py`(`CONSTRAINT_*`) |
+| W2-12 저장소: 거래 | `storage/repos/intents.py`, `approvals.py`, `orders.py` | 2, 3.2(29~34번), 5.4~5.7, 7.1, 7.6, 10.4, 11 | 5.8, 5.10(취소의 재시도), 7.3(3단계와 끝의 `cash_headroom` 식), 8.1, 8.2, 8.5, 9.2, F06·F17·F18·F64 | `ports_repos.py`(`IntentRepo`, `ApprovalRepo`, `OrderRepo`), `models_trading.py`, `models_agent.py`(`ApprovalRequest`), `transitions.py`(상태 집합), `errors.py`(`CONSTRAINT_*`) |
 | W2-13 저장소: 포트폴리오·시세 | `storage/repos/positions.py`, `account.py`, `marketdata.py` | 2, 3.2(20, 35~46번), 5.4~5.7, 7.1, 7.7, 10.4, 11 | 5.8, 7.3, 9.2, 9.3 | `ports_repos.py`(`PositionRepo`, `AccountRepo`, `MarketDataRepo`), `models_account.py`, `models_market.py`(`Quote`, `Bar`, `QuoteBatch`) |
 | W2-14 저장소: 에이전트·기록 | `storage/repos/agent.py`, `llm_calls.py`, `reports.py`, `brokerlog.py` | 2, 3.2(21~28, 47~50번), 5.4~5.7, 7.1, 7.8, 10.4, 11 | 5.8, 9.2, 11.1 | `ports_repos.py`(`AgentRunRepo`, `LlmCallRepo`, `ReportRepo`, `BrokerLogRepo`), `models_agent.py`, `models_ops.py` |
 | W2-15 저장소: 운영·유지 | `storage/repos/ops.py`, `storage/backup.py`, `storage/checkpoints.py` | 2, 3.2(7, 10, 11, 13번), 5, 7.1, 7.9, 8, 9, 10.5, 11 | 5.8, 6.4(`MaintenancePort`), 7.7.1(3·5·8단계), 9.1, 9.3, F32·F46·F63 | `ports_repos.py`(`HeartbeatRepo`, `OpsRepo`), `ports_services.py`(`MaintenancePort`), `models_ops.py`, `settings.py`(`RETENTION_*`, `BACKUP_KEEP_DAILY`) |
 | W1-05의 `storage/repos/reference.py` | (그 파일만) | 2, 3.2(14~19번), 4.5, 5.4~5.7, 7.1, 7.4, 10.6 | 5.8, 9.2 | `ports_repos.py`(`ReferenceRepo`), `models_market.py` |
 | W2-10의 `storage/repos/notifications.py` | (그 파일만) | 2, 3.2(12번), 5.4~5.7, 7.1, 7.5, 10.6 | 5.8, 6.4(`NotifierPort`) | `ports_repos.py`(`NotificationRepo`), `models_ops.py`(`Notification*`) |
 
-다른 패키지가 이 문서에서 볼 곳: W2-16(`readmodels.py`)은 2절과 5.4~5.7절, W4-01(조립 루트)은 5.2·6.1·6.2·8.1·8.5절, W4-03(CLI)은 4.2·4.6·8.4절, W1-04(`tracked_connect`)는 5.3절의 "연결 계약", W5-01(계약 테스트)은 5.6·5.7절.
+다른 패키지가 이 문서에서 볼 곳: W2-16(`readmodels.py`)은 2절과 5.4~5.7절, W4-01(조립 루트)은 5.2·6.1·6.2·8.1·8.5절, W4-03(CLI)은 4.2·4.6·8.4절, W4-04(`app/simday.py`의 `prepare_run_dir`)는 4.1·4.2절, W1-04(`tracked_connect`)는 5.3절의 "연결 계약", W5-01(계약 테스트)은 5.6·5.7절.
 
 ## 1. 범위
 
@@ -45,7 +45,7 @@
 | `StrEnum` | `TEXT` | `.value` → 열거형 생성자 |
 | `tuple`·`dict`·중첩 모델·`JsonObject`·`JsonPlain` | `TEXT` JSON, 컬럼 이름은 `<필드>_json`(필드 이름이 이미 `_json`으로 끝나면 그대로) | `to_json()` → `from_json()`. `None`은 JSON `null`이 아니라 SQL `NULL` |
 
-`model.model_dump(mode="json")`이 위 표현을 그대로 만든다(확인함: 시각 27자, 날짜, `Decimal` 텍스트, enum 값). 그래서 변환은 두 함수로 끝난다(5.6절): `encode_row(model, …)`는 dump한 뒤 JSON 필드만 `to_json`으로 바꾸고, `decode_row(Model, row, …)`는 `*_json` 컬럼만 풀어 `Model.model_validate`에 넘긴다. 읽은 행이 모델 검증에 실패하면 `ContractError`(원장이 계약과 다르다. 메시지에 테이블과 키를 적는다).
+`model.model_dump(mode="json")`은 날짜, `Decimal`, 열거형을 위 표현 그대로 만든다. **시각만 다르다**: 마이크로초가 0이면 소수부가 빠진 20자가 나와 `CHECK (length(c) = 27)`에 걸린다. 그래서 변환은 두 함수로만 한다(5.6절): `encode_row(model, …)`는 dump한 뒤 `datetime` 필드를 `utc_text()`로, JSON 필드를 `to_json`으로 바꾸고, `decode_row(Model, row, …)`는 `*_json` 컬럼만 풀어 `Model.model_validate`에 넘긴다. `encode_row`를 거치지 않고 묶는 시각(CAS의 `:now`, 필터의 경계)은 `utc_text()`를 직접 부른다. 읽은 행이 모델 검증에 실패하면 `ContractError`(원장이 계약과 다르다. 메시지에는 모델 이름, 행의 첫 컬럼, 어긋난 필드 이름만 싣는다).
 
 `to_json(value) = json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True)` — 같은 값은 같은 바이트가 된다(같은 seed의 원장 해시가 같아야 한다, 아키텍처 5.9절 7).
 
@@ -68,6 +68,8 @@
 | Q11 | 쓰는 구문은 3.46 이하: `STRICT`, `WITHOUT ROWID`, 부분·표현식 인덱스, UPSERT, `RETURNING`, `json_each`·`json_valid`·`json_extract`, 행 값 `IN`, `INDEXED BY`. 쓰지 않는 것: 트리거, 뷰, 생성 컬럼, `REPLACE`, `UPDATE … FROM`, 윈도 함수, `ATTACH` |
 | Q12 | 저장소 파일은 자기 테이블에만 쓴다(5.6절의 `TABLE_OWNER`). 다른 테이블은 읽기만 한다(조인 허용) |
 
+연구 색인의 aiosqlite·SQLite DO / DO NOT 줄도 위의 규약과 똑같이 구속한다. 원문은 5.1절 끝의 표에 있다.
+
 ### 2.3 페이지·커서
 
 `page`·`*_page`는 정수 키(`id`, 문자열 기본 키의 표는 `rowid`) 내림차순 keyset이다. 문장은 `… WHERE <k> < :before AND <필터> ORDER BY <k> DESC LIMIT :limit_plus_one`이고 `limit + 1`행을 읽어 넘치면 마지막으로 돌려준 행의 키를 커서로 준다.
@@ -89,7 +91,7 @@
 | JSON | `TEXT … CHECK (json_valid(c))`, 이름은 `<필드>_json`. 예외 셋은 JSON이 아닌 원문 텍스트다: `broker_calls.request_json`·`response_text`(가린 뒤의 문자열), `ws_raw_events.payload` |
 | 열거형 | 닫힌 열거형만 `CHECK (c IN (…))`(값은 `core/enums.py`와 같다 — 10.1절의 테스트가 대조한다). 카탈로그성 열거형(`StateReason`, `SkipReason`, `RunOutcome`, `DiffCode`, `SymbolBlockReason`, `CancelReason`, `PlanEventKind`, `ReconcileTrigger`, `JobTrigger`, `JobId`, `ArtifactKind`, `WatchRole`, `DecisionStatus`, 이벤트·명령 type 등)은 `CHECK` 없는 `TEXT` — 값이 늘 때 마이그레이션이 필요 없게 |
 | 유일 키 | 전부 이름 있는 `CREATE UNIQUE INDEX ux_*`(인덱스 이름이 `DuplicateKeyError.constraint`가 된다, 5.5절). 보조 인덱스는 `ix_*` |
-| 외래 키 | 아키텍처 9.2절이 "→"로 적은 관계 20개만 건다(`ledger_adjustments`는 CR-STO-01). 그 밖의 `*_id` 컬럼은 검사하지 않는 약한 참조다(대상이 보존 정리로 사라지거나, 쓰는 순서를 묶지 않으려는 것) |
+| 외래 키 | 아키텍처 9.2절이 "→"로 적은 관계 20개만 건다(43번 `ledger_adjustments`는 `reconcile_runs`를 가리킨다). 그 밖의 `*_id` 컬럼은 검사하지 않는 약한 참조다(대상이 보존 정리로 사라지거나, 쓰는 순서를 묶지 않으려는 것) |
 | 표 수준 `CHECK` | core 모델의 검증기를 그대로 옮긴 것뿐이다(모델보다 엄격한 제약은 없다). 저장소가 Python에서 먼저 막고, `CHECK`는 CAS patch가 불변식을 깨는 경우의 마지막 방어선이다(위반 = `ContractError`, 5.5절) |
 | `AUTOINCREMENT` | 행을 지우는 표 가운데 id를 밖에서 커서로 쓰는 것(`events`, `notifications`, `scheduler_runs`, `account_snapshots`, `equity_snapshots`, `broker_calls`, `ws_raw_events`)만. 지운 id가 다시 쓰이지 않는다 |
 
@@ -654,7 +656,7 @@ CREATE TABLE order_actions (
   id INTEGER PRIMARY KEY,
   order_id INTEGER NOT NULL REFERENCES orders (id),
   action TEXT NOT NULL CHECK (action IN ('CANCEL')),
-  attempt INTEGER NOT NULL CHECK (attempt BETWEEN 1 AND 3),
+  attempt INTEGER NOT NULL CHECK (attempt >= 1),
   reason TEXT NOT NULL,
   state TEXT NOT NULL CHECK (state IN ('PENDING','SENDING','ACKED','REJECTED','UNKNOWN','NOT_SENT','CONFIRMED','MOOT')),
   broker_order_no TEXT,
@@ -756,7 +758,7 @@ CREATE TABLE position_plan_events (
   kind TEXT NOT NULL,
   stop_price_before INTEGER CHECK (stop_price_before > 0),
   stop_price_after INTEGER CHECK (stop_price_after > 0),
-  stop_kind TEXT,
+  stop_kind TEXT CHECK (stop_kind IN ('initial','tightened','breakeven','trailing')),
   tp_price_after INTEGER CHECK (tp_price_after > 0),
   note_ko TEXT,
   at TEXT NOT NULL CHECK (length(at) = 27)
@@ -949,11 +951,12 @@ CREATE INDEX ix_conformance_findings_run ON conformance_findings (conformance_id
 - `ux_fee_schedules_key`는 표현식 인덱스다(`side`가 `NULL`인 "양쪽" 행도 유일해야 한다). `ix_orders_intent`는 일부러 유일 인덱스가 아니다 — `(intent_id, seq)`의 유일성은 `client_key`(`{intent_id}:{seq}`)의 `ux_orders_client_key`가 보장하고, 충돌 이름이 하나로 정해져야 `DuplicateKeyError.constraint`가 모호하지 않다.
 - 부분 인덱스 `ux_orders_one_live_per_symbol`, `ix_order_intents_open`, `ix_agent_runs_open`, `ix_position_plans_live`의 리터럴 목록은 각각 `LIVE_ORDER_STATES`, `OPEN_INTENT_STATES`, 종결이 아닌 `RunStatus`, `PlanState`의 `ACTIVE`·`EXITING`이다. 이 집합이 core에서 바뀌면 `0002_*.sql`이 인덱스를 다시 만들어야 한다(10.1절 `test_partial_index_literals_match_transitions`가 어긋남을 잡는다).
 - `ix_orders_symbol`, `ix_decision_items_symbol`은 `api.md` 5절의 읽기 모델(R6·R7)과 `OrderFilter.symbol` 쪽 읽기를 위한 것이다. `ix_events_ts`, `ix_notifications_created`, `ix_scheduler_runs_started`, `ix_auth_sessions_expires`, `ix_equity_snapshots_at`, `ix_bars_prune`, `ix_ws_raw_events_at`, `ix_broker_calls_at`은 보존 정리(8.3절)용이다. `ix_equity_snapshots_equity`는 `peak_equity_krw()`(리스크의 낙폭 판정이 매번 부른다)의 `max()`를 인덱스 끝에서 읽게 한다.
+- `order_actions.attempt`는 그 주문 안의 일련번호이고 보내지 못한 시도도 번호를 쓴다. **DDL에 상한을 두지 않는다**: 재시도 상한은 실행 서비스가 전송된 시도만 세어 지키고, kill·선점·운영자·마감 취소는 그 상한을 다 쓴 주문에도 새로 나간다(아키텍처 5.10절). 여기서 막으면 취소의 선기록이 실패해 취소가 나가지 못한다. 번호의 유일성은 `ux_order_actions_attempt`가 지킨다.
 - 스키마에 트리거·뷰가 없다. `sqlite_sequence`는 `AUTOINCREMENT`가 만드는 내부 표이고 50개에 들지 않는다.
 
 ## 4. W0-03 — 마이그레이션과 시드 (`storage/migrate.py`, `storage/seeds/*`, `storage/schema_snapshot.sql`)
 
-`migrate.py`는 **동기** 모듈이다. 표준 `sqlite3`만 쓰고 `aiosqlite`·`sqlreg`를 import하지 않는다(import 규칙 4.3절). 부르는 곳은 CLI(`migrate`, `restore`, `calendar import`), `storage/backup.py`의 복원, `testkit/db.py`뿐이고, 호출자가 프로필 락을 쥔다(가정 O-1). 데이터 파일(`migrations/*.sql`, `seeds/*.json`, `schema_snapshot.sql`)은 `importlib.resources.files("kiwoom_agent.storage")`로 읽는다(휠에 들어간다, 가정 T-6).
+`migrate.py`는 **동기** 모듈이다. 표준 `sqlite3`만 쓰고 `aiosqlite`·`sqlreg`를 import하지 않는다(import 규칙 4.3절). `migrate()`를 부르는 곳은 CLI의 `migrate`, `storage/backup.py`의 복원(CLI `restore`), `app/simday.py`의 `prepare_run_dir`(가상 하루의 실행 디렉터리), `app/trader.py`의 `migrate_ledger`(`ops.md` 8.1절), `testkit/db.py`뿐이고, `import_reference()`는 CLI의 `calendar import`만 부른다. CLI의 세 명령은 프로필 락을 쥐고 부른다(가정 O-1). 가상 하루와 테스트는 자기만 쓰는 디렉터리에 새 원장을 만들므로 락을 쥐지 않는다. 데이터 파일(`migrations/*.sql`, `seeds/*.json`, `schema_snapshot.sql`)은 `importlib.resources.files("kiwoom_agent.storage")`로 읽는다(휠에 들어간다, 가정 T-6).
 
 ### 4.1 공개 이름
 
@@ -984,13 +987,15 @@ def read_universe_seed() -> tuple[str, ...]
 
 ### 4.2 `migrate()` 절차
 
-1. `settings.profile_dir`, `backups_dir`, `reports_dir`, `conformance_dir`를 만든다(`parents=True, exist_ok=True`).
+1. `settings.profile_dir`, `backups_dir`, `reports_dir`, `conformance_dir`를 만든다(`parents=True, exist_ok=True`). `conformance_dir`는 0700이다(증권사와 주고받은 원문이 담긴다 — `ops.md` 10.3절의 캡처. 이미 있는 디렉터리의 권한은 나중의 `mkdir`가 좁히지 않는다).
 2. `files = load_migrations()`. 마지막 버전이 `about.SCHEMA_VERSION`과 다르면 `ContractError`.
-3. `sqlite3.connect(str(settings.ledger_path), isolation_level=None)`(없으면 만든다. 원장을 만드는 유일한 자리) → `PRAGMA busy_timeout = <SQLITE_BUSY_TIMEOUT_MS>` → `PRAGMA journal_mode=WAL`을 `SQLITE_BUSY`인 동안 최대 `WAL_RETRIES`번 되풀이하고 답이 `wal`이 아니면 `LedgerUnavailableError` → `PRAGMA synchronous=FULL` → `PRAGMA foreign_keys=OFF`(트랜잭션 밖에서).
-4. `current = PRAGMA user_version`. `current > SCHEMA_VERSION` → `SchemaMismatchError(expected=SCHEMA_VERSION, found=current)`(내리지 않는다). `current > 0`이면 `schema_migrations`의 `(version, checksum)`이 파일과 같은지 본다(다르면 `SchemaMismatchError`). `current == 0`인데 사용자 테이블이 있으면 `SchemaMismatchError(found=None)`.
+3. `sqlite3.connect(str(settings.ledger_path), isolation_level=None)`(없으면 만든다. 원장을 만드는 유일한 자리) → `PRAGMA busy_timeout = <SQLITE_BUSY_TIMEOUT_MS>`. 강제 종료가 남긴 `-wal`이 있으면 `SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE`를 켠다(SQLite는 마지막 연결이 닫힐 때 그것을 주 파일에 합치고 지운다. 읽기만 하고 거부해도 그렇다).
+4. **읽기만으로 판정한 다음에 바꾸기 시작한다. 거부하는 원장은 한 바이트도 바꾸지 않는다.**
+   - 판정: `current = PRAGMA user_version`. `current > SCHEMA_VERSION` → `SchemaMismatchError(expected=SCHEMA_VERSION, found=current)`(내리지 않는다). `current > 0`이면 `schema_migrations`의 `(version, checksum)`이 파일과 같은지 본다(다르면 `SchemaMismatchError`). `current == SCHEMA_VERSION`이면 테이블 목록까지 `verify_schema`로 본다. `current == 0`인데 사용자 테이블이 있으면 `SchemaMismatchError(found=None)`. `current > 0`이고 `kv`의 `meta/profile`이 있는데 `settings.profile`과 다르면 `ConfigError`.
+   - 받아들인 뒤: 3단계에서 켠 설정을 끈다 → `PRAGMA journal_mode=WAL`을 `SQLITE_BUSY`인 동안 최대 `WAL_RETRIES`번 되풀이한다(첫 시도부터 `busy_timeout`이 지나면 그만둔다. 이 PRAGMA는 쓰는 상대를 기다리지 않고 바로 실패하므로 시도 사이에 `BEGIN IMMEDIATE`·`ROLLBACK`으로 기다린다). 답이 `wal`이 아니면 `LedgerUnavailableError` → `PRAGMA synchronous=FULL` → `PRAGMA foreign_keys=OFF`(트랜잭션 밖에서).
 5. `0 < current < SCHEMA_VERSION`이면 **사전 백업**: `Connection.backup()`으로 `backups/pre-migrate-v<current>-<YYYYMMDDTHHMMSSZ>.sqlite3.tmp` → 그 파일에서 `PRAGMA integrity_check`가 `ok` → `PRAGMA journal_mode=DELETE` → `os.replace`. 실패하면 `StorageError`로 멈춘다(마이그레이션하지 않는다).
 6. 밀린 파일마다: `BEGIN IMMEDIATE` → 파일을 `sqlite3.complete_statement`로 문장 단위로 잘라 차례로 `execute`(`executescript`는 열린 트랜잭션을 먼저 커밋하므로 쓰지 않는다) → `INSERT INTO schema_migrations (version, name, checksum, applied_at)` → `PRAGMA user_version = <n>`(리터럴. 트랜잭션에 포함된다) → `PRAGMA foreign_key_check`가 빈 결과 → `COMMIT`. 예외면 `ROLLBACK` 후 `StorageError`(원장은 이전 버전 그대로).
-7. `PRAGMA foreign_keys=ON`으로 되돌린 뒤(이후의 kv·시드 쓰기는 FK 검사를 받는다), 한 트랜잭션으로 `kv` 메타: `meta/profile`이 없으면 `settings.profile`을 넣고, 있는데 다르면 `ConfigError`. `meta/ledger_id`(`new_ledger_id(ids)`), `meta/stream_epoch`(`new_stream_epoch(ids)`)는 없을 때만 넣는다. 값은 JSON 문자열이다. `meta/account`는 넣지 않는다(trader의 계좌 확인이 쓴다).
+7. `PRAGMA foreign_keys=ON`으로 되돌린 뒤(이후의 kv·시드 쓰기는 FK 검사를 받는다), 한 트랜잭션으로 `kv` 메타: `meta/profile`(`settings.profile`), `meta/ledger_id`(`new_ledger_id(ids)`), `meta/stream_epoch`(`new_stream_epoch(ids)`)를 없을 때만 넣는다(다른 프로필은 4단계가 이미 거부했다). 값은 JSON 문자열이다. `meta/account`는 넣지 않는다(trader의 계좌 확인이 쓴다).
 8. 한 트랜잭션으로 `load_seeds(conn, now_text=utc_text(wall.wall_now()))`(4.5절).
 9. `assert_schema(conn)` → `PRAGMA wal_checkpoint(TRUNCATE)` → 닫는다. 돌아올 때 연결은 없고 `-wal`은 비었거나 없다(testkit이 주 파일만 복사한다).
 
@@ -1002,16 +1007,18 @@ def read_universe_seed() -> tuple[str, ...]
 |---|---|
 | M1 | 파일 이름 `NNNN_<snake_case>.sql`, 번호는 `0001`부터 빈틈없이. `SCHEMA_VERSION` = 가장 큰 번호 |
 | M2 | 적용된 파일은 고치지 않는다. 체크섬 불일치는 `migrate`와 `Database.open`이 모두 `SchemaMismatchError`로 거부한다 |
-| M3 | 파일 하나 = 트랜잭션 하나. 파일 안에 `BEGIN`·`COMMIT`·`ROLLBACK`·`VACUUM`·`PRAGMA`·`ATTACH`·`DETACH`가 있으면 `ContractError`(주석을 뺀 본문에서 낱말 단위로 검사). 트리거·뷰를 만들지 않는다 |
+| M3 | 파일 하나 = 트랜잭션 하나. 파일 안에 `BEGIN`·`COMMIT`·`ROLLBACK`·`VACUUM`·`PRAGMA`·`ATTACH`·`DETACH`가 있으면 `ContractError`(주석을 뺀 본문에서 낱말 단위로 검사). M5가 허용하는 종류가 아닌 문장도 `ContractError`다(낱말만 보면 `COMMIT`과 같은 `END`, `SAVEPOINT`, 트리거, 뷰가 지나간다) |
 | M4 | 앞으로만 간다. 되돌리기는 사전 백업으로의 복원(8.4절)이다 |
 | M5 | `0002` 이후에 허용되는 것: `CREATE TABLE`·`CREATE INDEX`·`DROP INDEX`, `ALTER TABLE … ADD COLUMN`(NULL 허용 또는 상수 기본값), 표 다시 만들기(새 표 → 복사 → `DROP` → `RENAME`), 리터럴 값으로 채우기. 3.1절의 규약(`STRICT`, 이름 있는 인덱스, 시각 함수 금지)을 따른다 |
 | M6 | 스키마를 바꾸는 변경은 한 묶음이다: `0002_*.sql` + `EXPECTED_TABLES` + `schema_snapshot.sql` + `sqlreg.TABLE_OWNER` + `about.SCHEMA_VERSION`. W0-03의 파일은 웨이브 0 뒤 동결이므로 요청 파일(`docs/requests/`)로 steward가 한다(아키텍처 4.5절) |
+
+**남겨 둘 원장이 생기기 전의 예외(한 번뿐이다. 아키텍처 4.5절)**: `order_actions.attempt`의 상한 제거와 `position_plan_events.stop_kind`의 `CHECK`는 `0002`를 만들지 않고 `0001_initial.sql`의 그 두 줄을 3.2절대로 고친다. steward가 두 줄을 한 번에 바꾸고(체크섬이 한 번만 바뀐다), W2-12(주문 저장소)와 W3-10(취소)이 시작되기 전에 끝낸다. 함께 바꾸는 것: `schema_snapshot.sql`(다시 만든다. 방법은 `docs/modules/W0-03.md`), `test_schema.py`(예외 목록 `UNLISTED`를 비우고 10.1절의 `test_cancel_attempts_have_no_ceiling`을 더한다). `SCHEMA_VERSION`은 1 그대로다. `0001`의 체크섬이 바뀌므로 그 전에 만든 개발용 원장은 `SchemaMismatchError`로 거부된다 — 파일을 지우고 `migrate`를 다시 돌린다. 남겨 둘 원장이 하나라도 생긴 뒤에는 M2와 M6에 예외가 없다.
 
 ### 4.4 스키마 검증과 스냅샷
 
 `verify_schema`(순수 함수. `Database.open`도 같은 것을 부른다)는 ① `user_version == SCHEMA_VERSION` ② `applied`가 `1..SCHEMA_VERSION`이고 체크섬이 `load_migrations()`와 같다 ③ `sqlite_%`를 뺀 테이블 집합이 `EXPECTED_TABLES`와 같다 — 를 보고, 어긋나면 `SchemaMismatchError(expected=SCHEMA_VERSION, found=<user_version, schema_migrations가 없으면 None>)`.
 
-`dump_schema`: `SELECT type, name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY (type <> 'table'), name`의 각 `sql`을 공백 정규화(`" ".join(sql.split())`)해 `;\n`로 잇고, 첫 줄에 `-- schema_version: <n>`을 둔다. `schema_snapshot.sql`은 새 원장에 대한 이 출력 그대로이며, 테스트(10.1절)와 계약 테스트(런타임 이미지의 SQLite 3.46)가 바이트 단위로 비교한다.
+`dump_schema`: `SELECT type, name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY (type <> 'table'), name`의 각 `sql`을 공백 정규화(`" ".join(sql.split())`)하고 문장마다(마지막 문장도) `;`와 줄바꿈으로 끝내며, 첫 줄에 `-- schema_version: <n>`을 둔다. `schema_snapshot.sql`은 새 원장에 대한 이 출력 그대로이며, 테스트(10.1절)와 계약 테스트(런타임 이미지의 SQLite 3.46)가 바이트 단위로 비교한다.
 
 ### 4.5 시드
 
@@ -1054,7 +1061,7 @@ def read_universe_seed() -> tuple[str, ...]
 | 매도세 18행 | `sim`·`mock`·`prod` × `KOSPI`·`KOSDAQ` × `STOCK`·`ETF`·`ETN` | `STOCK` `0.0020`(`verified`), `ETF`·`ETN` `0`(`recall`), `round_unit 1`. 기간: `mock`·`prod`는 `2026-01-01`~`2026-12-31`, `sim`은 `2026-01-01`~`2027-12-31` |
 
 - 2027년의 `mock`·`prod` 매도세율은 **일부러 없다**(확정 전이다). 그 구간은 F24가 다루고(가장 보수적인 알려진 세율 + 매일 `system.config_warning`), 운영자가 `calendar import`로 넣는다(19.3절). `sim`은 가상 세계라 2027년 말까지 둔다(`D_LATE_OPEN` 시나리오).
-- 각 행은 `FeeRate`·`TaxRate` 검증을 통과해야 한다. 적재는 `INSERT … ON CONFLICT DO NOTHING`(유일 키가 같으면 기존 행 유지 — 시드의 값은 고치지 않고, 바꿀 때는 새 `effective_from` 행을 더한다). `created_at = now_text`.
+- 각 행은 `FeeRate`·`TaxRate` 검증을 통과해야 한다. 비율이 `0.01` 이상인 행도 거부한다(퍼센트를 적은 것이다. `"0.35"`는 35%로 읽힌다). 적재는 `INSERT … ON CONFLICT DO NOTHING`(유일 키가 같으면 기존 행 유지 — 시드의 값은 고치지 않고, 바꿀 때는 새 `effective_from` 행을 더한다). `created_at = now_text`.
 - 출처: `docs/research/m2_fees_taxes_mock.md`. 모의투자의 실제 매도세 부과 방식은 "needs the official spec"이며 대사의 수수료·세금 보정(ADJ)이 차이를 흡수한다.
 
 **(3) `universe_seed.json`** — 테이블에 싣지 않는다
@@ -1071,7 +1078,7 @@ def read_universe_seed() -> tuple[str, ...]
 
 ### 4.6 `import_reference` (`kiwoom-agent calendar import FILE`)
 
-trader가 멈춘 상태에서 CLI가 부른다(프로필 락 보유, 가정 O-1). 원장이 없거나 스키마가 다르면 `SchemaMismatchError`. 파일의 `kind`로 갈린다. 전부 한 트랜잭션이고, 검증 오류가 하나라도 있으면 아무것도 쓰지 않는다.
+trader가 멈춘 상태에서 CLI가 부른다(프로필 락 보유, 가정 O-1). 원장이 없거나 스키마가 다르면 `SchemaMismatchError`, 다른 프로필의 원장이면 `ConfigError`. 파일의 `kind`로 갈린다. 전부 한 트랜잭션이고, 검증 오류가 하나라도 있으면 아무것도 쓰지 않는다.
 
 | `kind` | 동작 |
 |---|---|
@@ -1104,6 +1111,26 @@ trader가 멈춘 상태에서 CLI가 부른다(프로필 락 보유, 가정 O-1)
 | 7 | `set_authorizer(make_authorizer(role))` | `API`·`CLIENT`만 | — | 마지막(그 뒤로 PRAGMA는 거부된다) |
 
 내구성 쓰기만 `synchronous`를 잠깐 `FULL`로 올린다(5.3절). 체크포인트 파일의 연결은 이 표와 무관하다(8.5절).
+
+**구속되는 DO / DO NOT** — 연구 색인(`docs/research/INDEX.md` 3장)의 문장 그대로다. 앞의 열하나는 "aiosqlite 0.22.1 / SQLite" 표의 전부이고, 뒤의 넷은 LangGraph·Docker 표에서 원장과 체크포인트 파일에 걸리는 줄이다. 근거 열의 `l6 §3`은 그 색인이 가리키는 연구 노트의 절이다.
+
+| | 원문 | 근거 | 이 문서에서 지키는 자리 |
+|---|---|---|---|
+| DO | WAL once in the migration step; on every connection `busy_timeout=5000` → `synchronous=NORMAL` → `foreign_keys=ON` | l6 §0, §2 | WAL 전환은 4.2절 4단계 한 곳. 나머지는 위 PRAGMA 표의 순서 |
+| DO | `isolation_level=None` and `BEGIN IMMEDIATE` for every write; one write connection + `asyncio.Lock`, one read connection | l6 §3 | 5.1·5.3절. `api`만 꼬리 읽기 연결이 하나 더 있다 |
+| DO | Roll back under `asyncio.shield` in `except BaseException`; retry the whole transaction only on `SQLITE_BUSY` | l6 §3.3, §3.4 | 5.3절. `shield`는 태스크를 만들므로 쓰지 않는다. "정착" 규칙이 같은 보장을 낸다(12절 ①) |
+| DO | Store time as 27-character UTC text, KRW as INTEGER, rates as TEXT decimals; `STRICT` tables with CHECKs | l6 §6, §7 | 2.1·3.1절 |
+| DO | `UNIQUE` idempotency keys (`client_oid`, `exec_id`) and `ON CONFLICT DO NOTHING` + `rowcount` | l6 §11 | Q6. 이 원장에서의 이름은 `ux_orders_client_key`와 `ux_fills_cum`·`ux_fills_exec_no`·`ux_fills_adj`다 |
+| DO | Back up with `Connection.backup()` (default pages) or `VACUUM INTO` on a dedicated connection | l6 §9 | 4.2절 5단계, 8.2·8.4절. `VACUUM INTO`는 쓰지 않는다 |
+| DO NOT | `await` Kiwoom, Anthropic or Telegram inside a transaction | l6 §0 | 5.3절 "`fn`의 규칙" |
+| DO NOT | Share the ledger's write connection with the LangGraph saver: `saver.setup()` committed the open transaction (librarian: re-run, confirmed) | l6 §13 | 8.5절 |
+| DO NOT | Copy the DB with `cp`, close a backup target early (segfault), or rely on `journal_size_limit` | l6 §9, §12 | 8.2절. 예외는 현재 원장을 열 수조차 없을 때 보관하는 `.raw*` 사본뿐(8.4절 3단계) |
+| DO NOT | Let several processes open a fresh file at once: run one migrate step first | l6 §5 | 4.2절. `Database`는 `mode=rw`라 파일을 만들지 않는다 |
+| DO NOT | Use SQL features newer than 3.46 without testing in the image (section 4, C17) | l8 header; section 7 (lib06) | Q11, 가정 T-5 |
+| DO | Give the saver its own aiosqlite connection and its own file; close it, or the process hangs at exit | l1 §7.4, §7.5; l6 §13 | 8.5절 |
+| DO NOT | Expect pruning helpers: only `adelete_thread` works; the file grows with steps × state and needs `VACUUM` | l1 §7.2, §7.3 | 8.5절. 온라인 `VACUUM`은 하지 않는다(12절의 한계) |
+| DO | Mount the data volume read-write even for a reader and open with `file:...?mode=ro` | l8 §5 | 위의 연결 규칙, 가정 D-1 |
+| DO NOT | Mount the SQLite volume `:ro`, use `immutable=1`, or put the DB on a shared or network filesystem | l8 §5 | 가정 D-1 |
 
 ### 5.2 `Database`
 
@@ -1210,6 +1237,8 @@ class RepoBase:                                 # 모든 Sqlite*Repo의 바탕
 
 실행기의 검사(모두 SQLite에 닿기 전): 등록된 `Stmt`만 받는다 · `set(params) == stmt.params`가 아니면 `ContractError`(문장 이름과 빠진·남는 이름) · 값의 타입이 `str`·`int`·`bool`·`None`이 아니면 `ContractError` · `stmt.writes`가 있는데 `guard.may_write(role, stmt)`가 거짓이면 `WriteNotAllowedError` · `Reader`(읽기 연결)에 쓰기 문장을 주면 `ContractError` · 닫힌 `tx`면 `ContractError`. `dup=True`는 7절에 `dup`로 표시한 메서드만 쓴다.
 
+문장의 종류와 메서드도 맞아야 한다(아니면 `ContractError`): `insert()`는 `DO UPDATE`가 없는 `INSERT`만 받고, `RETURNING`이 있는 문장은 `returning()`으로만, 없는 문장은 나머지로만 실행한다(돌려줄 행을 다 읽지 않은 문장이 남으면 `COMMIT`이 실패한다). 실행기가 잡아 주지 못해 쓰는 쪽이 지킬 것은 둘이다: `WITHOUT ROWID` 표에는 `insert()`를 쓰지 않는다(rowid가 없어 반환값에 뜻이 없다. `run()`을 쓴다) · `run_many()`에는 `dup`이 없어 유일 키 충돌은 `ContractError`이고, 도중에 실패하면 앞의 행이 이미 들어가 있으므로 그 예외를 잡고 이어 가지 않는다.
+
 ### 5.5 오류 매핑
 
 | SQLite 오류(`sqlite_errorcode`) | core 오류 |
@@ -1230,6 +1259,7 @@ class RepoBase:                                 # 모든 Sqlite*Repo의 바탕
 class Stmt:
     name: str; sql: str; kind: Literal["select", "insert", "update", "delete"]
     params: frozenset[str]; writes: frozenset[str]; upsert: bool; index: str | None; scan_ok: bool; owner: str
+    returning: bool                             # SQL에 RETURNING이 있는가(5.4절)
 
 TABLE_OWNER: Final[Mapping[str, str]]            # 테이블 → 소유 모듈(아래 표)
 RETENTION_TABLES: Final[frozenset[str]]          # events, notifications, scheduler_runs, auth_sessions,
@@ -1258,11 +1288,11 @@ def check_limit(limit: int) -> int: ...                              # 1..PAGE_L
 
 1. `name`은 `<owner>.<snake_case>`이고 유일하다. `owner`는 모듈 파일 이름(`kv`, `commands`, …, `eventlog`, `backup`, `readmodels`).
 2. 문장 하나, 첫 낱말이 `SELECT`·`WITH`(읽기)·`INSERT`·`UPDATE`·`DELETE`.
-3. 금지(문자열 리터럴·주석을 지운 뒤 검사): 위치 자리표시자 `?`, `SELECT *`·`.*`, `'now'`, `CURRENT_TIMESTAMP`·`CURRENT_DATE`·`CURRENT_TIME`, `datetime(`·`strftime(`·`julianday(`·`random(`·`randomblob(`, `REPLACE INTO`·`OR REPLACE`, `PRAGMA`·`ATTACH`·`DETACH`·`VACUUM`·`CREATE`·`DROP`·`ALTER`.
-4. `params` = SQL에 나온 `:name`의 집합. `upsert` = `DO UPDATE` 포함 여부.
+3. 금지(문자열 리터럴·주석을 지운 뒤 검사): `:name`이 아닌 자리표시자(`?`, `@x`, `$x`), 따옴표로 싼 식별자(그런 컬럼이 없으면 말없이 문자열이 된다), `SELECT *`·`.*`·`RETURNING *`, `'now'`, `CURRENT_TIMESTAMP`·`CURRENT_DATE`·`CURRENT_TIME`, `date(`·`time(`·`datetime(`·`strftime(`·`julianday(`·`unixepoch(`·`timediff(`·`random(`·`randomblob(`, `REPLACE INTO`·`INSERT OR …`·`UPDATE OR …`(`OR IGNORE`는 `NOT NULL`·`CHECK` 위반까지 말없이 버린다. 충돌은 `ON CONFLICT` 절로만 다룬다), `PRAGMA`와 `pragma_*` 표 함수, `ATTACH`·`DETACH`·`VACUUM`·`CREATE`·`DROP`·`ALTER`.
+4. `params` = SQL에 나온 `:name`의 집합. `upsert` = `DO UPDATE` 포함 여부. `returning` = `RETURNING` 포함 여부.
 5. `writes` = `INSERT INTO`·`UPDATE`·`DELETE FROM`의 대상 테이블. `TABLE_OWNER[table] == owner`여야 한다. 예외 둘: `owner == "backup"`은 `RETENTION_TABLES`에 대한 `DELETE`만, `owner == "readmodels"`는 읽기만.
 6. `index`를 주면 EXPLAIN 때 계획의 어느 줄에 그 이름이 있어야 한다(`check_plan`).
-7. 계획에 **표 전체 훑기**(`SCAN `으로 시작하고 `USING`·`VIRTUAL TABLE`·`CONSTANT ROW`·`SUBQUERY`·`CO-ROUTINE`이 없는 줄)가 있으면 `scan_ok=True`여야 한다(`testing.md` 8.1절의 계약 테스트가 같은 것을 본다). `scan_ok`는 네 경우에만 쓴다: 작은 표의 전체 목록(`runtime_settings`, `heartbeats`, `market_calendar_years`, `instruments`, `watchlist_entries`, `quotes_latest`, `artifacts`, `ledger_adjustments`), 시작 때 한 번 도는 정리(`ops.interrupt_running`, `notifications.reset_sending`), 임의 상태 집합을 받는 일반형(`orders.in_states`, `orders.actions_in_states`, `agent.runs_in`, `intents.open_intents_states`), 끝에서부터 읽다 첫 행에서 멈추는 `ORDER BY id DESC LIMIT 1`(`account.latest_reconcile`, `brokerlog.latest_conformance`). 7장의 표에 `scan_ok`로 적힌 문장이 전부다.
+7. 계획에 **표 전체 훑기**(`SCAN `으로 시작하고 `USING`·`VIRTUAL TABLE`·`CONSTANT ROW`·`SUBQUERY`·`CO-ROUTINE`이 없는 줄)가 있으면 `scan_ok=True`여야 한다(`testing.md` 8.1절의 계약 테스트가 같은 것을 본다). `scan_ok`는 다섯 경우에만 쓴다: 작은 표의 전체 목록과 전체 교체(`runtime_settings`, `heartbeats`, `market_calendar_years`, `instruments`, `watchlist_entries`, `quotes_latest`, `artifacts`, `ledger_adjustments`), 시작 때 한 번 도는 정리(`ops.interrupt_running`, `notifications.reset_sending`), 임의 상태 집합을 받는 일반형(`orders.in_states`, `orders.actions_in_states`, `agent.runs_in`, `intents.open_intents_states`), 끝에서부터 읽다 첫 행에서 멈추는 `ORDER BY id DESC LIMIT 1`(`account.latest_reconcile`, `brokerlog.latest_conformance`), 여러 표의 행 수를 한 문장으로 세는 대시보드의 읽기(`readmodels.day_counters` 하나. 맞는 인덱스를 일부러 두지 않은 하위 질의가 셋이고, 훑는 곳이 그 셋뿐인지는 등록부가 보지 않으므로 W2-16의 단위 테스트가 본다). `scan_ok`를 쓰는 문장은 그 SQL이 적힌 곳에 표시돼 있다: 저장소 파일은 7장의 표, `readmodels.py`는 `api.md` 5.3절(까닭과 측정값도 그곳). 두 곳에 표시되지 않은 문장에는 쓰지 않는다.
 
 | 소유 모듈 | 테이블 |
 |---|---|
@@ -1327,11 +1357,11 @@ class EventWriter:                               # EventPublisher 구현
 
 1. `record = to_record(event, event_id=0, ts=tx.now)` — payload가 카탈로그와 다르거나 4096바이트 이상이면 `ContractError`(호출자가 잡지 않으면 트랜잭션 전체가 롤백된다).
 2. `event_id = await events.insert(tx, record)`; `record = record.model_copy(update={"id": event_id})`.
-3. notifier가 묶여 있고 `should_notify(event)`이면: `draft = render(record)`(렌더러가 없거나 `None`을 주면 기본 초안) → `await notifier.enqueue(tx, draft)`. 기본 초안은 `NotificationDraft(kind=record.type, priority=NOTIFY_PRIORITY[record.severity], dedupe_key=notification_dedupe_key(record), text_html="<b>" + html.escape(record.type) + "</b>\n" + html.escape(record.summary_ko), event_id=record.id)`. 렌더러가 준 초안의 `dedupe_key`·`event_id`가 비어 있지 않아도 이 둘은 위 값으로 **덮어쓴다**(간격 제한의 유일한 해석은 core다).
-4. `tx.after_commit(lambda: bus.publish(record))`.
+3. `tx.after_commit(lambda: bus.publish(record))`. 4단계의 `enqueue`가 이 트랜잭션에 이벤트(`notify.dropped`)를 더할 수 있으므로 그보다 먼저 건다(발행 순서 = id 순서).
+4. notifier가 묶여 있고 `should_notify(event)`이면: `draft = render(record)`(렌더러가 없거나, `None`을 주거나, 예외를 내면 기본 초안. 예외는 `event="text_render_failed"`의 `ERROR`로 남긴다 — 문구의 버그가 이벤트를 일으킨 변경을 되돌리면 안 된다) → `await notifier.enqueue(tx, draft)`(이 예외는 원장 쓰기의 실패이므로 그대로 올린다). 기본 초안은 `NotificationDraft(kind=record.type, priority=NOTIFY_PRIORITY[record.severity], dedupe_key=notification_dedupe_key(record), text_html="<b>" + html.escape(record.type) + "</b>\n" + html.escape(record.summary_ko), event_id=record.id)`. 렌더러가 준 초안의 `dedupe_key`·`event_id`가 비어 있지 않아도 이 둘은 위 값으로 **덮어쓴다**(간격 제한의 유일한 해석은 core다).
 5. `event_id`를 돌려준다.
 
-`bind_notifier`가 늦은 결합인 까닭: notifier(L2)의 구현이 `EventPublisher`를 받으므로 생성자 주입은 순환이 된다. 렌더러는 `notify/texts.py`가 제공하고 조립 루트가 넘긴다(가정 N-1). 묶기 전(초기 시작 단계, 테스트)에는 3단계를 건너뛴다. `notify.dropped`는 카탈로그가 알리지 않는 이벤트라 재귀가 없다.
+`bind_notifier`가 늦은 결합인 까닭: notifier(L2)의 구현이 `EventPublisher`를 받으므로 생성자 주입은 순환이 된다. 렌더러는 `notify/texts.py`가 제공하고 조립 루트가 넘긴다(가정 N-1). 묶기 전(초기 시작 단계, 테스트)에는 4단계를 건너뛴다. `notify.dropped`는 카탈로그가 알리지 않는 이벤트라 재귀가 없다.
 
 ### 6.2 `runtime/bus.py`
 
@@ -1351,8 +1381,8 @@ class InProcessEventBus:                         # EventBus 구현
 ```
 
 - 구독자마다 `collections.deque`, `asyncio.Event`, 소비 태스크 하나. 태스크는 `runtime.tasks.start_task(coro, name="bus." + name)`으로 만든다(같은 웨이브의 W1-03이 만드는 함수. 시그니처는 `ops.md`가 고정, 가정 O-2). 이 파일은 `asyncio.create_task`를 부르지 않는다.
-- `subscribe`: 실행 중인 루프에서 부른다. 살아 있는 구독과 `name`이 겹치거나 버스가 닫혔으면 `ContractError`. `topics`가 비면 전부.
-- `publish`(동기, 막지 않음, 예외 없음): 닫혔으면 버린다. 토픽이 맞는 구독자마다 — 큐 길이가 `queue_size`면 **가장 오래된 것**을 버리고(`dropped += 1`, `DROP_LOG_EVERY`건마다 `log.warning(…, extra={"event": "bus_overflow"})`) 새 것을 넣고 깨운다. 이벤트를 만들지 않는다(버스는 깨움 신호일 뿐이고 구독자는 원장에서 다시 읽는다).
+- `subscribe`: 루프가 돌기 전에도 부를 수 있다(지금의 조립 루트는 시작 6단계에 도는 루프 안에서 부른다, `ops.md` 8.2절. 루프 밖 호출은 실수해도 죽지 않게 받아 줄 뿐이다). 그때 소비 태스크는 그 구독에 맞는 첫 발행에서 뜬다. 살아 있는 구독과 `name`이 겹치거나, 버스가 닫혔거나, `events.TOPICS`에 없는 토픽이면 `ContractError`(오타 하나로 영영 깨어나지 않는 구독이 된다). `topics`가 비면 전부.
+- `publish`(동기, 막지 않음, 예외 없음): 닫혔으면 버린다. 토픽이 맞는 구독자마다 — 큐 길이가 `queue_size`면 **가장 오래된 것**을 버리고(`dropped += 1`, 첫 번째와 그 뒤 `DROP_LOG_EVERY`건마다 `log.warning(…, extra={"event": "bus_overflow"})`) 새 것을 넣고 깨운다. 이벤트를 만들지 않는다(버스는 깨움 신호일 뿐이고 구독자는 원장에서 다시 읽는다).
 - 소비 루프: 깨어나면 큐가 빌 때까지 하나씩 `await handler(record)`. 처리기의 예외는 `event="bus_handler_failed"`로 기록하고 삼킨다(`CancelledError`는 다시 던진다). 한 구독자의 지연·오류는 다른 구독자에 닿지 않는다.
 - 순서: 발행은 커밋 후 훅(쓰기 락 아래)에서만 오므로 구독자별 전달 순서 = 커밋 순서 = `events.id` 순서다.
 - `Subscription.aclose()`: 멱등. 구독을 빼고 소비 태스크를 취소한 뒤 끝날 때까지 기다린다. 남은 항목은 버린다. `InProcessEventBus.aclose()`: 닫힘 표시 후 모든 구독을 닫는다(멱등).
@@ -1374,6 +1404,7 @@ class InProcessEventBus:                         # EventBus 구현
 | **PAGE(키; 필터)** | 2.3절 |
 
 - 컬럼 목록은 그 표의 전 컬럼이다(3.2절 순서. INS는 SQLite가 매기는 `id`만 뺀다). 매개변수 이름은 메서드의 인자 이름과 같다(`:now`, `:at`, `:wall_now` …). 인자에 없는 `:now`·`:wall`은 `tx.now`·`tx.wall`이다.
+- 집합 필터(`statuses`, `states`, `topics` …)에서 "조건 없음"은 `None`뿐이다. 빈 튜플은 `'[]'`로 묶여 아무 행도 맞지 않는다. 비어 있으면 전부라는 뜻인 것은 버스의 `subscribe`뿐이다(6.2절).
 - 문장 이름은 `<owner>.<메서드>`(한 메서드에 문장이 여럿이면 `_<접미사>`). 구현 클래스는 `Sqlite<포트 이름>`이고 생성자는 `(db: DatabasePort)`다(`RepoBase`). 조립 루트만 import한다.
 
 | 파일 | 클래스 |
@@ -1392,11 +1423,11 @@ class InProcessEventBus:                         # EventBus 구현
 | 메서드 | 문장 | 비고 |
 |---|---|---|
 | `get` | GET `(namespace, key)` → `from_json(value_json)` | 없으면 `None` |
-| `put` | UPS `(namespace, key)`, `updated_at = :now` | `value is None`이면 `ContractError`(없음과 구별되지 않는다. 지우려면 `delete`) |
+| `put` | UPS `(namespace, key)`, `updated_at = :now` | `value`가 `None`이거나(없음과 구별되지 않는다. 지우려면 `delete`) `JsonPlain`이 아니면(소수, 문자열이 아닌 키) `ContractError` |
 | `delete` | `DELETE … WHERE namespace = :namespace AND key = :key` → `rowcount == 1` | |
 | `items` | LIST `namespace = :namespace`; `key` | |
 | `runtime_settings` | LIST 전체; `key` | `scan_ok` |
-| `set_runtime_setting` | ① `SELECT version … WHERE key = :key`(같은 tx) → `cur`(없으면 0). `expected_version`을 줬는데 `cur`과 다르면 `StaleStateError(current=<현재 행 또는 None>)` ② UPS `(key)` … `RETURNING`, `version = cur + 1`, `updated_at = :now`, `updated_by = actor` | 쓰기 락 아래라 ①과 ② 사이에 끼어들 작성자가 없다 |
+| `set_runtime_setting` | ① `SELECT version … WHERE key = :key`(같은 tx) → `cur`(없으면 0). `expected_version`을 줬는데 `cur`과 다르면 `StaleStateError(current=<현재 행 또는 None>)` ② UPS `(key)` … `RETURNING`, `version = cur + 1`, `updated_at = :now`, `updated_by = actor` | 쓰기 락 아래라 ①과 ② 사이에 끼어들 작성자가 없다. `JsonPlain`이 아닌 값은 `ContractError`(`null`은 된다) |
 | `TradingStateRepo.load` | GET `id = 1` | 새 원장이면 `None`(마이그레이션은 이 행을 만들지 않는다) |
 | `insert_initial` | INS(`id = 1`) | `record.version != 1`이면 `ContractError` |
 | `cas_update` | CAS(`id = 1 AND version = :expected_version` → 전 컬럼) → `rowcount == 1` | `record.version != expected_version + 1`이면 `ContractError` |
@@ -1407,19 +1438,19 @@ class InProcessEventBus:                         # EventBus 구현
 |---|---|---|
 | `CommandRepo.insert` | INS(`status = 'pending'`, 청구·종료 컬럼 `NULL`) → 새 행이면 `(그 행, True)`, 충돌이면 `get_by_key`의 행과 `False` | 같은 키의 내용 비교(F55)는 호출자 |
 | `claim_next` | 아래 `commands.claim_next` | `allowed_types=None` → `:types = NULL`, 빈 컬렉션 → `'[]'`(아무것도 청구 안 함) |
-| `finish` | CAS(`id = :id AND status = 'running'` → `status`, `finished_at = :wall`, `result_json`, `error_code`, `error_message`) | `status`가 `succeeded`·`failed`·`rejected`가 아니면 `ContractError` |
+| `finish` | CAS(`id = :id AND status = 'running'` → `status`, `finished_at = :wall`, `result_json`, `error_code`, `error_message`) | `status`가 `succeeded`·`failed`·`rejected`가 아니면 `ContractError`. `error_message`는 200자(`ShortText`)에서 자르고 담을 수 없는 글자를 `?`로 바꾼다 — 설명 때문에 종료 기록이 실패하면 명령이 `running`에 남는다 |
 | `expire_due` | `UPDATE … SET status = 'expired', finished_at = :wall_now WHERE status = 'pending' AND expires_at <= :wall_now RETURNING …` | id순으로 돌려준다 |
 | `requeue_or_fail_running` | ① `UPDATE … SET status = 'pending', claimed_at = NULL, claimed_by = NULL WHERE status = 'running' AND type IN (json_each(:types)) RETURNING id` ② `UPDATE … SET status = 'failed', finished_at = :wall, error_code = :error_code, error_message = :error_message WHERE status = 'running' RETURNING id` | ① 다음 ②. `:error_code = CommandErrorCode.INTERRUPTED`. 둘 다 `ix_commands_running` |
 | `page` | PAGE(`id`; `statuses`·`types`는 Q4, `source`) | |
-| `AuditRepo.append` | INS-id | api·CLIENT도 쓴다(5.7절) |
+| `AuditRepo.append` | INS-id | api·CLIENT도 쓴다(5.7절). `AuditRepo`의 문장 이름은 `commands.audit_<메서드>`다 |
 | `after` / `max_id` | LIST `id > :after_id`; `id` `LIMIT :limit` / `SELECT coalesce(max(id), 0)` | |
 | `AuditRepo.page` | PAGE(`id`; `actor`, `action LIKE :prefix ESCAPE '\'`, `outcome`) | `action_prefix`의 `%`·`_`·`\`를 이스케이프하고 `%`를 붙인다 |
 | `create_session` | INS-dup | 같은 `sid` → `DuplicateKeyError(constraint="pk_auth_sessions")` |
 | `get_session` / `revoke_session` | GET `sid` / CAS(`sid = :sid AND revoked_at IS NULL` → `revoked_at = :at`) | 만료 판정은 호출자 |
 | `EventRepo.insert` | INS-id | `EventWriter`만 부른다. `record.id`는 무시 |
 | `after` | `SELECT … WHERE id > :after_id AND (:topics IS NULL OR topic IN (json_each(:topics))) ORDER BY id LIMIT :limit` | id 오름차순 = 커밋 순서 |
-| `bounds` / `get` | `SELECT coalesce(min(id), 0), coalesce(max(id), 0)` / GET `id` | |
-| `EventRepo.page` | PAGE(`id`) — 변형 4개를 등록하고 Python이 고른다: `correlation`이 있으면 `events.page_by_correlation`(`index="ix_events_correlation"`), 아니면 `symbol` → `_by_symbol`(`ix_events_symbol`), 아니면 `trade_date` → `_by_day`(`ix_events_day`), 아니면 `events.page`(기본 키) | 네 변형의 WHERE는 같다(모든 필터 AND). `min_severity`는 Python이 그 이상인 값의 목록으로 바꿔 Q4로 넘긴다(순서 = `Severity` 정의 순서) |
+| `bounds` / `get` | `SELECT coalesce((SELECT min(id) FROM events), 0), coalesce((SELECT max(id) FROM events), 0)` / GET `id` | `min`과 `max`를 한 SELECT에 나란히 쓰면 모든 행을 훑는다. 따로 물으면 양 끝만 본다 |
+| `EventRepo.page` | PAGE(`id`) — 변형 4개를 등록하고 Python이 고른다: `correlation`이 있으면 `eventlog.page_by_correlation`(`index="ix_events_correlation"`), 아니면 `symbol` → `_by_symbol`(`ix_events_symbol`), 아니면 `trade_date` → `_by_day`(`ix_events_day`), 아니면 `eventlog.page`(기본 키) | 네 변형의 WHERE는 같다(모든 필터 AND). `min_severity`는 Python이 그 이상인 값의 목록으로 바꿔 Q4로 넘긴다(순서 = `Severity` 정의 순서) |
 
 ```sql
 -- commands.claim_next  (index="ix_commands_pending")
@@ -1443,7 +1474,7 @@ RETURNING <전 컬럼>
 | `set_market_day` | UPS `(date)`, `year` = 날짜의 연도, `source = 'operator'`, `updated_at = :now`, `updated_by = actor` | 그 연도 행이 없으면 FK 위반 → `ContractError`(명령 처리기가 `calendar_years()`로 먼저 본다, 가정 O-5). 연도 상태는 바꾸지 않는다(4.6절) |
 | `fee_rows` / `tax_rows` | LIST `env = :env`; `effective_from, id` | 어느 행을 쓸지는 `CostPort` 구현이 고른다 |
 | `add_fee_row` | INS(`created_at = :now`) | 유일 키 `ux_fee_schedules_key` |
-| `replace_watchlist` | `DELETE FROM watchlist_entries` → INS-dup `run_many` | 한 tx. 종목이 `instruments`에 없으면 FK → `ContractError`(먼저 `upsert_instruments`, 가정 M-1) |
+| `replace_watchlist` | `DELETE FROM watchlist_entries`(`scan_ok`) → `INSERT` `run_many`(`ON CONFLICT` 없음) | 한 tx. 종목이 `instruments`에 없거나(FK) 같은 종목이 두 번이면 `ContractError`(먼저 `upsert_instruments`, 가정 M-1) |
 | `watchlist` | LIST 전체; `rank` | `scan_ok` |
 
 `market_calendar_years`와 `tax_schedules`에 쓰는 포트 메서드는 없다 — 시드와 `import_reference`(4.5·4.6절)만 쓴다.
@@ -1480,7 +1511,7 @@ RETURNING <전 컬럼>
 
 ### 7.6 거래 (W2-12: `intents.py`, `approvals.py`, `orders.py`)
 
-`execution.md` 2.8절이 이 문장들에 기대는 술어를 적어 두었다. 아래는 그것을 만족한다(한 곳의 차이는 `reserved_totals`에 적었다).
+`execution.md` 2.8절이 이 문장들에 기대는 술어를 적어 두었다. 아래는 그것을 만족한다.
 
 | 메서드 | 문장 | 비고 |
 |---|---|---|
@@ -1492,7 +1523,7 @@ RETURNING <전 컬럼>
 | `expire_due` | 아래 `intents.expire_due` | `:reason = IntentReason.VALID_UNTIL_PASSED.value`. 생성 순으로 정렬해 돌려준다 |
 | `add_verdict` | 아래 `intents.add_verdict` → `lastrowid` | 순번을 같은 문장이 매긴다 |
 | `verdicts` | LIST `intent_id = :intent_id`; `id` | |
-| `reserved_totals` | 아래 `intents.reserved_totals` → `cash_krw` = 합, `qty_by_symbol` = `qty > 0`인 종목 | |
+| `reserved_totals` | 아래 `intents.reserved_totals`. `symbol`이 있는 행에서 `cash_krw` = 합, `qty_by_symbol` = `qty > 0`인 종목. `symbol`이 `NULL`인 한 행에서 `spent_cash_krw`(행의 순서에 기대지 않는다) | `:as_of = utc_text(not_reflected_as_of)`, `:as_of_date = date_text(trade_date_of(not_reflected_as_of))`. 기준 시각을 안 주면 둘 다 `NULL`이고 `spent_cash_krw`는 0이다 |
 | `IntentRepo.page` | PAGE(`rowid`; `IntentFilter` 전부, `states`는 Q4) | |
 | `ApprovalRepo.insert` | INS(`approval_no`는 SQLite가 매긴다) → 새 행이면 `(읽어 온 행, True)`, 충돌이면 `(get_by_intent의 행, False)` | 충돌 = `ux_approvals_intent` 또는 `ux_approvals_id` |
 | `decide_cas` | `UPDATE approvals SET status = :status, resolved_at = :now, resolved_by = :actor, note = :note WHERE approval_id = :approval_id AND status = 'pending' AND expires_at > :now` → `rowcount == 1` | `status`가 `approved`·`denied`가 아니면 `ContractError` |
@@ -1502,15 +1533,15 @@ RETURNING <전 컬럼>
 | `ApprovalRepo.page` | PAGE(`approval_no`; `statuses` Q4) | |
 | `OrderRepo.insert_pending` | INS-dup → `id` | `order.state`가 `PENDING_SUBMIT`이 아니면 `ContractError`. 충돌 이름은 `ux_orders_one_live_per_symbol` 또는 `ux_orders_client_key`. 의도 행이 없으면 FK → `ContractError` |
 | `insert_adopted` | INS-dup → `id` | 충돌에 `ux_orders_broker_no`가 더해진다. `RECOVERY` 의도를 먼저 넣는다(FK) |
-| `cas_state` | CAS(`id = :order_id AND state IN (json_each(:from_states))` → `state = :to_state`, `updated_at = :now` + `OrderPatch`), `dup=True` | `to_state ∈ from_states` 허용. `broker_order_no` 충돌 → `DuplicateKeyError(ux_orders_broker_no)`. `CHECK`(초과 체결 등) 위반 → `ContractError`(F06의 마지막 방어선) |
+| `cas_state` | CAS(`id = :order_id AND state IN (json_each(:from_states))` → `state = :to_state`, `updated_at = :now` + `OrderPatch`), `dup=True` | `to_state ∈ from_states` 허용. `broker_order_no` 충돌 → `DuplicateKeyError(ux_orders_broker_no)`. `CHECK`(초과 체결 등) 위반 → `ContractError`(F06의 마지막 방어선). 닫힌 주문의 늦은 체결(F64, 아키텍처 7.3절 3단계)도 같은 상태로의 patch다: `CANCELED`면 `filled_qty`를 올리고 `canceled_qty`를 그만큼 내리는 것을 **한 patch에** 담는다(`CHECK`: 둘의 합 = `qty`) |
 | `by_broker_no` | GET `trade_date = :trade_date AND broker_order_no = :broker_order_no` | 부분 인덱스 `ux_orders_broker_no`를 탄다 |
 | `by_intent` / `day_orders` | LIST `intent_id`; `seq` / LIST `trade_date`; `id` | |
 | `live` | `… FROM orders INDEXED BY ux_orders_one_live_per_symbol WHERE state IN (<LIVE 6개 리터럴>) AND (:symbol IS NULL OR symbol = :symbol) ORDER BY id` | |
 | `in_states` | `set(states) ⊆ LIVE_ORDER_STATES`면 위 `live` 꼴에 `AND state IN (json_each(:states))`를 더한 `orders.in_states_live`, 아니면 `orders.in_states`(`scan_ok`); `id` | |
 | `OrderRepo.page` | PAGE(`id`; `symbol`, `side`, `purposes`·`states` Q4, `intent_id`, `trade_date`, `needs_operator`) | |
-| `insert_action` | INS-dup → `id` | `ux_order_actions_attempt` |
+| `insert_action` | INS-dup → `id` | 충돌 = `ux_order_actions_attempt`. `attempt`에 상한은 없다(3.3절) |
 | `cas_action` | CAS(`id = :action_id AND state IN (json_each(:from_states))` → `state` + `OrderActionPatch`) | |
-| `actions` / `actions_in_states` | LIST `order_id`; `attempt` / LIST `state IN (json_each(:states))`; `id`(`scan_ok`: 주문당 최대 3행인 작은 표) | |
+| `actions` / `actions_in_states` | LIST `order_id`; `attempt` / LIST `state IN (json_each(:states))`; `id`(`scan_ok`: 주문당 몇 행뿐인 작은 표) | |
 | `insert_fill` | INS | 세 유일 키(`ux_fills_cum`, `ux_fills_exec_no`, `ux_fills_adj`) 어느 것과 부딪혀도 `False`(F17·F18) |
 | `fills` | LIST `order_id = :order_id`; `(kind = 'ADJ'), cum_qty_after, id` | `ADJ`가 마지막 |
 | `day_fills` | `SELECT f.… FROM fills f JOIN orders o ON o.id = f.order_id WHERE o.trade_date = :trade_date ORDER BY f.executed_at, f.id` | `ix_orders_day` → `ix_fills_order` |
@@ -1525,8 +1556,8 @@ RETURNING <전 컬럼>
 INSERT INTO risk_verdicts (intent_id, stage, seq, <나머지 컬럼>)
 SELECT :intent_id, :stage, coalesce(max(seq), 0) + 1, <나머지 매개변수>
   FROM risk_verdicts WHERE intent_id = :intent_id AND stage = :stage
--- intents.reserved_totals  (index="ix_order_intents_open")
-SELECT i.symbol AS symbol, sum(i.reserved_cash_krw) AS cash_krw, sum(i.reserved_qty) AS qty
+-- intents.reserved_totals  (index="ix_order_intents_open". 예약과 지출을 한 문장으로 읽는다)
+SELECT i.symbol AS symbol, sum(i.reserved_cash_krw) AS cash_krw, sum(i.reserved_qty) AS qty, 0 AS spent_cash_krw
   FROM order_intents i INDEXED BY ix_order_intents_open
  WHERE i.state IN ('AWAITING_APPROVAL','APPROVED','SUBMITTING')
    AND (:as_of IS NULL OR NOT EXISTS (
@@ -1534,9 +1565,22 @@ SELECT i.symbol AS symbol, sum(i.reserved_cash_krw) AS cash_krw, sum(i.reserved_
           WHERE o.intent_id = i.intent_id AND o.acked_at IS NOT NULL AND o.acked_at <= :as_of
             AND o.state IN ('SUBMITTED','PARTIALLY_FILLED','CANCEL_PENDING')))
  GROUP BY i.symbol
+UNION ALL
+SELECT NULL, 0, 0, coalesce(sum(o.filled_amount_krw + o.fee_krw), 0)
+  FROM orders o INDEXED BY ix_orders_day
+  JOIN order_intents i ON i.intent_id = o.intent_id
+ WHERE o.trade_date >= :as_of_date AND o.side = 'BUY'
+   AND (o.acked_at IS NULL OR o.acked_at > :as_of)
+   AND o.state IN ('FILLED','CANCELED','REJECTED','EXPIRED','NOT_SENT')
+   AND i.state NOT IN ('AWAITING_APPROVAL','APPROVED','SUBMITTING')
 ```
 
-`reserved_totals`의 "반영됨" 판정: 그 의도의 주문 가운데 `as_of` 이전에 접수됐고 **지금도 브로커에 살아 있는** 것이 있으면 스냅샷이 그 보류를 이미 담았다고 보고 뺀다. `execution.md` 2.8절의 술어에 마지막 조건 한 줄을 더한 것이다 — 접수됐다가 이미 취소·종결된 주문(가격 정정 사슬의 앞 주문)의 보류가 스냅샷에 남아 있다고 볼 근거가 없으므로 그 의도는 "반영 안 됨"으로 센다. 2.8절의 술어가 세는 의도는 전부 세고, 차이는 가용 현금이 **줄어드는** 쪽으로만 난다(가정 E-2). `UNKNOWN` 주문도 같은 이유로 센다.
+`reserved_totals`의 두 합(아키텍처 7.3절의 `cash_headroom`이 함께 뺀다):
+
+- **예약**(`cash_krw`, `qty_by_symbol`): 열린 의도 가운데 스냅샷에 반영되지 않은 것. 그 의도의 주문이 `as_of` 이전에 접수됐고 **지금도 브로커에 살아 있으면** 스냅샷이 그 보류를 이미 담았다고 보고 뺀다(`execution.md` 2.8절과 같은 술어, 가정 E-2). 접수됐다가 이미 종결된 주문(재호가 사슬의 앞 주문)은 근거가 되지 않으므로 그 의도를 센다. `UNKNOWN` 주문의 의도도 센다. 틀리면 가용 현금이 **줄어드는** 쪽이다.
+- **지출**(`spent_cash_krw`): `as_of` 뒤에 접수되어 이미 종결된 매수 주문의 체결 금액 + 수수료. 의도가 끝나는 순간 예약은 0이 되는데 스냅샷은 그 매수를 모른다. 이 합이 없으면 방금 쓴 돈이 다음 스냅샷까지 다시 가용으로 보인다. 접수 시각이 없는 종결 주문도 조건에 들지만 체결이 없으므로 더하는 값은 0이다.
+- **겹치지도 새지도 않는다**: 의도가 열려 있는 동안은 예약(의도가 끝날 때까지 줄지 않는다)만, 끝난 뒤에는 지출만 센다. 재호가 사슬의 앞 주문이 체결된 몫도 의도가 열려 있으면 예약이 덮는다. 두 합을 문장 하나로 읽으므로(Q10) 그 사이에 커밋이 끼어들어 의도 하나가 양쪽에서 빠지는 일이 없다. **두 문장으로 나누지 않는다.**
+- `o.trade_date >= :as_of_date`는 결과를 바꾸지 않는다(장은 자정을 넘기지 않으므로 `as_of` 뒤에 접수된 주문의 거래일은 그날이거나 그 뒤다). `ix_orders_day`로 그날의 주문만 읽게 하는 조건이다. 종결 상태의 목록은 `TERMINAL_ORDER_STATES`와 같다(10.4절의 테스트가 본다).
 
 ### 7.7 포트폴리오·시세 (W2-13: `positions.py`, `account.py`, `marketdata.py`)
 
@@ -1573,7 +1617,7 @@ SELECT i.symbol AS symbol, sum(i.reserved_cash_krw) AS cash_krw, sum(i.reserved_
 | `foreign_orders` | LIST `trade_date = :trade_date AND (:status IS NULL OR status = :status)`; `id` | |
 | `upsert_daily_summary` | UPS `(trade_date)`, `updated_at = :now` | |
 | `daily_summary` / `daily_summaries` | GET / LIST `trade_date BETWEEN :date_from AND :date_to`; `trade_date` | |
-| `MarketDataRepo.upsert_quotes` | `run_many`: UPS `(symbol)` + `WHERE excluded.at >= quotes_latest.at`, `rev = :rev` | 더 오래된 시세는 덮어쓰지 않는다. `Quote` 필드 + `rev`뿐(호가 컬럼 없음, CR-STO-02) |
+| `MarketDataRepo.upsert_quotes` | `run_many`: UPS `(symbol)` + `WHERE excluded.at >= quotes_latest.at`, `rev = :rev` | 더 오래된 시세는 덮어쓰지 않는다. `Quote` 필드 + `rev`뿐(호가 컬럼 없음, 12절) |
 | `quotes_since` | LIST `rev > :rev`; `symbol` → `QuoteBatch(rev = 받은 행의 max(rev), 없으면 인자 rev, quotes)` | `ix_quotes_latest_rev` |
 | `latest_quotes` | LIST `(:symbols IS NULL OR symbol IN (json_each(:symbols)))`; `symbol` | `scan_ok` |
 | `upsert_bars` | `run_many`: UPS `(symbol, interval, start_at)` | |
@@ -1599,7 +1643,7 @@ UPDATE foreign_orders SET qty = :qty, price = :price, filled_qty = :filled_qty, 
 | `runs_in` | `statuses ⊆ {RUNNING, WAITING_APPROVAL}`이면 `agent.runs_in_open`(`INDEXED BY ix_agent_runs_open`, 리터럴 목록 + Q4), 아니면 `agent.runs_in`(`scan_ok`); `started_at, rowid` | |
 | `day_runs` | LIST `trade_date`; `started_at, rowid` | |
 | `save_snapshot` / `snapshot` | INS(`created_at = :now`, `context` → `context_json`) / GET `snapshot_id` | 충돌 = 기본 키 또는 `ux_context_snapshots_run` |
-| `save_decision` | ① 판단 INS → 0행이면 `False`(항목을 넣지 않는다) ② 항목 INS-dup `run_many` → `True` | `evidence`·`raw` → `*_json`. ②의 충돌은 버그라 `ContractError` |
+| `save_decision` | ① 판단 INS → 0행이면 `False`(항목을 넣지 않는다) ② 항목 `INSERT` `run_many`(`ON CONFLICT` 없음) → `True` | `evidence`·`raw` → `*_json`. ②의 충돌은 버그라 `ContractError` |
 | `decision` | 판단 GET `run_id` → 항목 LIST `decision_id`; `rowid` → `StoredDecision` | 문장 둘(Q10: 항목은 판단과 같은 tx에서만 생긴다) |
 | `day_decisions` | `agent_runs`와 조인해 그 날의 판단 LIST → 판단마다 항목 | |
 | `item` / `outcomes` | GET `item_id` / LIST `item_id`; `id` | |
@@ -1643,7 +1687,7 @@ SELECT r.trade_date, c.provider, c.model, count(*) AS n_calls, sum(c.status <> :
 | `HeartbeatRepo.beat` | 아래 `ops.beat` | 먼저 Python에서 `heartbeat.process.value == db.role.value`가 아니면 `WriteNotAllowedError`. 문장의 `rowcount == 0`(다른 프로세스의 컴포넌트 행)도 `WriteNotAllowedError` |
 | `all` / `get` | LIST 전체; `component`(`scan_ok`) / GET `component` | |
 | `begin_job_run` | INS | 충돌 = `ux_scheduler_runs_key`. `skipped`·`missed`는 끝난 행으로 바로 넣는다 |
-| `finish_job_run` | CAS(`run_key = :run_key AND status = 'running'` → `status`, `finished_at`, `duration_ms`, `skip_reason`, `error_type`, `error_message`, `detail_json = coalesce(:detail_json, detail_json)`) | `status = running`이면 `ContractError` |
+| `finish_job_run` | CAS(`run_key = :run_key AND status = 'running'` → `status`, `finished_at`, `duration_ms`, `skip_reason`, `error_type`, `error_message`, `detail_json = coalesce(:detail_json, detail_json)`) | `status = running`이면 `ContractError`. `error_message`·`error_type`·`skip_reason`은 `CommandRepo.finish`의 `error_message`처럼 200자에서 자르고 담을 수 없는 글자를 `?`로 바꾼다(`JobRun`의 한도가 `ShortText`다. 긴 예외 문구 때문에 종료 기록이 실패하면 작업이 `running`에 남는다) |
 | `interrupt_running` | `UPDATE scheduler_runs SET status = 'interrupted', finished_at = :at WHERE status = 'running'` → 행 수 | `scan_ok`(시작 때 한 번) |
 | `job_run` / `job_runs` | GET `run_key` / LIST `trade_date = :trade_date AND (:job_id IS NULL OR job_id = :job_id)`; `scheduled_for, id` | |
 | `record_start` / `recent_starts` | INS-id / LIST `wall_at >= :since`; `wall_at, id` | |
@@ -1754,9 +1798,11 @@ DELETE FROM account_snapshots WHERE id IN (
    WHERE trade_date < :cutoff_date
      AND id NOT IN (SELECT max(id) FROM account_snapshots GROUP BY trade_date)
    ORDER BY trade_date, id LIMIT :batch)
--- backup.prune_bars_1m  (기본 키가 복합이라 행 값으로 고른다)
-DELETE FROM bars WHERE (symbol, interval, start_at) IN (
-  SELECT symbol, interval, start_at FROM bars WHERE interval = '1m' AND start_at < :cutoff LIMIT :batch)
+-- backup.prune_bars_1m  (기본 키가 복합이라 행 값으로 고른다. 바깥에도 같은 조건을 둔다: 없으면 묶음마다 모든 봉을 대조한다)
+DELETE FROM bars
+ WHERE interval = '1m' AND start_at < :cutoff AND (symbol, interval, start_at) IN (
+  SELECT symbol, interval, start_at FROM bars WHERE interval = '1m' AND start_at < :cutoff
+   ORDER BY start_at LIMIT :batch)
 ```
 
 나머지 다섯(`notifications`, `scheduler_runs`, `auth_sessions`, `ws_raw_events`, `broker_calls`)은 `prune_events`와 같은 꼴에 표의 조건을 넣은 것이고 각각 `ix_notifications_created`, `ix_scheduler_runs_started`, `ix_auth_sessions_expires`, `ix_ws_raw_events_at`, `ix_broker_calls_at`을 탄다.
@@ -1768,7 +1814,7 @@ DELETE FROM bars WHERE (symbol, interval, start_at) IN (
 동기 함수다(표준 `sqlite3`). CLI `restore FILE`만 부르고, **trader와 api가 모두 멈춘 상태에서 프로필 락을 쥐고** 부른다(가정 O-1). 5단계 전까지는 현재 원장을 바꾸지 않는다.
 
 1. `source`가 파일이 아니거나 현재 원장 자신이면 `ConfigError`.
-2. 원본 검증(`file:<source>?mode=ro`): `integrity_check`가 `ok`, `foreign_key_check`가 빈 결과(아니면 `StorageError`) · `user_version`이 `1..SCHEMA_VERSION`(아니면 `SchemaMismatchError(expected=SCHEMA_VERSION, found=…)`) · `kv`의 `meta/profile == settings.profile`(아니면 `ConfigError`) · 곁 파일 `<source>.sha256`이 있으면 해시 일치(아니면 `StorageError`).
+2. 원본 검증(`file:<source>?mode=ro`): `integrity_check`가 `ok`, `foreign_key_check`가 빈 결과(아니면 `StorageError`) · `user_version`이 `1..SCHEMA_VERSION`이고 `schema_migrations`의 `(version, checksum)`이 `load_migrations()`의 그 버전까지와 같음(아니면 `SchemaMismatchError(expected=SCHEMA_VERSION, found=…)`. 여기서 보지 않으면 원장을 바꾼 뒤 6단계에서야 거부된다) · `kv`의 `meta/profile == settings.profile`(아니면 `ConfigError`) · 곁 파일 `<source>.sha256`이 있으면 해시 일치(아니면 `StorageError`).
 3. 현재 원장이 있으면 보관한다: `PRAGMA wal_checkpoint(TRUNCATE)` 뒤 `Connection.backup()`으로 `backups/pre-restore-<YYYYMMDDTHHMMSSZ>.sqlite3`(4.2절 5단계와 같은 절차). 현재 원장을 열 수 없으면(`sqlite3.DatabaseError`) 주 파일·`-wal`·`-shm`을 `pre-restore-<stamp>.raw*`로 그대로 복사한다.
 4. `Connection.backup()`으로 `source` → `<ledger>.restore-tmp`(같은 디렉터리) → `PRAGMA journal_mode=DELETE` → 닫는다.
 5. 현재 원장의 `-wal`·`-shm`을 지운 **다음** `os.replace(tmp, settings.ledger_path)`(옛 WAL이 새 파일에 적용되는 일을 막는다).
@@ -1810,7 +1856,7 @@ registry.attach_checkpointer(store.saver)      # 실패하면 attach_checkpointe
 | 유일 키 충돌 | 2067·1555 | 멱등 삽입은 `False`(또는 기존 행), `dup` 메서드는 `DuplicateKeyError(constraint)` | F17, F18, F55 |
 | `CHECK`·`NOT NULL`·FK 위반 | 275·1299·787 | `ContractError` → 호출자의 트랜잭션 롤백. 초과 체결의 `CHECK`는 마지막 방어선이고 `HALTED(execution_fault)`로 올리는 것은 execution이다 | F06 |
 | 허용 밖 쓰기 | `may_write`, `SQLITE_AUTH` | `WriteNotAllowedError`. 버그이므로 재시도하지 않는다 | — |
-| 읽은 행이 모델과 다름 | `decode_row`의 검증 실패 | `ContractError`(메시지에는 테이블과 키만) | — |
+| 읽은 행이 모델과 다름 | `decode_row`의 검증 실패 | `ContractError`(메시지에는 모델 이름, 행의 첫 컬럼, 어긋난 필드 이름만) | — |
 | 호출자 취소 | `CancelledError` | 5.3절 정착: 커밋됐으면 훅까지 실행하고, 아니면 롤백한 뒤 취소를 올린다 | — |
 | 커밋 후 훅·구독 처리기의 예외 | — | 기록하고 삼킨다(`db_after_commit_failed`, `bus_handler_failed`). 원장은 이미 커밋됐다 | — |
 | 버스 큐 넘침 | 큐 길이 | 가장 오래된 신호를 버리고 `bus_overflow` 경고. 구독자는 원장을 다시 읽는다 | F57(SSE 쪽은 api.md) |
@@ -1835,8 +1881,8 @@ testkit보다 먼저 만들어지므로 픽스처 없이 쓴다: 설정은 `Trad
 
 | 파일 | 테스트 — 단언 |
 |---|---|
-| `test_migrate.py` | `test_fresh_migrate_creates_wal_ledger` — `created`, `version_after == SCHEMA_VERSION`, `journal_mode = wal`, kv `meta/*` 셋, 반환 뒤 `-wal`이 비었거나 없음 · `test_migrate_twice_is_noop` — 두 번째 `applied == ()`, `dump_schema`·시드 행 수·`meta/*` 불변 · `test_other_profile_refused` — `ConfigError` · `test_newer_or_tampered_ledger_refused` — `user_version + 1`과 체크섬 변조 모두 `SchemaMismatchError`, 파일 해시 불변 · `test_failed_file_rolls_back_and_keeps_pre_backup` — 둘째 문장이 실패하는 가짜 `0002`(`load_migrations` 대체) → `StorageError`, `user_version` 그대로, `pre-migrate-v1-*`가 `integrity_check` 통과 · `test_load_migrations_rules` — 번호 빈틈·금지 낱말(M1·M3) → `ContractError` |
-| `test_schema.py` | `test_snapshot_matches_migrations` — `dump_schema()` == `schema_snapshot.sql`(바이트) · `test_fifty_strict_tables` — 이름 == `EXPECTED_TABLES`, 전부 `STRICT`, `WITHOUT ROWID`는 3.1절의 넷 · `test_columns_match_core_models` — 테스트 안의 표 ↔ 모델 대응표로 컬럼 == 필드(JSON은 `_json`) + 3.3절의 부기 컬럼, `NOT NULL` ⇔ 필드가 `None` 불가 · `test_check_lists_match_core_enums` — 같은 대응표의 열거형 필드마다 `IN (…)` 목록 == 열거형 값 집합 · `test_partial_index_literals_match_transitions` — 부분 인덱스 넷의 목록 == `LIVE_ORDER_STATES`, `OPEN_INTENT_STATES`, 종결 아닌 실행 상태, 살아 있는 계획 상태 · `test_core_constraint_names_exist` — `errors.CONSTRAINT_*` 셋이 `orders`의 유일 인덱스 · `test_unique_column_lists_unambiguous` — 한 표에 컬럼 목록이 같은 유일 인덱스가 둘 없다(5.5절 지도의 전제) · `test_foreign_keys` — 20개, 시드 뒤 `foreign_key_check`가 빈 결과 |
+| `test_migrate.py` | `test_fresh_migrate_creates_wal_ledger` — `created`, `version_after == SCHEMA_VERSION`, `journal_mode = wal`, kv `meta/*` 셋, 반환 뒤 `-wal`이 비었거나 없음 · `test_migrate_twice_is_noop` — 두 번째 `applied == ()`, `dump_schema`·시드 행 수·`meta/*` 불변 · `test_other_profile_refused` — `ConfigError`, 파일 해시 불변 · `test_newer_or_tampered_ledger_refused` — `user_version + 1`과 체크섬 변조 모두 `SchemaMismatchError`, 파일 해시 불변 · `test_refusal_keeps_what_a_crash_left` — 강제 종료가 남긴 `-wal`이 있어도 두 파일 모두 그대로다 · `test_failed_file_rolls_back_and_keeps_pre_backup` — 둘째 문장이 실패하는 가짜 `0002`(`load_migrations` 대체) → `StorageError`, `user_version` 그대로, `pre-migrate-v1-*`가 `integrity_check` 통과 · `test_load_migrations_rules` — 번호 빈틈·금지 낱말(M1·M3) → `ContractError` · `test_statements_outside_the_rules_are_refused` — M5가 허용하지 않는 문장(`END`, `SAVEPOINT`, 트리거, 뷰) |
+| `test_schema.py` | `test_snapshot_matches_migrations` — `dump_schema()` == `schema_snapshot.sql`(바이트) · `test_fifty_strict_tables` — 이름 == `EXPECTED_TABLES`, 전부 `STRICT`, `WITHOUT ROWID`는 3.1절의 넷 · `test_columns_match_core_models` — 테스트 안의 표 ↔ 모델 대응표로 컬럼 == 필드(JSON은 `_json`) + 3.3절의 부기 컬럼, `NOT NULL` ⇔ 필드가 `None` 불가 · `test_check_lists_match_core_enums` — 같은 대응표의 열거형 필드마다 `IN (…)` 목록 == 열거형 값 집합 · `test_cancel_attempts_have_no_ceiling` — `attempt = 4`인 `order_actions` 행이 들어가고 0은 거부된다(3.3절) · `test_partial_index_literals_match_transitions` — 부분 인덱스 넷의 목록 == `LIVE_ORDER_STATES`, `OPEN_INTENT_STATES`, 종결 아닌 실행 상태, 살아 있는 계획 상태 · `test_core_constraint_names_exist` — `errors.CONSTRAINT_*` 셋이 `orders`의 유일 인덱스 · `test_unique_column_lists_unambiguous` — 한 표에 컬럼 목록이 같은 유일 인덱스가 둘 없다(5.5절 지도의 전제) · `test_foreign_keys` — 20개, 시드 뒤 `foreign_key_check`가 빈 결과 |
 | `test_seeds.py` | `test_calendar_counts_and_fixed_dates` — 개장일 2026년 244·2027년 245, 두 해 모두 날짜마다 한 행, `2026-12-23` `normal`, `2026-12-25` `holiday`, `2026-12-26` `weekend`, `2026-12-30` 그 해 마지막 개장일, `2026-12-31` `year_end_closed`, `2027-01-04` `late_open` 10:00 · `test_year_rows` — 2026 `final`, 2027 `projected` · `test_fee_and_tax_rows` — 9 + 18행, 전부 `FeeRate`·`TaxRate` 검증 통과, `2027-01-04`에 유효한 매도세 행이 `sim`에는 있고 `mock`·`prod`에는 없다 · `test_seed_does_not_overwrite_operator` — 운영자 가져오기 뒤 `migrate` 재실행에도 그 연도 행 불변 · `test_import_calendar_replaces_year_and_validates` — 주말을 `closed`에 넣은 파일 등은 `ConfigError`(`problems` 전부)이고 아무것도 안 바뀜 · `test_import_fee_tax_upserts` · `test_universe_seed` — 서로 다른 6자 코드 57개 |
 
 ### 10.2 W1-01 (V, `sqlreg`·`may_write`는 P)
@@ -1845,9 +1891,9 @@ testkit보다 먼저 만들어지므로 픽스처 없이 쓴다: 설정은 `Trad
 
 | 파일 | 테스트 — 단언 |
 |---|---|
-| `test_db_write.py` | `test_commit_returns_value_and_is_visible_after` — 읽기 연결은 커밋 뒤에만 본다, `reader(tx)`는 자기 쓰기를 본다 · `test_exception_rolls_back_and_connection_reusable` · `test_after_commit_hooks_order_and_isolation` — 등록 순서, 롤백이면 안 불림, 훅 예외는 `db_after_commit_failed` 기록 후 나머지 진행 · `test_busy_retries_whole_closure` — 경쟁 `sqlite3` 연결이 `BEGIN IMMEDIATE`를 쥐면 `fn`이 3번(`critical`은 9번) 불리고 `LedgerUnavailableError`, 가상 시간 0.25초(0.05 + 0.2) 경과; 첫 대기 중에 풀리면 성공하고 `stats().busy_retries == 1` · `test_durable_sets_full_then_restores` — `fn` 안에서 `PRAGMA synchronous` 2, 끝난 뒤 1 · `test_cancel_during_commit_keeps_commit` / `test_cancel_inside_fn_rolls_back` — 취소 뒤 `in_transaction` 거짓, 다음 `write` 정상, 결과는 각각 커밋됨/없음 · `test_slow_tx_logged_and_reported` — `db_tx_slow`(`elapsed_ms`)와 `tx_slow_ms()`(읽으면 `None`) · `test_critical_failure_calls_listener_once` · `test_writes_do_not_interleave` · `test_reentrant_write_is_contract_error` · `test_open_refuses_mismatch_and_leaves_no_connection` — 미마이그레이션·체크섬 변조 `SchemaMismatchError`, 다른 프로필 `ConfigError` · `test_closed_or_reader_role` — 닫힌 뒤 `LedgerUnavailableError`, `READER`의 `write`는 `WriteNotAllowedError`, `close()` 두 번 무해 · `test_wal_checkpoint_reports_frames` |
-| `test_db_errors.py` | `test_param_names_and_types_checked` — 빠진·남는 이름, `datetime`·`Decimal`·`float`·`dict` 값 → `ContractError`(SQLite에 닿기 전) · `test_unique_violation_names_constraint` — 일반·부분·표현식 유일 인덱스와 기본 키(`pk_<table>`), `dup` 없으면 `ContractError` · `test_check_notnull_fk_are_contract_errors` · `test_statement_error_keeps_tx_usable` — `DuplicateKeyError`를 잡고 같은 `tx`로 계속 쓸 수 있다 · `test_write_statement_on_reader_rejected` |
-| `test_sqlreg.py` | `test_register_rules` — 5.6절 1~5번 위반마다 `ContractError`(이름 중복, `?`, `SELECT *`, 시간 함수, 남의 테이블 쓰기) · `test_stmt_metadata` — `params`·`writes`·`upsert`·`kind` · `test_check_plan` — `index` 약속 누락, `scan_ok` 없는 전체 훑기 · `test_codec_roundtrip` — 시각·날짜·`Decimal`·bool·enum·JSON 필드를 가진 모델의 `encode_row` → `decode_row` 동일, 깨진 행은 `ContractError` · `test_to_json_is_canonical` · `test_cursor_roundtrip_and_rejects` — `encode_cursor([1234]) == "WzEyMzRd"`, 길이 초과·타입 불일치·쓰레기 → `ContractError` · `test_check_limit` · `test_table_owner_covers_schema` |
+| `test_db_write.py` | `test_commit_returns_value_and_is_visible_after` — 읽기 연결은 커밋 뒤에만 본다, `reader(tx)`는 자기 쓰기를 본다 · `test_exception_rolls_back_and_connection_reusable` · `test_after_commit_hooks_order_and_isolation` — 등록 순서, 롤백이면 안 불림, 훅 예외는 `db_after_commit_failed` 기록 후 나머지 진행 · `test_busy_retries_whole_closure` — `COMMIT`이 잠금 오류를 내면 `fn`이 매번 깨끗한 원장에서 3번(`critical`은 9번) 불리고 `LedgerUnavailableError`, 가상 시간 0.25초(0.05 + 0.2) 경과 · `test_rival_holding_the_lock_exhausts_attempts` — 경쟁 `sqlite3` 연결이 `BEGIN IMMEDIATE`를 쥐면 시도 횟수와 대기는 같고 `fn`은 한 번도 불리지 않는다 · `test_busy_ends_while_waiting` — 첫 대기 중에 풀리면 성공하고 `stats().busy_retries == 1` · `test_durable_sets_full_then_restores` — `fn` 안에서 `PRAGMA synchronous` 2, 끝난 뒤 1 · `test_cancel_during_commit_keeps_commit` / `test_cancel_inside_fn_rolls_back` — 취소 뒤 `in_transaction` 거짓, 다음 `write` 정상, 결과는 각각 커밋됨/없음 · `test_slow_tx_logged_and_reported` — `db_tx_slow`(`elapsed_ms`)와 `tx_slow_ms()`(읽으면 `None`) · `test_critical_failure_calls_listener_once` · `test_writes_do_not_interleave` · `test_reentrant_write_is_contract_error` · `test_open_refuses_mismatch_and_leaves_no_connection` — 미마이그레이션·체크섬 변조 `SchemaMismatchError`, 다른 프로필 `ConfigError` · `test_closed_or_reader_role` — 닫힌 뒤 `LedgerUnavailableError`, `READER`의 `write`는 `WriteNotAllowedError`, `close()` 두 번 무해 · `test_wal_checkpoint_reports_frames` |
+| `test_db_errors.py` | `test_param_names_and_types_checked` — 빠진·남는 이름, `datetime`·`Decimal`·`float`·`dict` 값 → `ContractError`(SQLite에 닿기 전) · `test_unique_violation_names_constraint` — 일반·부분·표현식 유일 인덱스와 기본 키(`pk_<table>`), `dup` 없으면 `ContractError` · `test_check_notnull_fk_are_contract_errors` · `test_statement_error_keeps_tx_usable` — `DuplicateKeyError`를 잡고 같은 `tx`로 계속 쓸 수 있다 · `test_write_statement_on_reader_rejected` · `test_write_methods_refuse_statements_they_cannot_report` — 5.4절의 문장 종류 ↔ 메서드 |
+| `test_sqlreg.py` | `test_register_rules` — 5.6절 1~5번 위반마다 `ContractError`(이름 중복, `?`, `SELECT *`, 시간 함수, `OR IGNORE`, 따옴표로 싼 식별자, 남의 테이블 쓰기) · `test_stmt_metadata` — `params`·`writes`·`upsert`·`returning`·`kind` · `test_check_plan` — `index` 약속 누락, `scan_ok` 없는 전체 훑기 · `test_codec_roundtrip` — 시각(마이크로초가 0인 값도 27자로 저장된다)·날짜·`Decimal`·bool·enum·JSON 필드를 가진 모델의 `encode_row` → `decode_row` 동일, 깨진 행은 `ContractError` · `test_to_json_is_canonical` · `test_cursor_roundtrip_and_rejects` — `encode_cursor([1234]) == "WzEyMzRd"`, 길이 초과·타입 불일치·쓰레기 → `ContractError` · `test_check_limit` · `test_table_owner_covers_schema` |
 | `test_guard.py` | `test_policy_matrix` — 50개 표 × I·U·D가 5.7절 표와 같다 · `test_api_connection_denies_other_tables` — `API` 역할의 실제 연결에서 남의 표 쓰기·`PRAGMA`·DDL → `WriteNotAllowedError`, 허용된 삽입은 통과 · `test_api_cannot_update_or_delete_commands` · `test_client_role_inserts_commands_only` |
 
 ### 10.3 W1-02 (V)
@@ -1856,10 +1902,10 @@ testkit보다 먼저 만들어지므로 픽스처 없이 쓴다: 설정은 `Trad
 
 | 파일 | 테스트 — 단언 |
 |---|---|
-| `test_eventlog.py` | `test_append_same_tx_and_rollback` — 롤백하면 이벤트도 발행도 없다 · `test_publish_after_commit_in_id_order` — `fn` 안에서는 버스가 안 불리고, 구독자는 id 오름차순으로 받는다 · `test_notify_enqueued_in_same_tx` — 기록용 `NotifierPort` 스텁에 같은 `tx`, `dedupe_key = notification_dedupe_key(record)`, `event_id = record.id`; 렌더러가 `None`이면 기본 초안; `should_notify`가 거짓이면 안 불림; 묶기 전에는 건너뜀 · `test_bad_payload_is_contract_error` · `test_reader_after_bounds_page` — `after` 오름차순·토픽 필터, 빈 표의 `bounds() == (0, 0)`, `page`의 네 변형이 파이썬 필터와 같은 결과, 커서로 끝까지 중복·누락 없음 |
-| `tests/unit/runtime/test_bus.py` | `test_delivery_order_and_topic_filter` · `test_overflow_drops_oldest_and_logs` — `queue_size=2`에 4건 → 마지막 2건만, `dropped == 2`, `bus_overflow` · `test_handler_error_isolated` — 한 구독자의 예외가 다른 구독자·다음 항목을 막지 않는다 · `test_duplicate_name_and_closed_bus` — `ContractError`, 닫힌 뒤 `publish`는 버림 · `test_aclose_cancels_consumers_idempotent` — 남은 태스크 없음 |
-| `test_repo_kv.py` | `test_put_get_delete_items` — `put(None)`은 `ContractError` · `test_runtime_setting_versions` — 첫 쓰기 `version == 1`, `expected_version` 불일치 `StaleStateError(current=…)` · `test_trading_state_insert_and_cas` — 새 원장 `load() is None`, `insert_initial` 한 번만, `cas_update`는 버전이 맞을 때만 `True`, `record.version != expected + 1`은 `ContractError` |
-| `test_repo_commands.py` | `test_insert_idempotent_by_key` — 같은 `(source, idempotency_key)`는 `(기존 행, False)` · `test_claim_next_priority_order_once` — `(priority, id)` 순, 두 번 청구되지 않음, 만료된 것과 허용 밖 타입은 건너뜀, 빈 `allowed_types`는 `None` · `test_finish_only_running_and_final_status` · `test_expire_due` · `test_requeue_or_fail_running` — `rerun_types`는 `pending`으로, 나머지는 `failed(interrupted)` · `test_audit_append_after_page` — `action_prefix`의 `%`·`_`가 글자 그대로 취급된다 · `test_sessions_create_revoke` — 같은 `sid`는 `DuplicateKeyError`, 폐기는 한 번만 `True` |
+| `test_eventlog.py` | `test_append_same_tx_and_rollback` — 롤백하면 이벤트도 발행도 없다 · `test_publish_after_commit_in_id_order` — `fn` 안에서는 버스가 안 불리고, 구독자는 id 오름차순으로 받는다 · `test_event_added_by_the_outbox_is_published_after_its_cause` — `enqueue`가 같은 트랜잭션에 이벤트를 더해도 id 순서로 발행된다 · `test_notify_enqueued_in_same_tx` — 기록용 `NotifierPort` 스텁에 같은 `tx`, `dedupe_key = notification_dedupe_key(record)`, `event_id = record.id`; 렌더러가 `None`이면 기본 초안; `should_notify`가 거짓이면 안 불림; 묶기 전에는 건너뜀 · `test_failing_renderer_does_not_undo_the_cause` — 렌더러의 예외는 기본 초안으로 대신하고 변경은 커밋된다(`text_render_failed`) · `test_bad_payload_is_contract_error` · `test_reader_after_bounds_page` — `after` 오름차순·토픽 필터, 빈 표의 `bounds() == (0, 0)`, `page`의 네 변형이 파이썬 필터와 같은 결과, 커서로 끝까지 중복·누락 없음 |
+| `tests/unit/runtime/test_bus.py` | `test_delivery_order_and_topic_filter` · `test_overflow_drops_oldest_and_logs` — `queue_size=2`에 4건 → 마지막 2건만, `dropped == 2`, `bus_overflow` · `test_handler_error_isolated` — 한 구독자의 예외가 다른 구독자·다음 항목을 막지 않는다 · `test_duplicate_name_and_closed_bus` — `ContractError`, 닫힌 뒤 `publish`는 버림 · `test_unknown_topic_is_refused` · `test_subscribing_before_the_loop_runs` — 루프 밖에서 구독해도 첫 발행부터 받는다 · `test_aclose_cancels_consumers_idempotent` — 남은 태스크 없음 |
+| `test_repo_kv.py` | `test_put_get_delete_items` — `put(None)`은 `ContractError` · `test_value_that_would_not_come_back_is_refused` — 소수, 문자열이 아닌 키 → `ContractError` · `test_runtime_setting_versions` — 첫 쓰기 `version == 1`, `expected_version` 불일치 `StaleStateError(current=…)` · `test_trading_state_insert_and_cas` — 새 원장 `load() is None`, `insert_initial` 한 번만, `cas_update`는 버전이 맞을 때만 `True`, `record.version != expected + 1`은 `ContractError` |
+| `test_repo_commands.py` | `test_insert_idempotent_by_key` — 같은 `(source, idempotency_key)`는 `(기존 행, False)` · `test_claim_next_priority_order_once` — `(priority, id)` 순, 두 번 청구되지 않음, 만료된 것과 허용 밖 타입은 건너뜀, 빈 `allowed_types`는 `None` · `test_finish_only_running_and_final_status` · `test_finish_records_the_reason` — 200자를 넘는 `error_message`로도 닫힌다 · `test_expire_due` · `test_requeue_or_fail_running` — `rerun_types`는 `pending`으로, 나머지는 `failed(interrupted)` · `test_audit_append_after_page` — `action_prefix`의 `%`·`_`가 글자 그대로 취급된다 · `test_sessions_create_revoke` — 같은 `sid`는 `DuplicateKeyError`, 폐기는 한 번만 `True` |
 
 ### 10.4 W2-12 · W2-13 · W2-14 (V)
 
@@ -1867,9 +1913,9 @@ testkit보다 먼저 만들어지므로 픽스처 없이 쓴다: 설정은 `Trad
 
 | 파일 | 테스트 — 단언 |
 |---|---|
-| `test_repo_intents.py` | `test_insert_idempotent` · `test_cas_state_patch_and_miss` — from 불일치 `False`·행 불변, patch 필드만 바뀜, 종결로 가며 예약을 0으로 안 주면 `ContractError` · `test_claim_for_submit_once` — `APPROVED`·미만료만, 두 번째 `False` · `test_expire_due_skips_submitting` — 반환은 바뀐 뒤의 행(`EXPIRED`, `valid_until_passed`, 예약 0) · `test_add_verdict_seq_per_stage` · `test_reserved_totals` — 열린 의도만; `as_of` 이전 접수된 살아 있는 주문의 의도는 빠지고, 그 주문이 `CANCELED`가 되면 다시 들어오고, 접수가 `as_of` 뒤면 들어온다; 매도는 `qty_by_symbol` · `test_open_intents_filters` |
+| `test_repo_intents.py` | `test_insert_idempotent` · `test_cas_state_patch_and_miss` — from 불일치 `False`·행 불변, patch 필드만 바뀜, 종결로 가며 예약을 0으로 안 주면 `ContractError` · `test_claim_for_submit_once` — `APPROVED`·미만료만, 두 번째 `False` · `test_expire_due_skips_submitting` — 반환은 바뀐 뒤의 행(`EXPIRED`, `valid_until_passed`, 예약 0) · `test_add_verdict_seq_per_stage` · `test_reserved_totals` — 열린 의도만; `as_of` 이전 접수된 살아 있는 주문의 의도는 빠지고, 그 주문이 `CANCELED`가 되면 다시 들어오고, 접수가 `as_of` 뒤면 들어온다; 매도는 `qty_by_symbol` · `test_reserved_totals_spent_cash` — `as_of` 뒤에 접수된 매수의 의도가 끝나는 커밋에서 그 돈이 `cash_krw`에서 `spent_cash_krw`(체결 금액 + 수수료)로 옮겨 간다(열린 의도가 하나도 없어도 나온다); `TERMINAL_ORDER_STATES`의 상태마다 한 번; 사슬의 앞 주문이 체결됐어도 의도가 열려 있으면 0; 접수가 `as_of` 이전(같은 시각 포함), 매도, 기준 시각 없음은 0 · `test_open_intents_filters` |
 | `test_repo_approvals.py` | `test_insert_assigns_no_and_is_idempotent` · `test_decide_cas_single_winner` — 만료 시각 이후와 두 번째는 `False`, `approved`·`denied` 밖은 `ContractError` · `test_expire_due_and_cancel_for_intents` · `test_count_pending_by_run` |
-| `test_repo_orders.py` | `test_insert_pending_requires_state_and_intent` — 상태·FK 위반 `ContractError` · `test_one_live_order_per_symbol` — 두 번째는 `DuplicateKeyError(CONSTRAINT_LIVE_ORDER_PER_SYMBOL)`, 첫 주문 종결 뒤에는 가능 · `test_client_key_and_broker_no_unique` — `CONSTRAINT_ORDER_CLIENT_KEY`; `cas_state`로 같은 날 같은 주문번호는 `CONSTRAINT_ORDER_BROKER_NO`, 다른 날은 허용 · `test_cas_state_same_state_patch` — `to_state ∈ from_states` · `test_overfill_is_contract_error` — 행 불변(F06) · `test_insert_fill_dedupes_three_keys` — 누적 수량·체결번호·ADJ 키 각각 `False`, `fills()`는 누적 순이고 `ADJ`가 마지막 · `test_actions_attempt_unique_and_cas` · `test_live_in_states_day_queries` |
+| `test_repo_orders.py` | `test_insert_pending_requires_state_and_intent` — 상태·FK 위반 `ContractError` · `test_one_live_order_per_symbol` — 두 번째는 `DuplicateKeyError(CONSTRAINT_LIVE_ORDER_PER_SYMBOL)`, 첫 주문 종결 뒤에는 가능 · `test_client_key_and_broker_no_unique` — `CONSTRAINT_ORDER_CLIENT_KEY`; `cas_state`로 같은 날 같은 주문번호는 `CONSTRAINT_ORDER_BROKER_NO`, 다른 날은 허용 · `test_cas_state_same_state_patch` — `to_state ∈ from_states`. `CANCELED` 주문의 늦은 체결(F64)은 `filled_qty`와 `canceled_qty`를 함께 옮길 때만 되고, 한쪽만 바꾸면 `ContractError`에 행 불변 · `test_overfill_is_contract_error` — 행 불변(F06) · `test_insert_fill_dedupes_three_keys` — 누적 수량·체결번호·ADJ 키 각각 `False`, `fills()`는 누적 순이고 `ADJ`가 마지막 · `test_actions_attempt_unique_and_cas` — 같은 번호는 `DuplicateKeyError`, 네 번째 시도도 들어간다 · `test_live_in_states_day_queries` |
 | `test_repo_positions.py` | `test_upsert_replaces_and_all_keeps_closed` · `test_cas_plan_version_and_state` — 버전·상태 불일치 `False`, `bump_version`이면 +1 · `test_plan_event_source_key_dedupe` · `test_plan_requires_position` · `test_live_plans` |
 | `test_repo_account.py` | `test_save_snapshot_rejects_incomplete` · `test_snapshot_roundtrip` · `test_equity_first_latest_peak` · `test_reconcile_finish_once_and_fail_running` — `latest_reconcile`은 끝난 것만 · `test_diff_update_and_resolve_once` — `update_diff`는 준 값만 · `test_block_slot` — 같은 `(symbol, reason)` 두 번째 `False`, 풀면 다시 가능, 만료만 되고 안 풀린 행은 자리를 차지 · `test_foreign_order_upsert_rules` — `first_seen_at` 보존, `ADOPTED` 유지, 중복 의심은 OR · `test_daily_summary_upsert_and_range` |
 | `test_repo_marketdata.py` | `test_upsert_quotes_keeps_newer` · `test_quotes_since_rev` — 반환 `rev`는 받은 행의 최댓값, 없으면 인자 그대로 · `test_bars_upsert_order_and_range` — `bars(n)`은 마지막 n개를 오래된 것부터, `bars_between`은 반열린 구간 |
@@ -1883,9 +1929,9 @@ testkit보다 먼저 만들어지므로 픽스처 없이 쓴다: 설정은 `Trad
 
 | 파일 | 테스트 — 단언 |
 |---|---|
-| `test_repo_ops.py` | `test_beat_own_process_rows_only` — 남의 `process` 행, 이미 있는 남의 컴포넌트 → `WriteNotAllowedError` · `test_job_run_key_idempotent_finish_once` · `test_interrupt_running` · `test_recent_starts` · `test_artifact_upsert_revives_and_delete_once` · `test_artifacts_filter_newest_first` |
-| `test_backup.py` | `test_backup_creates_verified_copy` — 이름 `ledger-<YYYYMMDD>.sqlite3`, 곁 파일의 해시 == 파일 sha256, 사본이 `integrity_check` 통과·`journal_mode = delete`·`-wal` 없음, 산출물 행의 `rel_path`는 `data_dir` 기준·`created_by == actor` · `test_same_day_backup_replaces` — 산출물 id 동일 · `test_integrity_failure_keeps_previous` — 검사를 실패시키면 `StorageError`, 이전 파일·곁 파일 바이트 불변, `.tmp` 없음, 산출물 행 불변(F63) · `test_restore_roundtrip` — 백업 뒤의 쓰기가 사라지고 `stream_epoch`는 바뀌고 `ledger_id`는 같고 세션은 전부 폐기, 체크포인트 파일 없음, `pre-restore-*` 존재 · `test_restore_rejects_bad_source` — 다른 프로필 `ConfigError`, 잘린 파일 `StorageError`, 더 새 버전 `SchemaMismatchError`, 곁 파일 불일치 `StorageError`; 넷 다 원장 해시 불변 · `test_restore_discards_stale_wal` |
-| `test_retention.py` | `test_events_by_severity_and_age` — 90일 넘은 `info` 삭제, 100일 된 `warning` 유지, 400일 된 `warning` 삭제 · `test_equity_keeps_day_last_and_peak` — `peak_equity_krw()` 전후 동일 · `test_account_snapshots_keep_day_last` · `test_broker_calls_keep_order_linked` · `test_only_terminal_notifications_and_finished_runs` · `test_bars_1m_only` · `test_batches_are_separate_transactions` — `PRUNE_BATCH_ROWS`를 2로 바꾸면 `stats().writes`가 묶음 수만큼 늘고 합계가 맞다 · `test_rotation_keeps_newest_and_marks_artifacts` |
+| `test_repo_ops.py` | `test_beat_own_process_rows_only` — 남의 `process` 행, 이미 있는 남의 컴포넌트 → `WriteNotAllowedError` · `test_job_run_key_idempotent_finish_once` — 200자를 넘는 `error_message`로도 닫힌다 · `test_interrupt_running` · `test_recent_starts` · `test_artifact_upsert_revives_and_delete_once` · `test_artifacts_filter_newest_first` |
+| `test_backup.py` | `test_backup_creates_verified_copy` — 이름 `ledger-<YYYYMMDD>.sqlite3`, 곁 파일의 해시 == 파일 sha256, 사본이 `integrity_check` 통과·`journal_mode = delete`·`-wal` 없음, 산출물 행의 `rel_path`는 `data_dir` 기준·`created_by == actor` · `test_same_day_backup_replaces` — 산출물 id 동일 · `test_integrity_failure_keeps_previous` — 검사를 실패시키면 `StorageError`, 이전 파일·곁 파일 바이트 불변, `.tmp` 없음, 산출물 행 불변(F63) · `test_restore_roundtrip` — 백업 뒤의 쓰기가 사라지고 `stream_epoch`는 바뀌고 `ledger_id`는 같고 세션은 전부 폐기, 체크포인트 파일 없음, `pre-restore-*` 존재 · `test_restore_rejects_bad_source` — 다른 프로필 `ConfigError`, 잘린 파일 `StorageError`, 더 새 버전과 체크섬이 다른 적용 기록 `SchemaMismatchError`, 곁 파일 불일치 `StorageError`; 모두 원장 해시 불변 · `test_restore_discards_stale_wal` |
+| `test_retention.py` | `test_events_by_severity_and_age` — 90일 넘은 `info` 삭제, 100일 된 `warning` 유지, 400일 된 `warning` 삭제 · `test_equity_keeps_day_last_and_peak` — 표준 `sqlite3`로 읽은 `SELECT max(equity_krw) FROM equity_snapshots`가 `prune()` 전후로 같다(`AccountRepo.peak_equity_krw()`는 같은 웨이브의 W2-13이라 부르지 않는다) · `test_account_snapshots_keep_day_last` · `test_broker_calls_keep_order_linked` · `test_only_terminal_notifications_and_finished_runs` · `test_bars_1m_only` · `test_batches_are_separate_transactions` — `PRUNE_BATCH_ROWS`를 2로 바꾸면 `stats().writes`가 묶음 수만큼 늘고 합계가 맞다 · `test_rotation_keeps_newest_and_marks_artifacts` |
 | `test_checkpoints.py` | `test_open_creates_tables` — `checkpoints`·`writes` 표가 있다(langgraph-checkpoint-sqlite 3.2.0 고정), `synchronous == 1` · `test_saver_roundtrip` — `saver.aput` → `aget_tuple` · `test_thread_ids_and_delete` · `test_cleanup_orphans_and_old_terminal_only` — 실행 행 없음·8일 전 `DONE`은 삭제, 1일 전 `DONE`과 30일 된 `WAITING_APPROVAL`은 유지, 반환 == 지운 수 · `test_corrupt_file_raises_and_is_kept` · `test_discard_files` |
 
 ### 10.6 `reference.py`(W1-05) · `notifications.py`(W2-10) (V)
@@ -1901,31 +1947,35 @@ testkit보다 먼저 만들어지므로 픽스처 없이 쓴다: 설정은 `Trad
 
 파일은 모두 부록 A와 같다(변경 요청 없음). "줄"은 프로덕션 코드 추정이다.
 
+**패키지 범위의 검사** = `scripts/check.sh --own <자기 src 파일들> <자기 테스트 파일들>`: 준 파일만의 `ruff check`·`ruff format --check`·`mypy`·`pytest`이고 가드는 그 경로의 위반만 센다(`testing.md` 3.5절, 아키텍처 부록 A 규칙 6). 웨이브 1과 2에서는 여러 패키지가 `storage` 영역을 나눠 가지므로 패키지의 완료를 이것으로 판정하고, `scripts/check.sh storage`(웨이브 1은 `storage runtime`)는 그 웨이브가 끝날 때의 합동 관문이다. 웨이브 0의 W0-03은 영역을 혼자 맡으므로 `scripts/check.sh storage`를 쓴다.
+
 | 패키지 | critical | 줄(넘치면 나눌 곳) | 같은 웨이브에서 필요한 것 | 수용 검사(브로커·LLM·Telegram 없이) |
 |---|---|---|---|---|
-| W0-03 | 예(주문·금액 표의 제약, 수수료·세율 시드) | Python 450 + SQL 850(3.2절을 그대로 옮긴다) + JSON 150. 나누면 ① DDL·스냅샷·`migrate`·검증 ② 시드·`import_reference` | W0-06: 빈 `storage/__init__.py`, 휠에 `.sql`·`.json` 포함(가정 T-6) | `scripts/check.sh storage` · 10.1절 전부 · 빈 디렉터리에 `migrate()` 두 번(두 번째 `applied == ()`) · `schema_snapshot.sql` 바이트 일치 · 시드 뒤 `integrity_check`·`foreign_key_check` 통과 |
-| W1-01 | 예(모든 쓰기의 통로, 내구성, api 쓰기 가드) | 870: `db.py` 480, `sqlreg.py` 300, `guard.py` 90. 나누면 ① `sqlreg.py` + `guard.py` ② `db.py` | 테스트만: W1-04 `testkit.virtual.virtual`, `vtime.clock.VirtualClock`, `vtime.tracked_sqlite.tracked_connect` | `scripts/check.sh storage` · 10.2절 전부 · `storage/` 안에서 `aiosqlite` import가 `db.py`뿐(가드) |
-| W1-02 | 예(거래 상태, 운영자 명령, 로그인 세션) | 850: `eventlog.py` 200, `runtime/bus.py` 150, `kv.py` 170, `commands.py` 330. 나누면 ① `eventlog.py` + `bus.py` ② `kv.py` + `commands.py` | W1-01: `storage.db`의 `Database`, `RepoBase`, `LedgerTx`, `as_ledger_tx`, `storage.sqlreg`의 `register`, `encode_row`, `decode_row`, `to_json`, `from_json`, `encode_cursor`, `decode_cursor`, `check_limit` · W1-03: `runtime.tasks.start_task` · 테스트: W1-04의 세 이름 | `scripts/check.sh storage runtime` · 10.3절 전부 · 등록된 문장의 `explain_all()`이 빈 결과 |
-| W2-12 | 예(의도·주문·체결·승인) | 950: `intents.py` 300, `approvals.py` 190, `orders.py` 460. 나누면 `orders.py` | 없음 | `scripts/check.sh storage` · 10.4절의 세 파일 · `explain_all()` 빈 결과 |
+| W0-03 | 예(주문·금액 표의 제약, 수수료·세율 시드) | Python 450 + SQL 850(3.2절을 그대로 옮긴다) + JSON 150. 나누면 ① DDL·스냅샷·`migrate`·검증 ② 시드·`import_reference` | W0-06: 빈 `storage/__init__.py`, 휠에 `.sql`·`.json` 포함(가정 T-6) | `scripts/check.sh storage` · 10.1절 전부 · 빈 디렉터리에 `migrate()` 두 번(두 번째 `applied == ()`) · `schema_snapshot.sql` 바이트 일치 · 시드 뒤 `integrity_check`·`foreign_key_check` 통과 · 거부한 원장(더 새 버전, 체크섬 변조, 다른 프로필)은 바이트 불변 |
+| W1-01 | 예(모든 쓰기의 통로, 내구성, api 쓰기 가드) | 870: `db.py` 480, `sqlreg.py` 300, `guard.py` 90. 나누면 ① `sqlreg.py` + `guard.py` ② `db.py` | 테스트만: W1-04 `testkit.virtual.virtual`, `vtime.clock.VirtualClock`, `vtime.tracked_sqlite.tracked_connect` | 패키지 범위의 검사 · 10.2절 전부 · 이 패키지의 파일 가운데 `aiosqlite`를 import하는 것은 `db.py`뿐(가드) |
+| W1-02 | 예(거래 상태, 운영자 명령, 로그인 세션) | 850: `eventlog.py` 200, `runtime/bus.py` 150, `kv.py` 170, `commands.py` 330. 나누면 ① `eventlog.py` + `bus.py` ② `kv.py` + `commands.py` | W1-01: `storage.db`의 `Database`, `RepoBase`, `LedgerTx`, `as_ledger_tx`, `storage.sqlreg`의 `register`, `encode_row`, `decode_row`, `to_json`, `from_json`, `encode_cursor`, `decode_cursor`, `check_limit` · W1-03: `runtime.tasks.start_task` · 테스트: W1-04의 세 이름 | 패키지 범위의 검사 · 10.3절 전부 · 등록된 문장의 `explain_all()`이 빈 결과 |
+| W2-12 | 예(의도·주문·체결·승인) | 950: `intents.py` 300, `approvals.py` 190, `orders.py` 460. 나누면 `orders.py` | 없음 | 패키지 범위의 검사 · 10.4절의 세 파일(네 번째 취소 시도, `reserved_totals`의 예약과 지출 포함) · `explain_all()` 빈 결과 |
 | W2-13 | 예(포지션·현금 스냅샷·종목 차단) | 990: `positions.py` 230, `account.py` 560, `marketdata.py` 200. 나누면 `account.py` | 없음 | 위와 같음(10.4절의 세 파일) |
 | W2-14 | 아니오(판단 기록·LLM 사용량·브로커 로그. 주문 경로가 아니다) | 820: `agent.py` 380, `llm_calls.py` 170, `reports.py` 70, `brokerlog.py` 200. 나누면 ① `agent.py` ② 나머지 | 없음 | 위와 같음(10.4절의 네 파일) |
-| W2-15 | 예(원장 전체의 백업·복원, 세션 보존·폐기, heartbeat) | 760: `ops.py` 230, `backup.py` 420, `checkpoints.py` 110. 나누면 `backup.py` | 없음(`AgentRunRepo`는 포트로 받고 테스트는 스텁) | `scripts/check.sh storage` · 10.5절 전부 · 백업 → 복원 왕복이 실제 파일로 통과 |
+| W2-15 | 예(원장 전체의 백업·복원, 세션 보존·폐기, heartbeat) | 760: `ops.py` 230, `backup.py` 420, `checkpoints.py` 110. 나누면 `backup.py` | 없음(`AgentRunRepo`는 포트로 받고 테스트는 스텁) | 패키지 범위의 검사 · 10.5절 전부 · 백업 → 복원 왕복이 실제 파일로 통과 |
 
 `reference.py`(약 220줄)와 `notifications.py`(약 200줄)는 각각 W1-05·W2-10의 규모에 들어 있다. `reference.py`는 W1-02와 같은 것을 W1-01에서 쓴다.
 
-웨이브 1의 순서: W1-02와 `reference.py`의 테스트는 실제 SQLite가 필요해 `testkit.fakes`로 대신할 수 없다. 그래서 웨이브 1 안에서 W1-04 → W1-01 → (W1-02, W1-05)의 순서로 수용한다(아키텍처 부록 A 웨이브 1의 수용 순서 주석 [CR-STO-03]). 앞선 패키지가 병합되기 전에는 5절의 시그니처에 맞춰 코드를 쓰고 테스트 실행만 미룬다.
+웨이브 1의 순서: W1-02와 `reference.py`의 테스트는 실제 SQLite가 필요해 `testkit.fakes`로 대신할 수 없다. 그래서 웨이브 1 안에서 (W1-03, W1-04) → W1-01 → (W1-02, W1-06) → (W1-05, W1-10)의 순서로 수용한다(아키텍처 부록 A 웨이브 1의 수용 순서). W1-02는 W1-03의 `runtime.tasks.start_task`도, W1-05는 W1-06의 `testkit.dates`도 쓴다. 앞선 패키지가 병합되기 전에는 5절의 시그니처에 맞춰 코드를 쓰고 테스트 실행만 미룬다.
 
 ## 12. 계약 변경 요청
 
-막는 요청은 없다. **결정(계약 스튜어드, `CONTRACT_VERSION` 1.1.0)**: 세 건 모두 수락됐다. CR-STO-01: 아키텍처 9.2절 43번 행의 관계가 `reconcile_runs`다. CR-STO-02(= `api.md` CR-API-01): **`Quote`와 `quotes_latest`는 바꾸지 않는다** — 아키텍처 13.4절이 `quote` 프레임의 `bid1`·`ask1`을 "계약 1.x에서는 항상 null"로 적는다. 마이그레이션 `0002`는 없고 `SCHEMA_VERSION`은 1 그대로다. CR-STO-03: `marketdata.md`의 CR-MD-02와 합쳐 부록 A 웨이브 1에 수용 순서 주석이 생겼다(W1-04 → W1-01 → (W1-02, W1-05). W1-02는 W1-03의 `start_task`, W1-05는 W1-06도 필요).
+**열린 요청은 없다.** CR-STO-01, CR-STO-02(= `api.md`의 CR-API-01), CR-STO-03(= `marketdata.md`의 CR-MD-02)은 결정되어 아키텍처와 이 문서에 들어갔다. 이 문서는 계약 1.2.0(`about.CONTRACT_VERSION`)과 맞는다.
 
-| id | 대상 | 변경 | 까닭 | 심각도 |
-|---|---|---|---|---|
-| CR-STO-01 | 아키텍처 9.2절 43번 행(`ledger_adjustments`)의 관계 칸 | "→ `reconcile_diffs`"를 "→ `reconcile_runs`"로 | core `LedgerAdjustment.reconcile_id`는 대사 실행의 id다(차이 행의 id를 담을 필드가 없다). 3.2절의 DDL은 core를 따랐다 | nice_to_have |
-| CR-STO-02 (= `api.md`의 CR-API-01과 같은 건. 한 번만 적용) | `core/models_market.py` `Quote`, 아키텍처 13.4절 `quote` 프레임 | CR-API-01의 두 안 가운데 하나. `Quote`에 `bid1`·`ask1`을 더하는 쪽이면 steward가 `0002_quotes_bid_ask.sql`(`ALTER TABLE quotes_latest ADD COLUMN bid1 INTEGER CHECK (bid1 > 0)`와 `ask1`), `schema_snapshot.sql`, `SCHEMA_VERSION = 2`, `marketdata.upsert_quotes`의 컬럼 목록을 한 묶음으로 바꾼다(4.3절 M6) | `quotes_latest`는 `Quote`의 필드만 싣는다(3.2절 45번). 지금은 두 값이 원장에 없다 | nice_to_have |
-| CR-STO-03 | 아키텍처 부록 A 웨이브 1(규칙 2의 예외 주석) | "W1-02와 W1-05의 `storage/repos/reference.py`는 W1-01(`Database`, `sqlreg`)과 W1-04(`tracked_connect`)가 병합된 뒤 수용한다" | 저장소 SQL은 실제 SQLite로만 검증된다. 규칙 2의 "같은 웨이브는 `testkit.fakes`로 테스트"를 이 둘은 지킬 수 없다 | nice_to_have |
+**남아 있는 한계**(고치지 않고 알고 쓰는 것):
 
-결정으로 남기는 것(요청 아님): ① 5.3절의 "정착" 규칙은 아키텍처 5.8절의 "`asyncio.shield` 아래 롤백"과 같은 보장을 태스크 없이 낸다 ② 8.3절은 9.3절보다 한 행(역대 최고 평가액)을 더 남긴다 ③ 7.6절 `reserved_totals`의 술어는 `execution.md` 2.8절의 것과 같다("그 주문이 지금도 브로커에 살아 있다" 조건까지. 그 조건이 없는 식보다 가용 현금이 줄어드는 쪽으로만 다르다) ④ 복원은 모든 세션을 폐기한다(8.4절).
+- `quotes_latest`에는 매수·매도 1호가가 없다. SSE `quote` 프레임의 `bid1`·`ask1`은 계약 1.x에서 항상 null이다(아키텍처 13.4절).
+- 마이그레이션은 `0001` 하나이고 `SCHEMA_VERSION`은 1이다. 버전을 올리는 길(사전 백업 → `0002` 적용)은 테스트의 가짜 `0002`로만 돌려 보았다(10.1절).
+- 이 문서의 SQL은 SQLite 3.55.0에서 돌려 보았다. 런타임 이미지의 3.46.1에서 처음 도는 것은 계약 테스트(W5-01, 가정 T-5)다.
+- 모의투자가 매도세를 매기는 방식은 "needs the official spec"이다. 추정과 실제의 차이는 대사의 보정(ADJ) 행이 흡수한다. `prod`·`mock`의 수수료율과 유니버스 후보 목록은 기억으로 적은 값이고, 운영자가 확정할 때까지 `confidence = recall`로 남는다(4.5절).
+- 온라인 `VACUUM`을 하지 않는다. 지운 행의 자리는 다시 쓰이지만 원장과 체크포인트의 파일 크기는 줄지 않는다.
+
+결정으로 남기는 것: ① 5.3절의 "정착" 규칙은 아키텍처 5.8절의 "`asyncio.shield` 아래 롤백"과 같은 보장을 태스크 없이 낸다 ② 8.3절은 9.3절보다 한 행(역대 최고 평가액)을 더 남긴다 ③ 7.6절 `reserved_totals`는 `execution.md` 2.8절의 술어로 예약을 세고, 지출(`spent_cash_krw`)을 같은 문장에서 함께 읽는다 ④ 복원은 모든 세션을 폐기한다(8.4절).
 
 ## 13. 다른 영역에 대한 가정
 
@@ -1933,11 +1983,11 @@ testkit보다 먼저 만들어지므로 픽스처 없이 쓴다: 설정은 `Trad
 |---|---|---|
 | T-1 | `testing.md` · W1-04, W1-06, W1-10 | 픽스처 `make_settings`, `ledger_path`, `open_db: Callable[[Clock], AbstractAsyncContextManager[DatabasePort]]`, `ids`, `log_records`; `testkit.virtual.virtual`; `testkit.db.ledger_rows(ledger_path, sql, params)`; 10.4~10.6절에 적은 빌더; 날짜 상수 `D0` 등과 `kst(day, "HH:MM")` |
 | T-2 | `testing.md` · W1-04 | `vtime.tracked_sqlite.tracked_connect(database, *, iter_chunk_size=64, **kwargs)`가 5.3절의 연결 계약을 지킨다. 특히 추적 연결 둘 사이의 `backup(target)`, `set_authorizer`, 취소된 대기자의 문장이 끝까지 실행되는 것 |
-| T-3 | `testing.md` · W1-06 | `testkit.db.migrate_ledger`는 `storage.migrate.migrate(settings, wall=<고정 WallClock>, ids=ids)`를 부른다(그쪽 S-1에 없는 `wall` 인자). `open_database`는 `Database(settings, role=LedgerRole(process.value), clock=clock, wall=wall, connect=connect)`를 만들고 `open()`·`close()`를 부른다(생성과 열기가 나뉜다 — 그쪽 S-2) |
+| T-3 | `testing.md` · W1-06, W4-04 | `testkit.db.migrate_ledger`는 `storage.migrate.migrate(settings, wall=<고정 WallClock>, ids=ids)`를, `app/simday.py`의 `prepare_run_dir(settings, ids, wall)`은 가상 시계를 `wall`로 넘겨 같은 함수를 부른다(그쪽 S-1). `open_database`는 `Database(settings, role=LedgerRole(process.value), clock=clock, wall=wall, connect=connect)`를 만들고 `open()`·`close()`를 부른다(생성과 열기가 나뉜다 — 그쪽 S-2) |
 | T-4 | `testing.md` 2.2절 규칙 5 | 저장 영역 자신의 단위 테스트는 `Database`·`migrate()`를 직접 부르고(`open_database`·`migrate_ledger`가 "유일한 자리"라는 말의 예외), `test_schema.py`·`test_seeds.py`·`test_retention.py`·`test_backup.py`는 표준 `sqlite3`로 표를 직접 읽고 쓴다 |
 | T-5 | `testing.md` · W5-01 | `tests/contract/storage/*`는 `sqlreg.all_statements()`·`explain_all(conn)`, `guard.WRITE_POLICY`·`may_write`, `migrate.dump_schema`를 쓰고 런타임 이미지(SQLite 3.46.1)에서 돈다. `explain_all`은 모든 저장소 모듈을 import한 뒤 부른다 |
 | T-6 | `testing.md` · W0-06 | `pyproject.toml`의 휠 설정이 `storage/migrations/*.sql`, `storage/seeds/*.json`, `storage/schema_snapshot.sql`을 싣는다. 두 데이터 디렉터리에는 `__init__.py`가 없다 |
-| O-1 | `ops.md` · W4-03 | CLI가 프로필 락을 쥐고 `storage.migrate.migrate`, `storage.migrate.import_reference(settings, path, wall=…, actor=…)`, `storage.backup.restore_ledger(settings, source, wall=…, ids=…)`를 부르고 감사 행을 쓴다. **`calendar import`는 `ReferenceRepo.set_market_day` 반복이 아니라 `import_reference`다**(연도 행과 세율 행은 포트로 만들 수 없다 — `ops.md` 10절 표의 그 행과 다르다). `restore`는 api도 멈춘 뒤에 한다. 그쪽 A-STO-4의 `restore(file)`은 `restore_ledger`다 |
+| O-1 | `ops.md` · W4-03 | CLI가 프로필 락을 쥐고 `storage.migrate.migrate`, `storage.migrate.import_reference(settings, path, wall=…, actor=…)`, `storage.backup.restore_ledger(settings, source, wall=…, ids=…)`를 부르고 감사 행을 쓴다. **`calendar import`는 `ReferenceRepo.set_market_day` 반복이 아니라 `import_reference`다**(연도 행과 세율 행은 포트로 만들 수 없다). `restore`는 api도 멈춘 뒤에 한다 |
 | O-2 | `ops.md` · W1-03 | `runtime.tasks.start_task(coro, *, name) -> asyncio.Task[T]` |
 | O-3 | `ops.md` · W4-01 | `db.set_fault_listener(…)`를 거래 상태 서비스의 동기 정지 경로(메모리 플래그 → `HALTED(ledger_fault)`)에 잇는다 |
 | O-4 | `ops.md` · W4-01 | 배선: 4단계에서 `Database(…)`와 저장소를 만들고(모든 저장소 모듈 import), `open_ledger`가 `db.open()`, `close_ledger`가 `db.close()`. `EventWriter.bind_notifier(notifier, render)`, `SystemGuard(tx_slow_ms=db.tx_slow_ms)`, `LedgerMaintenance`를 `MaintenancePort`로, `open_checkpoints`·`close_checkpoints`는 8.5절의 코드대로 |
@@ -1945,13 +1995,13 @@ testkit보다 먼저 만들어지므로 픽스처 없이 쓴다: 설정은 `Trad
 | N-1 | `notify_reporting.md` · W2-11 | `notify/texts.py`가 `EventRenderer`(6.1절: `EventRecord`를 받아 `NotificationDraft` 또는 `None`) 모양의 렌더러를 내놓는다 |
 | N-2 | `notify_reporting.md` · W2-10 | `NotifierPort.enqueue` 구현이 채팅별로 `NotificationRepo.enqueue(tx, draft, chat_id)`를 부르고, 넘침 처리(`drop_overflow`)와 `notify.dropped` 이벤트를 맡는다. `storage/repos/notifications.py`를 7.5절대로 구현하고 10.6절의 테스트를 쓴다 |
 | E-1 | `execution.md`, `risk.md` | 전이의 합법성과 초과 체결은 호출자가 문장 전에 검사한다(`CHECK` 위반은 `ContractError`로만 보인다). 어떤 쓰기가 `durable`·`critical`인지는 호출자가 정한다. FK 순서: 의도 → 주문·판정·승인(`RECOVERY` 의도 → `insert_adopted`), 포지션 → 계획 |
-| E-2 | `execution.md` 2.8절 · S-3 | `reserved_totals(not_reflected_as_of=…)`는 7.6절의 술어다(2.8절의 것에 "그 주문이 지금도 살아 있다"를 더한 것. 가용 현금이 줄어드는 쪽으로만 다르다) |
+| E-2 | `execution.md` 2.8절 · S-3 | `reserved_totals(not_reflected_as_of=…)`의 예약은 2.8절과 같은 술어로 센다("그 주문이 지금도 브로커에 살아 있다"까지). `portfolio/funds.py`의 `cash_headroom`은 이 호출 한 번이 준 `cash_krw`와 `spent_cash_krw`를 **둘 다** 뺀다(아키텍처 7.3절). 의도의 예약은 의도가 끝날 때까지 줄이지 않고 끝나는 문장에서 0으로 만든다 |
 | E-3 | `execution.md` | 만료됐지만 풀지 않은 차단이 있으면 `set_block`은 `False`다. 다시 걸려면 먼저 `clear_block` |
 | R-1 | `risk.md` | 낙폭의 기준은 `AccountRepo.peak_equity_krw()`이고 보존 정리가 그 값을 바꾸지 않는다 |
 | G-1 | `agent.md` · W3-15 | 실행 행(`begin_run`)의 커밋이 그래프의 첫 체크포인트보다 먼저이고 스레드 id는 `run_id`다(`cleanup_checkpoints`가 살아 있는 실행을 고아로 보지 않는다). `ensure_prompt_version`은 `add_call`보다, `begin_run`은 스냅샷·판단·호출 기록보다 먼저다. `RunRegistry`는 `CheckpointStore.saver`를 받기만 하고 그쪽 테스트는 `CheckpointStore.open(tmp_path / …)`를 쓴다 |
 | M-1 | `marketdata.md` · W1-05 | `upsert_instruments`가 `replace_watchlist`보다 먼저다. `storage/repos/reference.py`를 7.4절대로 구현하고 10.6절의 테스트를 쓴다. 유효한 수수료·세율 행을 고르는 것(F24)과 연도 없음의 처리(F23)는 `market/`의 일이다 |
 | M-2 | `marketdata.md`, `ops.md` · W4-01 | 조립 루트가 `storage.migrate.read_universe_seed()`를 유니버스 구성기에 넘긴다 |
-| P-1 | `api.md` · W2-16, W4-01 | `readmodels.py`는 `sqlreg.register`·`encode_cursor`·`decode_cursor`와 `RepoBase`를 쓰는 읽기 전용 소유자다. api는 `Database(settings, role=LedgerRole.API, tail=True)`를 열고 꼬리 읽기용으로 `EventReader(db, use_tail=True)`, `SqliteMarketDataRepo(db, use_tail=True)`를 만든다. `quotes_latest`에 호가 컬럼은 없다(CR-STO-02) |
+| P-1 | `api.md` · W2-16, W4-01 | `readmodels.py`는 `sqlreg.register`·`encode_cursor`·`decode_cursor`와 `RepoBase`를 쓰는 읽기 전용 소유자다. api는 `Database(settings, role=LedgerRole.API, tail=True)`를 열고 꼬리 읽기용으로 `EventReader(db, use_tail=True)`, `SqliteMarketDataRepo(db, use_tail=True)`를 만든다. `quotes_latest`에 호가 컬럼은 없다(12절). `readmodels`의 문장 가운데 `scan_ok=True`는 `day_counters` 하나다(5.6절 7번) |
 | B-1 | `broker.md` | 취소 호출의 기록 행에 `action_id`와 함께 `order_id`도 단다(`calls_for_order`와 보존 정리의 "주문에 묶인 행"). 본문은 넣기 전에 가린다 |
 | S-1 | `simulator.md` | 시뮬레이터는 `env = sim` 시드의 수수료·세율(4.5절)로 매긴다 |
 | D-1 | `deploy.md` | 데이터 볼륨은 로컬 파일 시스템이고 trader·api·migrate 컨테이너 모두 읽기·쓰기로 붙인다(WAL은 읽는 쪽도 `-shm`에 쓴다). 런타임 이미지의 SQLite는 3.46.1 이상이다. `migrate` 서비스가 trader·api보다 먼저 끝난다 |

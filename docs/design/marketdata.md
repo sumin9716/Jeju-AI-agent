@@ -6,8 +6,8 @@
 
 | 패키지 | 파일 | 이 문서 | 다른 문서 | 아키텍처 | `core` |
 |---|---|---|---|---|---|
-| **W1-05** 시장 규칙 | `market/ticks.py`, `market/sessions.py`, `market/calendar.py`, `market/costs.py`, `storage/repos/reference.py` | 0, 1, 2, 3, 5.1, 6.1, 7, 8, 9(STO·TST 행), 10 | `reference.py`에 한해 `storage.md` 2, 5.4, 5.6, 7.1, 7.4, 10.2, 10.6 | 4.3~4.5, 5.1, 5.2, 5.6, 5.8, 5.9, 6.2(시장 모델 행), 6.4(`MarketCalendarPort`, `CostPort`), 16(F23, F24), 부록 A 규칙 | `models_market.py` 전부 · `ports_services.py`(`MarketCalendarPort`, `CostPort`, `EventPublisher`) · `ports_repos.py`(`ReferenceRepo`, `DatabasePort`, `Tx`) · `money.py` · `timeutil.py` · `enums.py`(`Market`, `InstrumentClass`, `Side`, `Rounding`, `DayKind`, `CalendarYearStatus`, `SessionPhase`, `KiwoomEnv`, `RateSource`, `RateConfidence`, `ConfigWarningCode`) · `errors.py`(`CalendarMissing`, `StorageError`) · `events.py`(`ConfigWarning`, `NewEvent`) · `settings.py`(3.2절 표의 필드 이름) · `clock.py`(`Clock.now`) |
-| **W3-04** 시세 서비스 | `marketdata/service.py`, `marketdata/status.py`, `marketdata/bars.py`, `marketdata/universe.py` | 0, 1, 2, 3.1(함수 목록만), 4, 5.2, 6.2, 7, 8, 9, 10 | — | 4.3~4.5, 5.1, 5.7, 5.8, 5.10, 6.2, 6.3, 6.4(`MarketDataPort`), 6.7(`market.*`), 8.4, 12.2, 16(F11, F12, F15, F16, F20~F22), 부록 A 규칙 | `models_market.py` 전부 · `ports_services.py`(`MarketDataPort`, `MarketCalendarPort`, `EventPublisher`) · `ports_broker.py`(`BrokerPort`의 `get_quote`·`get_book`·`get_minute_bars`·`get_daily_bars`·`list_instruments`, `RealtimePort`, `RealtimeSinks`) · `ports_repos.py`(`MarketDataRepo`, `ReferenceRepo`, `PositionRepo.open_positions`, `DatabasePort`, `Tx`) · `models_account.py`(`Position.symbol`만) · `events.py`(`SessionChanged`, `SymbolStatusChanged`, `WatchPlanApplied`, `NewEvent`) · `errors.py`(`MarketDataStale`, `BrokerError` 계열, `CalendarMissing`, `StorageError`, `ContractError`) · `enums.py`(`WsState`, `ViState`, `QuoteSource`, `CallPriority`, `BarInterval`, `WatchRole`, `InstrumentFlag`, `OpenEvidenceKind`, `SessionPhase`) · `timeutil.py` · `clock.py` · `settings.py`(2.2절 표의 필드 이름) |
+| **W1-05** 시장 규칙 | `market/ticks.py`, `market/sessions.py`, `market/calendar.py`, `market/costs.py`, `storage/repos/reference.py` | 0, 1, 2, 3, 5.1, 6.1, 7, 8, 9(STO·TST 행), 10 | `testing.md` 3.5(`--own`). `reference.py`에 한해 `storage.md` 2, 3.2(14~19번), 4.5, 5.4~5.7, 7.1, 7.4, 10.2, 10.6 | 4.3~4.5, 5.1, 5.2, 5.6, 5.8, 5.9, 6.2(시장 모델 행), 6.4(`MarketCalendarPort`, `CostPort`), 16(F23, F24), 부록 A 규칙 | `models_market.py` 전부 · `ports_services.py`(`MarketCalendarPort`, `CostPort`, `EventPublisher`) · `ports_repos.py`(`ReferenceRepo`, `DatabasePort`, `Tx`) · `money.py` · `timeutil.py` · `enums.py`(`Market`, `InstrumentClass`, `Side`, `Rounding`, `DayKind`, `CalendarYearStatus`, `SessionPhase`, `KiwoomEnv`, `RateSource`, `RateConfidence`, `ConfigWarningCode`) · `errors.py`(`CalendarMissing`, `StorageError`) · `events.py`(`ConfigWarning`, `NewEvent`) · `settings.py`(3.2절 표의 필드 이름) · `clock.py`(`Clock.now`) |
+| **W3-04** 시세 서비스 | `marketdata/service.py`, `marketdata/status.py`, `marketdata/bars.py`, `marketdata/universe.py` | 0, 1, 2, 3.1(함수 목록만), 4, 5.2, 6.2, 7, 8, 9, 10 | — | 4.3~4.5, 5.1, 5.7, 5.8, 5.10, 6.2, 6.3, 6.4(`MarketDataPort`), 6.7(`market.*`, `position.updated`), 8.4, 12.2, 16(F11, F12, F15, F16, F20~F23, F40), 부록 A 규칙 | `models_market.py` 전부 · `ports_services.py`(`MarketDataPort`, `MarketCalendarPort`, `EventPublisher`, `EventBus`) · `ports_broker.py`(`BrokerPort`의 `get_quote`·`get_book`·`get_minute_bars`·`get_daily_bars`·`list_instruments`, `RealtimePort`, `RealtimeSinks`) · `ports_repos.py`(`MarketDataRepo`, `ReferenceRepo`, `PositionRepo.open_positions`, `DatabasePort`, `Tx`) · `models_account.py`(`Position.symbol`만) · `events.py`(`SessionChanged`, `SymbolStatusChanged`, `WatchPlanApplied`, `NewEvent`, `EventRecord`, `PositionUpdated`) · `errors.py`(`MarketDataStale`, `BrokerError` 계열, `CalendarMissing`, `StorageError`, `ContractError`) · `enums.py`(`WsState`, `ViState`, `QuoteSource`, `CallPriority`, `BarInterval`, `WatchRole`, `InstrumentFlag`, `OpenEvidenceKind`, `SessionPhase`) · `timeutil.py` · `clock.py` · `settings.py`(2.2절 표의 필드 이름) |
 
 표기: "수신자" = `RealtimeSinks`의 콜백을 받는 메서드, "스윕" = 내림 루프가 주기마다 도는 메모리 점검(4.15절), "선택 종목" = `WatchPlan.selected()`, "등록 종목" = 마지막 `WatchReport.registered`.
 
@@ -32,7 +32,7 @@
 | 패키지 | 계층 | import해도 되는 것 | 주입받는 것(생성자) |
 |---|---|---|---|
 | `market/` | L1 | `core`, 표준 라이브러리, `market` 안의 다른 모듈 | `ReferenceRepo`, `DatabasePort`, `EventPublisher`, `Clock` |
-| `marketdata/` | L3 | `core`, `market.ticks`, 표준 라이브러리, `marketdata` 안의 다른 모듈 | `BrokerPort`, `RealtimePort`, `MarketCalendarPort`, `ReferenceRepo`, `MarketDataRepo`, `PositionRepo`, `DatabasePort`, `EventPublisher`, `Clock`, `TraderSettings` |
+| `marketdata/` | L3 | `core`, `market.ticks`, 표준 라이브러리, `marketdata` 안의 다른 모듈 | `BrokerPort`, `RealtimePort`, `MarketCalendarPort`, `ReferenceRepo`, `MarketDataRepo`, `PositionRepo`, `DatabasePort`, `EventPublisher`, `Clock`, `TraderSettings`. `EventBus`는 생성자가 아니라 `subscribe(bus)`로 받는다(4.2절) |
 
 `market/`은 같은 계층인 `obs`·`storage`·`runtime`을 import하지 않는다(로그는 표준 `logging`). `marketdata/`는 `broker`·`portfolio`·`risk`·`control`을 import하지 않는다. `market.ticks`는 순수 모듈이라 `sim`·`risk`·`stops`·`agent`·`execution`도 import한다(아키텍처 4.3절이 허용하는 아래 계층 import).
 
@@ -46,9 +46,9 @@
 | `MARKETDATA_QUOTE_FLUSH_INTERVAL_S` | 1.0 | `service.py` | 내림 루프 주기 = 스윕 주기 |
 | `MARKETDATA_STALE_AFTER_S` | 15 | `status.py` | 무틱 허용 시간(4.5절) |
 | `MARKETDATA_VI_HOLD_S` / `MARKETDATA_VI_HOLD_TIMEOUT_S` | 150 / 180 | `status.py` | VI 최소 보류 / 틱 없이도 푸는 시한(4.7절) |
-| `MARKETDATA_REST_FALLBACK_INTERVAL_S` | 10 | `service.py` | REST 보충 순환 주기 |
+| `MARKETDATA_REST_FALLBACK_INTERVAL_S` | 10 | `service.py` | REST 보충 순환 주기 = 감시 계획의 P0을 원장의 보유와 비교하는 가장 긴 간격(4.11절) |
 | `MARKETDATA_REST_FALLBACK_MAX_SYMBOLS` | 20 | `service.py` | 한 순환에서 보충하는 종목 수 상한(종목당 시세·호가 최대 2건. 0 = 보충 끔) |
-| `MARKETDATA_STATUS_RECHECK_INTERVAL_S` | 300 | `universe.py`, `service.py` | 장중 종목 기준 정보 재조회 주기(거래정지 감지, 4.8절). 0이면 끈다 [CR-MD-03] |
+| `MARKETDATA_STATUS_RECHECK_INTERVAL_S` | 300 | `universe.py`, `service.py` | 장중 종목 기준 정보 재조회 주기(거래정지 감지, 4.8절). 0이면 끈다 |
 | `MARKETDATA_DAILY_BACKFILL_BARS` / `MARKETDATA_MINUTE_BACKFILL_BARS` | 80 / 120 | `bars.py` | 종목당 백필 봉 수 |
 | `AGENT_UNIVERSE_SIZE` / `AGENT_UNIVERSE_ETF_QUOTA` / `AGENT_UNIVERSE_MIN_ADV_KRW` | 40 / 8 / 5,000,000,000 | `universe.py` | `TRADE` 행 수 상한 / 그중 ETF·ETN 상한 / 20일 평균 거래대금 하한 |
 | `AGENT_REGIME_PROXIES` | `069500`, `229200` | `universe.py`, `service.py` | P1, `REGIME` 행 |
@@ -284,7 +284,7 @@ class MarketCalendar:                       # MarketCalendarPort 구현
 | `coverage_days_left(today)` | `y0 = today.year`. `y0`의 상태가 `FINAL`이면 `y0`부터 연속으로 `FINAL`인 마지막 연도 `y`에 대해 `(date(y, 12, 31) - today).days`. `PROJECTED`면 `(date(y0 - 1, 12, 31) - today).days`(음수) | `y0`가 `_years`에 없다 |
 | `year(y)` | `_years.get(y)` | 내지 않는다(없으면 `None`) |
 
-오늘(2026-12-22) 시드 기준으로 `coverage_days_left`는 9다(2026 `final`, 2027 `projected`) — `ops.md`의 `calendar_expiring` 경고가 뜨는 것이 맞다. 동기 메서드는 불변 스냅샷만 읽으므로 어느 태스크에서 불러도 된다. api 프로세스도 같은 클래스를 쓴다: `MarketCalendar(SqliteReferenceRepo(api_db), SessionPolicy(SessionParams.from_values(effective.values)))`.
+오늘(2026-12-22) 시드 기준으로 `coverage_days_left`는 9다(2026 `final`, 2027 `projected`) — `ops.md`의 `calendar_expiring` 경고가 뜨는 것이 맞다. 동기 메서드는 불변 스냅샷만 읽으므로 어느 태스크에서 불러도 된다. api 프로세스도 같은 클래스를 쓴다. 세션 정책 값이 원장(kv `system/config`)에 있으므로 `ApiCalendar`(`ops.md` 8.3절)가 `reload()`마다 `MarketCalendar`를 새로 만들어 바꿔 끼운다.
 
 F23과의 관계: 이 클래스는 `CalendarMissing`을 낼 뿐이다. `HALTED(calendar_missing)`과 작업 건너뜀은 `ops.md`의 `plan_day`·캘린더 가드가 한다.
 
@@ -297,9 +297,9 @@ class CostService:                          # CostPort 구현
     # CostPort의 메서드 그대로: rates, round_trip_cost, estimate_fill_costs, reload
 ```
 
-메모리 상태: `_fees: tuple[FeeRate, ...] | None`, `_taxes: tuple[TaxRate, ...] | None`(`None` = 아직 안 읽음), `_classes: dict[str, tuple[Market, InstrumentClass]]`(종목 → 종목군 캐시), `_warned: set[tuple[ConfigWarningCode, date]]`.
+메모리 상태: `_schedule`(수수료 행 튜플과 거래세 행 튜플을 묶은 값 하나. `None` = 아직 안 읽음), `_classes: dict[str, tuple[Market, InstrumentClass]]`(종목 → 종목군 캐시), `_warned: set[tuple[ConfigWarningCode, date]]`.
 
-- **`reload()`**: `fee_rows(env)`, `tax_rows(env)`를 읽어 두 튜플을 한 번에 바꾸고 `_classes`를 비운다. 실패하면 이전 상태 유지 + 예외. 첫 조회 때 `_fees is None`이면 스스로 `reload()`한다(지연 적재).
+- **`reload()`**: `fee_rows(env)`, `tax_rows(env)`를 읽어 `_schedule`을 한 번에 바꾸고 `_classes`를 비운다. 실패하면 이전 상태 유지 + 예외. 첫 조회 때 `_schedule is None`이면 스스로 읽는다(지연 적재. 이때 `_classes`는 비우지 않는다).
 - **종목군 조회**(`round_trip_cost`, `estimate_fill_costs`): `_classes`에 없으면 `await reference.instrument(symbol)`. 모르는 종목이면 결과는 `None`(캐시하지 않는다).
 
 **요율 선택**(순수 함수 `select_fee`, `select_tax`로 두고 테스트한다):
@@ -313,9 +313,11 @@ def select_tax(rows: Sequence[TaxRate], market: Market, instrument_class: Instru
 |---|---|---|
 | 1 후보 | `instrument_class`가 같고 `side`가 `None`이거나 같은 행 | `market`·`instrument_class`가 같은 행 |
 | 2 유효 | `effective_from <= day`이고 (`effective_to is None` 또는 `day <= effective_to`) | `effective_from <= day <= effective_to` |
-| 3 유효 행이 있으면 | 키 `(effective_from, side가 None이 아님, 출처 순위)`가 가장 큰 행. 출처 순위는 `SEED` 0 < `CALIBRATED` 1 < `OPERATOR` 2(`notify_reporting.md` 가정 M-1과 같은 규칙). 그래도 같으면 입력 순서상 뒤의 행 | `effective_from`이 가장 늦은 행 |
+| 3 유효 행이 있으면 | 키 `(effective_from, side가 None이 아님, 출처 순위)`가 가장 큰 행. 출처 순위는 `SEED` 0 < `CALIBRATED` 1 < `OPERATOR` 2. 그래도 같으면 입력 순서상 뒤의 행 | `effective_from`이 가장 늦은 행 |
 | 4 유효 행이 없고 후보가 있으면 | `rate`가 가장 높은 후보를 `model_copy(update={"confidence": RateConfidence.EXPIRED})`로 | 같다 |
 | 5 후보가 없으면 | `None` | `None` |
+
+수수료 행의 우선순위는 **이 표가 원본이다**(`notify_reporting.md`의 가정 M-1이 다르게 적으면 이 표를 따른다). 같은 날 시작한 행끼리는 방향 지정이 출처보다 먼저다. 보정 행은 방향이 있으므로, 운영자가 같은 날의 보정 행을 덮으려면 **방향을 지정한 행**을 넣어야 한다.
 
 **`rates(market, instrument_class, trade_date)`**: `buy = select_fee(…, BUY, …)`, `sell = select_fee(…, SELL, …)`, `tax = select_tax(…)`. 셋 중 하나라도 `None`이면 `None`. 아니면 `ActiveRates(buy_fee, sell_fee, sell_tax, confidence=가장 약한 것)` — 약한 순서는 `EXPIRED < RECALL < MEASURED < VERIFIED`. 4단계나 5단계를 탄 성분이 있으면 아래 경고를 낸다.
 
@@ -333,11 +335,11 @@ def select_tax(rows: Sequence[TaxRate], market: Market, instrument_class: Instru
 
 골든 값(시드 기준): `mock`·`STOCK` 매수 7,000,000원 → 수수료 24,500 / 매도 7,100,000원 → 수수료 24,850, 세금 14,200. `prod`·`STOCK` 매수 7,000,000원 → 1,050 / 매도 7,100,000원 → 1,060. `mock`·`STOCK`, 호가 69,900/70,000(`spread_bps = 14.2959`) → `round_trip_pct = 1.1430`, 같은 조건의 `ETF` → `0.9430`, `prod`·`STOCK` → `0.4730`, 스프레드 0이면 `mock`·`STOCK` `1.0000`.
 
-**경고(F24)** — 4·5단계를 탄 성분마다: 거래세는 `ConfigWarningCode.TAX_SCHEDULE_MISSING`, 수수료는 `ConfigWarningCode.FEE_SCHEDULE_EXPIRING`("없음" 전용 코드는 없다. `detail`로 구분한다).
+**경고(F24)** — 4·5단계를 탄 성분마다(유효한 행이라도 원장에 적힌 `confidence`가 `EXPIRED`면 같다): 거래세는 `ConfigWarningCode.TAX_SCHEDULE_MISSING`, 수수료는 `ConfigWarningCode.FEE_SCHEDULE_EXPIRING`("없음" 전용 코드는 없다. `detail`로 구분한다).
 
 1. `today = trade_date_of(clock.now())`. `(code, today)`가 `_warned`에 있으면 끝. 없으면 **먼저 넣고**(동시 호출의 중복 방지) 다른 날짜의 항목을 지운다.
 2. `await db.write(fn)` — `fn`은 `events.append(tx, NewEvent(payload=ConfigWarning(code=code, detail=detail), summary_ko="요율 일정에 유효한 행이 없다", trade_date=trade_date))` 한 줄. `detail = f"{env.value} {market.value}/{instrument_class.value} {date_text(trade_date)} {성분} {'expired' 또는 'none'}"`(성분은 `buy_fee`·`sell_fee`·`sell_tax`).
-3. `StorageError`면 `_warned`에서 다시 빼고 `WARNING` 로그만 남긴다. **조회 결과에는 영향이 없다.**
+3. 쓰지 못했으면(`StorageError`, 쓰는 중의 취소) `_warned`에서 다시 뺀다 — 다음 조회가 다시 쓴다. `StorageError`는 `WARNING` 로그만 남기고 삼킨다. **조회 결과에는 영향이 없다.**
 
 프로세스당 코드별 하루 한 번이다(Telegram 중복은 카탈로그의 하루 throttle이 한 번 더 막는다). `ops.md`의 `plan_day`도 같은 코드를 낸다 — 겹쳐도 된다.
 
@@ -447,7 +449,7 @@ class UniverseBuilder:
     async def recheck(self, current: Mapping[str, Instrument]) -> tuple[Instrument, ...]: ...   # 상태가 바뀐 행(저장 전)
 ```
 
-### 4.2 `MarketDataService`: 생성자, 시작, 루프
+### 4.2 `MarketDataService`의 조립: 생성자, 구독, 시작, 루프
 
 ```python
 class MarketDataService:                     # MarketDataPort 구현
@@ -462,6 +464,7 @@ class MarketDataService:                     # MarketDataPort 구현
     def on_vi(self, event: ViEvent) -> None: ...
     def on_state_change(self, previous: WsState, current: WsState, reason: str | None) -> None: ...
     # 수명주기
+    def subscribe(self, bus: EventBus) -> None: ...   # 시작 6단계(AppOps.subscribe_bus). 정확히 한 번
     async def start(self) -> None: ...           # 시작 11단계(AppOps.start_marketdata). 멱등
     async def run_flush(self) -> None: ...
     async def run_fallback(self) -> None: ...
@@ -475,13 +478,15 @@ class MarketDataService:                     # MarketDataPort 구현
 
 생성자는 I/O를 하지 않는다. `watch_cap < 1`이면 `ValueError`. 내부 부품(`SymbolStatusBook`, `SessionTracker`, `BarAggregator`, `BarBackfiller`, `UniverseBuilder`)을 여기서 만든다.
 
+**`subscribe(bus)`** — `bus.subscribe(("position",), self._on_event, name="marketdata")` 한 줄이다. I/O가 없고 태스크도 만들지 않는다(소비 태스크는 버스의 것이다). 두 번째 호출은 같은 이름이라 버스가 `ContractError`로 거절한다. 처리기 `async def _on_event(self, record: EventRecord) -> None`은 `record.type == PositionUpdated.EVENT_TYPE`(`position.updated`)이면 `wake.set()`만 하고, 나머지(`position.plan_updated`)는 무시한다. payload로 판단하지 않고 원장도 읽지 않는다: 보유가 정말 달라졌는지는 깨어난 `fallback_once`가 원장과 비교해 정한다(4.11절 1단계). 그래서 신호를 잃어도 늦어질 뿐이다(다음 바퀴까지, 최대 `MARKETDATA_REST_FALLBACK_INTERVAL_S`).
+
 조립 루트가 등록하는 루프(`ops.md`의 `LoopSpec`. 전부 `stage=11`, `restart=True`, `essential=False`. 진입 코루틴은 인자가 없고 취소로 끝난다):
 
 | 태스크 이름 | 진입 코루틴 | 주기·계기 | 하는 일 |
 |---|---|---|---|
 | `marketdata.flush` | `run_flush` | `MARKETDATA_QUOTE_FLUSH_INTERVAL_S` | 스윕 + 원장 내림(4.15절). 아키텍처 12.2절의 "시세 저장" |
-| `marketdata.fallback` | `run_fallback` | `MARKETDATA_REST_FALLBACK_INTERVAL_S` 또는 깨움 | 계획 재적용, VI 확인 조회, REST 보충, 폐장 뒤 일봉 확정(4.11절) [CR-MD-01] |
-| `marketdata.recheck` | `run_recheck` | `settings.marketdata_status_recheck_interval_s` | 종목 기준 정보 재조회(4.8절) [CR-MD-01] |
+| `marketdata.fallback` | `run_fallback` | `MARKETDATA_REST_FALLBACK_INTERVAL_S` 또는 깨움 | 계획 맞추기(보유 변화, 스트림 복귀), VI 확인 조회, REST 보충, 폐장 뒤 일봉 확정(4.11절) |
+| `marketdata.recheck` | `run_recheck` | `settings.marketdata_status_recheck_interval_s` | 종목 기준 정보 재조회(4.8절) |
 
 ```
 run_flush:    while True: await clock.sleep(flush_interval); try flush_once() except StorageError → WARNING(LOG_EVERY_S에 한 번)
@@ -492,7 +497,7 @@ run_recheck:  n = settings.marketdata_status_recheck_interval_s
               while True: await clock.sleep(n if n > 0 else 3600); n > 0이면 await recheck_once()
 ```
 
-`_fallback_wait(now)`(다음 보충 순환까지 남은 시간): 4.11절 3단계의 앞 세 조건(단계·상한·계획)이 안 맞으면 `interval`; 맞고 `_force_round`이거나 `_last_round_at`이 없으면 0; 아니면 `min(interval, max(0, interval - seconds_between(_last_round_at, now)))`. 깨움(VI 확인, 계획 적용)으로 일찍 돈 바퀴가 순환 주기를 늦추지 않고, 기한을 다 쓴 순환 뒤에는 곧바로 다음 순환이 돈다.
+`_fallback_wait(now)`(다음 보충 순환까지 남은 시간): 4.11절 3단계의 앞 세 조건(단계·상한·계획)이 안 맞으면 `interval`; 맞고 `_force_round`이거나 `_last_round_at`이 없으면 0; 아니면 `min(interval, max(0, interval - seconds_between(_last_round_at, now)))`. 깨움(VI 확인, 계획 적용, 보유 변화)으로 일찍 돈 바퀴가 순환 주기를 늦추지 않고, 기한을 다 쓴 순환 뒤에는 곧바로 다음 순환이 돈다.
 
 `fallback_once`·`recheck_once`는 `BrokerError`와 `StorageError`를 안에서 잡는다(로그만). 그 밖의 예외는 버그이므로 올려 보내 `Supervisor`가 다시 띄우게 한다. 세 루프는 `start()`보다 먼저 떠도 된다(`ops.md`의 11단계 순서: 스트림 시작 → 루프 → `start_marketdata`) — 빈 상태에서는 할 일이 없을 뿐이다.
 
@@ -516,7 +521,7 @@ run_recheck:  n = settings.marketdata_status_recheck_interval_s
 | `_status` | `SymbolStatusBook` | 계획·VI·마스터에 나온 종목 | 수신자, 스윕 | `status`, `feed_health`, 이벤트 |
 | `_session` | `SessionTracker` | 하루치 | 스윕, 수신자 | `open_evidence`, `last_session_event`, 판정 문맥 |
 | `_dirty` | `set[str]` | 종목 수 | `_accept_quote` | 내림(정렬해서 읽는다) |
-| `_plan` / `_report` | `WatchPlan \| None` / `WatchReport \| None` | — | `set_watch_plan` | 보충, `feed_health` |
+| `_plan` / `_report` | `WatchPlan \| None` / `WatchReport \| None` | — | `set_watch_plan` | 계획 맞추기(4.11절 1단계), 보충, `feed_health` |
 | `_registered` | `frozenset[str]` | `watch_cap` | `set_watch_plan`, `on_state_change`(비움) | 봉 집계 대상, 보충 대상 |
 | `_watch_since` | `dict[str, datetime]` | `watch_cap` | 같다 | 낡음 판정, 봉의 partial 판정 |
 | `_plan_seq`, `_need_reapply`, `_last_emitted` | `int`, `bool`, `tuple[int, int, tuple[str, ...]] \| None` | — | 4.10절 | 4.10절 |
@@ -525,7 +530,7 @@ run_recheck:  n = settings.marketdata_status_recheck_interval_s
 | `_events` | `dict[str, NewEvent]` | `MAX_PENDING_EVENTS` | 스윕, 수신자, 계획 적용 | 내림 |
 | `_inflight` | `dict[tuple[str, str, CallPriority], asyncio.Future[bool]]` | 진행 중인 REST 수 | `_rest_call` | `_rest_call` |
 | `_rev` | `int \| None` | — | `start()`, 내림 | 내림 |
-| `_wake` | `asyncio.Event` | — | 수신자, 스윕, 계획 적용 | `run_fallback` |
+| `_wake` | `asyncio.Event` | — | 수신자, `_on_event`, 스윕, 계획 적용 | `run_fallback` |
 | `_vi_confirm` | `dict[str, datetime]` | VI 보류 종목 수 | 스윕 | `fallback_once` |
 | `_rest_active`, `_cursor`, `_last_round_at`, `_force_round` | `bool`, `str \| None`, `datetime \| None`, `bool` | — | `fallback_once`, `on_state_change` | `feed_health`, `fallback_once` |
 | `_eod_day`, `_eod_pending` | `date \| None`, `tuple[str, ...]` | 계획 크기 | `fallback_once` | `fallback_once`(4.13절) |
@@ -533,7 +538,7 @@ run_recheck:  n = settings.marketdata_status_recheck_interval_s
 
 `_events`의 키: `"status:<symbol>"`(같은 종목은 마지막 것으로 덮는다), `"plan"`(마지막 것), `"session:<일련번호>"`(덮지 않는다). 상한을 넘으면 가장 오래된 `status:` 항목부터 버리고 `WARNING` 한 줄을 남긴다.
 
-호가는 원장에 내리지 않는다(`quotes_latest`에 호가 열이 없다). `api.md`의 CR-API-01은 "`Quote`를 바꾸지 않는다"로 결정됐다: 스트림 `quote` 프레임의 `bid1`·`ask1`은 계약 1.x에서 항상 `null`이고(아키텍처 13.4절), 호가는 `MarketDataPort.book()`으로만 읽는다.
+호가는 원장에 내리지 않는다(`quotes_latest`에 호가 열이 없다). `Quote`에도 호가 필드가 없고 계약 1.x에서 바꾸지 않는다: 스트림 `quote` 프레임의 `bid1`·`ask1`은 항상 `null`이고(아키텍처 13.4절), 호가는 `MarketDataPort.book()`으로만 읽는다.
 
 ### 4.4 수신 경로와 시세 수용
 
@@ -545,7 +550,7 @@ run_recheck:  n = settings.marketdata_status_recheck_interval_s
 | `on_session_code(e)` | `_last_frame_at = e.received_at`; `session.on_session_event(e)`(4.9절) |
 | `on_state_change(prev, cur, reason)` | `_ws_state = cur`. `prev is LIVE and cur is not LIVE`: `_down_since = clock.now()`, `_registered = frozenset()`, `_watch_since.clear()`, `aggregator.mark_gap()`, `_force_round = True`, `wake.set()`. `cur is LIVE`: `_down_since = None`, `_need_reapply = True`, `wake.set()` |
 
-버스의 `broker.stream_state`는 구독하지 않는다 — `on_state_change`가 같은 사실을 더 먼저 준다 [CR-MD-04].
+버스에서 구독하는 토픽은 `position` 하나다(4.2절). `broker.stream_state`는 구독하지 않는다 — `on_state_change`가 같은 사실을 더 먼저 준다.
 
 **`_accept_quote(q) -> bool`** (WS 수신과 REST 응답이 같은 길을 탄다):
 
@@ -641,7 +646,7 @@ REST 확인: 스윕이 받은 종목을 `_vi_confirm[symbol] = deadline`에 넣�
 4. `gen != _universe_gen`이면(그 사이 `refresh_universe`가 끝났다) 버리고 끝.
 5. `changed`가 있으면 한 트랜잭션 `reference.upsert_instruments(tx, changed)` → 커밋 뒤 `_instruments` 갱신, 종목마다 `status.set_halted(...)`가 참이면 상태 이벤트를 큐에. `_last_recheck_at = now`.
 
-정지가 풀리는 것도 같은 길로 감지된다(`halted=False` 이벤트). 감지 지연은 최대 `MARKETDATA_STATUS_RECHECK_INTERVAL_S` + 조회 시간이다. 그 사이의 방어선은 시세 나이 한도(틱이 끊긴다)와 브로커의 거부다. 실서버에서 전체 마스터 재조회가 너무 무거우면 상수를 늘린다(0 이하는 끔) — 설정으로 올리는 요청은 CR-MD-03.
+정지가 풀리는 것도 같은 길로 감지된다(`halted=False` 이벤트). 감지 지연은 최대 `MARKETDATA_STATUS_RECHECK_INTERVAL_S` + 조회 시간이다. 그 사이의 방어선은 시세 나이 한도(틱이 끊긴다)와 브로커의 거부다. 실서버에서 전체 마스터 재조회가 너무 무거우면 운영자가 그 설정을 늘리거나 0으로 끈다.
 
 ### 4.9 세션 단계 판정과 개장 근거
 
@@ -697,13 +702,26 @@ REST 확인: 스윕이 받은 종목을 `_vi_confirm[symbol] = deadline`에 넣�
 
 같은 계획을 다시 넣으면 프레임도 이벤트도 없다(멱등). **`LIVE` 복귀 뒤 재적용**: `on_state_change`가 `_need_reapply`를 세우고, `fallback_once`의 첫 단계가 `_ws_state is LIVE`이고 `_need_reapply`가 아직 서 있으면 `set_watch_plan(_plan)`을 한 번 부른다 — 어댑터는 재연결 때 로컬 상태로 스스로 재등록하므로 프레임은 나가지 않고, 이번 연결의 실제 등록·거부 결과만 돌아온다. 이때는 결과가 전과 같아도 이벤트를 낸다(`testing.md` S03: 복귀 뒤 `market.watch_plan_applied` 1건 이상).
 
+**장중에 보유가 바뀌면**(매수 체결, 대사의 외부 보유 입양, 전량 청산) `fallback_once`의 첫 단계가 **P0만** 지금의 보유로 바꾼 계획을 적용한다(4.11절). P1~P3은 지금 계획의 것을 그대로 쓴다 — `close` 뒤의 보유 전용 계획에 후보가 되살아나지 않고, 작업이 부른 `refresh_watch_plan`과 겹쳐도 새 후보 목록을 옛것으로 덮지 않는다.
+
+| 보유의 변화 | 계획 |
+|---|---|
+| 후보를 샀다 | P2에서 P0으로 올라간다(P2의 행은 남고 `ordered()`가 중복을 없앤다) |
+| 대사가 계획에 없던 종목을 입양했다 | 유니버스 밖이라도 P0으로 등록된다: 틱·호가·분봉·REST 보충을 받는다. 과거의 일봉은 다음 거래일의 `refresh_universe`가 채운다(8절) |
+| 전량 청산했다 | 오늘의 `watchlist` 행이 있으면 P2·P3에 남고, 없으면(유니버스 밖에서 입양했던 종목) 계획에서 빠진다 |
+| 수량만 바뀌었다(부분 체결) | 그대로다. 적용하지 않는다 |
+
+`LIVE`에서 P2 ↔ P0으로 옮긴 종목은 어댑터가 해제한 뒤 다시 등록하므로(`broker.md` 7.5절) 그 사이의 틱이 잠깐 빌 수 있다. `WatchReport.registered`에 계속 있으므로 감시가 이어진 것으로 치고 `_watch_since`와 형성 중인 봉을 그대로 둔다.
+
 거부된 종목(`rejected`)은 그 연결에서 다시 시도하지 않는다(어댑터 규칙). P0·P1이면 REST 보충 대상이 되고, P2·P3이면 시세가 없어 낡은 종목으로 남는다(에이전트가 후보에서 뺀다).
 
 ### 4.11 REST 보충 순환 (`fallback_once`)
 
 **`fallback_once()`** (순서대로. 단계마다 `BrokerError`·`StorageError`를 잡아 로그만 남기고 다음 단계로 간다):
 
-1. **재적용**: `_need_reapply and _ws_state is LIVE and _plan is not None`이면 `await self.set_watch_plan(_plan)`(4.10절).
+1. **계획 맞추기**(`_plan`이 있을 때만. 4.10절):
+   a. 보유: `held = tuple(p.symbol for p in await positions.open_positions())`. 이어서 `await` 없이 `_plan.p0_holdings`와 비교해 다르면 `await self.set_watch_plan(_plan.model_copy(update={"p0_holdings": held}))`. 버스 신호가 있었는지 묻지 않고 **바퀴마다** 한다.
+   b. 복귀: a가 `StorageError`로 끝났더라도, `_need_reapply and _ws_state is LIVE`이면 `await self.set_watch_plan(_plan)`(a가 이미 적용했으면 `_need_reapply`가 내려가 있다).
 2. **VI 확인**: `_vi_confirm`의 종목(코드순)마다 4.7절의 REST 확인.
 3. **보충**: 다음을 전부 만족하면 한 순환을 돈다 — `SessionTracker.phase() is CONTINUOUS`, `MARKETDATA_REST_FALLBACK_MAX_SYMBOLS > 0`, `_plan`이 있다, (`_force_round`이거나 `_last_round_at`이 없거나 그로부터 `MARKETDATA_REST_FALLBACK_INTERVAL_S` 이상 지났다). 단계가 `CONTINUOUS`가 아니면 `_rest_active = False`.
 4. **일봉 확정**: 4.13절의 조건이면 `capture_today`.
@@ -727,7 +745,7 @@ REST 확인: 스윕이 받은 종목을 `_vi_confirm[symbol] = deadline`에 넣�
 5. 호출 전마다 `clock.now() >= round_deadline`이면 순환을 끝낸다. 실패한 호출의 오류가 `BrokerRateLimited`·`BrokerUnavailable`·`BrokerMaintenance`·`BrokerAuthExpired`·`BrokerAuthFatal`이면 순환을 끝낸다(유량·차단기·인증이 멈추라고 한 것이다). 그 밖의 오류(`BrokerRejected`, `WireContractError` 등)는 다음 호출로 간다.
 6. `_cursor` = 이번 순환에서 한 번이라도 호출한 마지막 비-P0 종목(없으면 그대로). 닿지 못한 종목은 다음 순환이 이어받는다.
 
-성질: 호출은 한 번에 하나다. 보유 종목의 시세는 매 순환(10초)의 맨 앞에서 갱신되어 `MARKETDATA_STALE_AFTER_S`(15초) 안에 머문다(F15의 "보유 종목 REST 보충"). 모의 서버의 조회 한도(약 초당 1건)에서는 한 순환이 9건 안팎에서 기한에 걸린다 — 스트림이 끊긴 동안에는 사실상 시세만 돌고, 주문에 쓸 호가는 호출자의 `ensure_book`(`HIGH`)이 그때 받는다. 호가 실시간을 끈 환경(`book_stream`이 거짓. 설정 `KIWOOM_WIRE_WS_USE_BOOK_STREAM`)에서는 2차가 캐시의 호가를 대는 유일한 길이다(에이전트의 `fresh`는 호가가 캐시에 있기를 요구한다). 접속매매 밖에서는 보충하지 않는다.
+성질: 호출은 한 번에 하나다. 보유 종목의 시세는 매 순환(10초)의 맨 앞에서 갱신되어 `MARKETDATA_STALE_AFTER_S`(15초) 안에 머문다(F15의 "보유 종목 REST 보충"). 장중에 생긴 보유도 같다: 1단계가 순환보다 먼저 P0을 맞추므로 늦어도 다음 순환부터 맨 앞이다. 모의 서버의 조회 한도(약 초당 1건)에서는 한 순환이 9건 안팎에서 기한에 걸린다 — 스트림이 끊긴 동안에는 사실상 시세만 돌고, 주문에 쓸 호가는 호출자의 `ensure_book`(`HIGH`)이 그때 받는다. 호가 실시간을 끈 환경(`book_stream`이 거짓. 설정 `KIWOOM_WIRE_WS_USE_BOOK_STREAM`)에서는 2차가 캐시의 호가를 대는 유일한 길이다(에이전트의 `fresh`는 호가가 캐시에 있기를 요구한다). 접속매매 밖에서는 보충하지 않는다.
 
 ### 4.12 1분봉 집계 (`BarAggregator`)
 
@@ -780,7 +798,7 @@ REST 확인: 스윕이 받은 종목을 `_vi_confirm[symbol] = deadline`에 넣�
 2. 장 시작 전(`clock.now() < session.open`, 세션이 없으면 전으로 본다)이고 원장의 가장 최근 1분봉이 `calendar.prev_open_day(today)` 이후의 것이면 0(REST 0건).
 3. `bars = await broker.get_minute_bars(symbol, MARKETDATA_MINUTE_BACKFILL_BARS, deadline_at=deadline_at)`. `complete=True`만 한 트랜잭션으로 저장. `covered_until[symbol]` = 저장한 마지막 `start_at`. 오늘 받았다고 표시.
 
-`pre_market`의 `backfill` 단계는 장중이면 건너뛴다(`ops.md`). 그래서 **장중에 처음 뜬 날에는 그 시각 이전의 분봉이 없다**(일봉은 `refresh_universe`가 채운다) — v1의 한계이며, 틱 집계가 그 뒤를 쌓는다. 분봉의 시각 표지가 시작인지 끝인지는 어댑터의 가정(A-M2)을 따른다(10절 Q1).
+`pre_market`의 `backfill` 단계는 장중이면 건너뛴다(`ops.md`). 그래서 **장중에 처음 뜬 날에는 그 시각 이전의 분봉이 없다**(일봉은 `refresh_universe`가 채운다) — v1의 한계이며(8절), 틱 집계가 그 뒤를 쌓는다. 분봉의 시각 표지가 시작인지 끝인지는 어댑터의 가정(A-M2)을 따른다(10절 Q1).
 
 **폐장 뒤 일봉 확정** (`fallback_once` 4단계). 결과 라벨의 `CLOSE` 기준이 그날의 완결 일봉을 원장에서 찾는다(`notify_reporting.md` 가정 M-2: `close` 작업은 폐장 + 5분, 리포트는 + 20분).
 
@@ -851,7 +869,7 @@ REST 확인: 스윕이 받은 종목을 `_vi_confirm[symbol] = deadline`에 넣�
 | 이벤트 | 언제 | `NewEvent`의 나머지 필드 |
 |---|---|---|
 | `market.session_changed` (`SessionChanged`) | 스윕이 단계 변화를 봤다(첫 관측 제외) | `summary_ko=f"세션 단계 {phase.value}"`, `trade_date` |
-| `market.symbol_status` (`SymbolStatusChanged`) | 그 종목의 `vi_hold_until` 또는 `halted`가 바뀌었다. **`stale`의 변화만으로는 내지 않는다** — payload의 `stale`은 내는 순간의 값이다 [CR-MD-04] | `summary_ko=f"{symbol} 주문 가능 상태 변경"`, `symbol`, `subject=symbol`, `trade_date` |
+| `market.symbol_status` (`SymbolStatusChanged`) | 그 종목의 `vi_hold_until` 또는 `halted`가 바뀌었다. **`stale`의 변화만으로는 내지 않는다** — payload의 `stale`은 내는 순간의 값이다 | `summary_ko=f"{symbol} 주문 가능 상태 변경"`, `symbol`, `subject=symbol`, `trade_date` |
 | `market.watch_plan_applied` (`WatchPlanApplied`) | 4.10절 5번 | `summary_ko=f"감시 계획 적용: 등록 {r}, 탈락 {d}, 거부 {j}"`, `trade_date` |
 
 상태 이벤트의 payload는 **큐에 넣는 순간** `status.view(...)`로 만든다. 같은 종목의 변화가 한 주기 안에 여러 번이면 마지막 것만 나간다. 종목이 여럿이면 종목 코드순으로 큐에 들어간다(2.4절 2번).
@@ -870,6 +888,7 @@ REST 확인: 스윕이 받은 종목을 `_vi_confirm[symbol] = deadline`에 넣�
 | 수신기 호출은 캐시 갱신 **뒤**다(수신기가 `quote()`를 읽으면 같은 값을 본다) | 4.4절 3·5번 |
 | 스트림이 `LIVE`를 떠나면 다음 스윕(≤ 내림 주기) 안에 `status().stale`에 반영된다. `status()` 자체는 호출 순간의 시각으로 계산하므로 `_down_since`가 선 직후부터 참이다 | 4.5절 |
 | 공개된 `vi_hold_until` 전에는 보류를 풀지 않는다 | 4.7절 |
+| REST 보충 순환은 P0을 원장의 보유로 맞춘 **뒤**에 돈다(원장을 읽지 못한 바퀴만 이전 P0으로) | 4.11절 1·3단계 |
 | `upsert_instruments`가 `replace_watchlist`보다 먼저, 같은 트랜잭션 | 4.14절 6번 |
 | 쓰기 트랜잭션 안에서 브로커를 부르지 않는다. 브로커 대기 중에 트랜잭션을 열어 두지 않는다 | 아키텍처 5.8절 |
 
@@ -896,6 +915,8 @@ REST 확인: 스윕이 받은 종목을 `_vi_confirm[symbol] = deadline`에 넣�
 |---|---|---|---|
 | 스트림 끊김·조용한 정지 | `on_state_change`(`LIVE` 이탈) | 끊기기 전 값은 즉시 stale, 형성 중인 봉 partial, REST 보충을 바로 한 번 돌리고 주기로 계속(보유 종목 먼저). 복귀하면 계획 재적용 + `market.watch_plan_applied` | F15 |
 | 재연결 폭주(`SUSPENDED`) | 같은 수신자 | 위와 같다(보충은 계속 돈다) | F16 |
+| 장중에 보유가 생겼거나 없어졌다(매수 체결, 외부 보유 입양, 전량 청산) | `position.updated` 깨움. 신호를 잃어도 바퀴마다 원장과 비교한다(4.11절 1단계) | P0을 지금의 보유로 맞춘다: 입양된 종목은 깨어난 바퀴에서 바로 등록되고, 스트림이 끊겨 있으면 다음 순환의 맨 앞에서 REST로 갱신된다 | F15, F40 |
+| 원장의 보유를 읽지 못했다 | `open_positions`의 `StorageError` | 마지막으로 맞춘 P0을 그대로 쓴다. 복귀 재적용·VI 확인·보충은 계속하고 다음 바퀴가 다시 읽는다 | — |
 | 조회 실패(5xx, 점검, 차단기 열림, 기한 초과) | `_rest_call`의 `BrokerError` | `ensure_*`는 `MarketDataStale`, 보충은 그 순환 중단, 백필은 연속 3회에 중단, 재조회는 다음 주기 | F11 |
 | 응답 모양이 스펙과 다르다 | `WireContractError` | 그 호출만 실패. 보충·백필은 그 종목을 건너뛴다(`broker.wire_drift`는 브로커가 낸다) | F12 |
 | 가격이 제한폭 밖 | `_accept_quote` 1번 | 값을 버리고 그 종목을 stale로(다음에 수용되는 값이 푼다) | 6.2절 `Quote` |
@@ -924,7 +945,7 @@ REST 확인: 스윕이 받은 종목을 `_vi_confirm[symbol] = deadline`에 넣�
 
 ### 6.1 W1-05
 
-같은 웨이브의 것 가운데 쓰는 것은 W1-04의 `testkit.virtual.virtual`·`vtime.clock.VirtualClock`과 W1-06의 `testkit.dates`(`D0`, `D_NEXT`, `D_HOLIDAY`, `D_SAT`, `D_LAST`, `D_LATE_OPEN`, `D_NO_CALENDAR`, `kst`)뿐이다 [CR-MD-02]. 포트의 가짜는 파일 안에 둔다: `MemReference`(`calendar_years`, `market_days`, `fee_rows`, `tax_rows`, `instrument`만 가진 클래스), `MemDb`(`write(fn)`이 `fn(object())`를 기다린다), `MemEvents`(`append`가 목록에 담는다). 모델은 생성자로 직접 만든다.
+같은 웨이브의 것 가운데 쓰는 것은 W1-04의 `testkit.virtual.virtual`·`vtime.clock.VirtualClock`과 W1-06의 `testkit.dates`(`D0`, `D_NEXT`, `D_HOLIDAY`, `D_SAT`, `D_LAST`, `D_LATE_OPEN`, `D_NO_CALENDAR`, `kst`)뿐이다. 포트의 가짜는 파일 안에 둔다: `MemReference`(`calendar_years`, `market_days`, `fee_rows`, `tax_rows`, `instrument`만 가진 클래스), `MemDb`(`write(fn)`이 `fn(object())`를 기다린다), `MemEvents`(`append`가 목록에 담는다). 모델은 생성자로 직접 만든다.
 
 | 파일 (조리법) | 테스트 — 단언 |
 |---|---|
@@ -936,7 +957,7 @@ REST 확인: 스윕이 받은 종목을 `_vi_confirm[symbol] = deadline`에 넣�
 
 ### 6.2 W3-04
 
-쓰는 testkit(전부 이전 웨이브): `@virtual`의 `clock`; 픽스처 `make_settings`, `open_db`, `log_records`; 빌더 `an_instrument`, `a_quote`, `a_book`, `a_bar`, `some_bars`, `a_position`; 가짜 `FakeBroker`(`quotes`, `books`, `minute_bars`, `daily_bars`, `instruments`, `calls`, `fail_next`, `delay`, `gate`), `FakeRealtime`(`plans`), `PortSpy`(`PositionRepo.open_positions`, 거부를 돌려주는 `RealtimePort.set_subscriptions`), `RecordingEvents`, `SpyDatabase`(`writes`, `fail_write`); 날짜 `D0`, `D_NEXT`, `D_LATE_OPEN`, `kst`. 빌더가 없는 `WatchlistEntry`, `ViEvent`, `SessionEvent`, `WatchPlan`, `WatchReport`는 생성자로 만든다. V 테스트는 실제 원장(`open_db`) 위에 `SqliteReferenceRepo`·`SqliteMarketDataRepo`와 실제 `MarketCalendar(…, SessionPolicy(SessionParams()))`를 쓴다(시드 캘린더). 수신자는 `service.on_quote(...)`처럼 직접 부른다(`FakeRealtime.emit_*`를 쓰려면 합성체가 필요한데 그것은 조립 루트의 것이다).
+쓰는 testkit(전부 이전 웨이브): `@virtual`의 `clock`; 픽스처 `make_settings`, `open_db`, `log_records`; 빌더 `an_instrument`, `a_quote`, `a_book`, `a_bar`, `some_bars`, `a_position`, `an_event_record`; 가짜 `FakeBroker`(`quotes`, `books`, `minute_bars`, `daily_bars`, `instruments`, `calls`, `fail_next`, `delay`, `gate`), `FakeRealtime`(`plans`), `PortSpy`(`PositionRepo.open_positions` — 장중의 보유 변화는 `script`로 다시 정한다, 거부를 돌려주는 `RealtimePort.set_subscriptions`), `DirectBus`(`publish`, `drain`), `RecordingEvents`, `SpyDatabase`(`writes`, `fail_write`); 날짜 `D0`, `D_NEXT`, `D_LATE_OPEN`, `kst`. 빌더가 없는 `WatchlistEntry`, `ViEvent`, `SessionEvent`, `WatchPlan`, `WatchReport`는 생성자로 만든다. V 테스트는 실제 원장(`open_db`) 위에 `SqliteReferenceRepo`·`SqliteMarketDataRepo`와 실제 `MarketCalendar(…, SessionPolicy(SessionParams()))`를 쓴다(시드 캘린더). 수신자는 `service.on_quote(...)`처럼 직접 부른다(`FakeRealtime.emit_*`를 쓰려면 합성체가 필요한데 그것은 조립 루트의 것이다).
 
 | 파일 (조리법) | 테스트 — 단언 |
 |---|---|
@@ -945,7 +966,7 @@ REST 확인: 스윕이 받은 종목을 `_vi_confirm[symbol] = deadline`에 넣�
 | `test_bars_backfill.py` (V) | `test_daily_stores_complete_only_and_skips_when_fresh` — 둘째 호출은 브로커 0건 · `test_daily_turnover_estimated_when_missing` · `test_minute_once_per_day_and_skipped_before_open_when_fresh` · `test_rejected_symbol_skipped` · `test_three_transport_failures_abort_with_count` · `test_budget_stops_run` — `delay`로 예산 초과 · `test_explicit_deadline_passed` — 모든 호출의 `deadline_at`이 30초 뒤(예산에 묶임) · `test_concurrent_run_returns_zero` · `test_covered_until_tracks_rest_bars` · `test_capture_today_marks_complete_and_returns_unfinished` — 오늘 봉만 `complete=True`로 저장, 오늘 봉이 없는 종목은 끝난 것, 전송 실패 3회 뒤 실패·미시도 종목 반환 · `test_ensure_daily_skips_after_capture` — 다음 날 REST 0건 |
 | `test_universe.py` (P + V) | P: `test_exclusion_reasons_table` · `test_adv_needs_window_of_complete_bars_before_today` · `test_select_ranks_by_adv_then_seed_order` · `test_etf_quota_and_size_cap` · `test_proxies_are_regime_never_trade` · `test_holdings_get_holding_rows_with_reason_note` · `test_with_limits_rules` — 신규 상장·정리매매·`plain_band=False`는 `None`, 어댑터가 준 값은 유지 · `test_build_watch_plan_groups_and_holdings_only` — 다른 날짜 행 무시. V: `test_refresh_writes_instruments_then_watchlist_in_one_tx` — `SpyDatabase.writes` 증가 1(일봉 저장 제외), 외래 키 위반 없음 · `test_master_failure_raises_and_writes_nothing` · `test_daily_failure_excludes_candidate` · `test_base_price_sources` — 장전: 마스터 / 장중: 같은 날 저장분 → 일봉 종가 → 없음 · `test_recheck_detects_halt_and_keeps_limits` · `test_recheck_result_dropped_if_universe_refreshed_meanwhile` |
 | `test_service_cache.py` (V) | `test_quote_and_book_cache_roundtrip` · `test_out_of_band_quote_rejected_marks_stale_then_clears` · `test_band_check_skipped_for_etf_and_stale_master` · `test_older_quote_does_not_replace_newer` · `test_listener_gets_ws_and_rest_quotes_after_cache_update` · `test_listener_exception_swallowed` · `test_ensure_quote_fresh_cache_no_rest` · `test_ensure_quote_rest_once_then_stale_error` — 브로커 호출 정확히 1건, `MarketDataStale` · `test_ensure_quote_single_flight_per_priority` — 같은 우선순위 둘 → 1건, `HIGH`+`NORMAL` → 2건(`gate`) · `test_ensure_quote_passes_priority_and_deadline` · `test_ensure_quote_ws_tick_during_rest_wins` · `test_ensure_quote_past_deadline_no_call` · `test_ensure_book_same_rules` · `test_status_none_for_unknown_symbol_and_live_stale_value` — 스윕 없이도 `status().stale`이 시각을 따라 바뀐다 · `test_feed_health_counts` · `test_sinks_never_raise` |
-| `test_service_watch.py` (V) | `test_refresh_watch_plan_priority_groups` — `FakeRealtime.plans[-1]`의 네 묶음과 `max_symbols` · `test_holdings_only` · `test_cap_drops_from_tail` — P0은 남는다 · `test_same_plan_single_event` · `test_no_event_while_stream_not_live` · `test_reapply_after_live_always_emits` · `test_stale_plan_seq_not_applied` · `test_rejected_holding_gets_rest_topup_while_live` · `test_stream_down_p0_first_then_rotation_within_budget` — 호출 순서(P0 시세 → 회전 시세 → 호가), 종목 수 상한, 다음 순환이 `_cursor` 뒤에서 잇는다 · `test_round_deadline_defers_rest_to_next_round` · `test_round_cadence_not_delayed_by_wakes` — 깨움으로 일찍 돈 바퀴 뒤에도 순환 간격은 10초, 기한을 다 쓴 순환 뒤에는 바로 다음 순환 · `test_topup_only_in_continuous` · `test_round_stops_on_rate_limit` · `test_book_topup_when_book_stream_off` · `test_vi_confirm_sent_high_priority_before_deadline` · `test_eod_capture_once_after_close_within_window` — 폐장 + 60초 뒤 한 번, 창 밖·휴장일·캘린더 없음에는 0건 · `test_start_idempotent_primes_cache_and_registers_holdings_first` · `test_start_failure_can_be_retried` |
+| `test_service_watch.py` (V) | `test_refresh_watch_plan_priority_groups` — `FakeRealtime.plans[-1]`의 네 묶음과 `max_symbols` · `test_holdings_only` · `test_cap_drops_from_tail` — P0은 남는다 · `test_same_plan_single_event` · `test_no_event_while_stream_not_live` · `test_reapply_after_live_always_emits` · `test_stale_plan_seq_not_applied` · `test_rejected_holding_gets_rest_topup_while_live` · `test_adopted_holding_registered_within_one_turn` — `LIVE`에서 유니버스 밖 종목이 원장에 생기고 `position.updated`가 전달되면 `fallback_once` 한 번에 `plans[-1].p0_holdings`에 든다. P1~P3은 전과 같고, `feed_health().watched`가 1 늘고, 이어진 WS 틱이 시세와 1분봉이 된다 · `test_position_event_wakes_fallback_loop` — `run_fallback`이 주기를 기다리지 않고 돈다. `position.plan_updated`와 수량만 바뀐 체결에는 새 계획 0건 · `test_holding_change_found_without_event` — 신호 없이도 다음 주기에 맞춘다 · `test_holding_change_keeps_other_groups` — `holdings_only` 계획에 후보가 되살아나지 않는다 · `test_closed_holding_leaves_p0` — 오늘의 행이 있으면 P2·P3에 남고 없으면 계획에서 빠진다 · `test_bought_candidate_topped_up_first_while_stream_down` — P2이던 종목이 다음 순환의 첫 호출이다 · `test_position_read_error_keeps_plan_and_continues` — `StorageError`에도 복귀 재적용과 보충이 돈다 · `test_second_subscribe_rejected` — `ContractError` · `test_stream_down_p0_first_then_rotation_within_budget` — 호출 순서(P0 시세 → 회전 시세 → 호가), 종목 수 상한, 다음 순환이 `_cursor` 뒤에서 잇는다 · `test_round_deadline_defers_rest_to_next_round` · `test_round_cadence_not_delayed_by_wakes` — 깨움으로 일찍 돈 바퀴 뒤에도 순환 간격은 10초, 기한을 다 쓴 순환 뒤에는 바로 다음 순환 · `test_topup_only_in_continuous` · `test_round_stops_on_rate_limit` · `test_book_topup_when_book_stream_off` · `test_vi_confirm_sent_high_priority_before_deadline` · `test_eod_capture_once_after_close_within_window` — 폐장 + 60초 뒤 한 번, 창 밖·휴장일·캘린더 없음에는 0건 · `test_start_idempotent_primes_cache_and_registers_holdings_first` · `test_start_failure_can_be_retried` |
 | `test_service_flush.py` (V) | `test_flush_one_tx_for_quotes_bars_events` · `test_rev_monotonic_and_resumes_after_restart` · `test_flush_failure_keeps_batch_and_retries` — `fail_write` 뒤 다음 주기에 같은 시세가 나간다 · `test_dirty_kept_when_newer_tick_arrives_during_write` · `test_session_changed_on_phase_boundary` — 09:00 정각을 지나며 1건 · `test_symbol_status_event_only_for_vi_or_halt` — 낡음 변화는 0건, payload의 `stale`은 그 순간 값 · `test_stream_loss_reflected_in_status_immediately` · `test_partial_bar_does_not_overwrite_rest_bar` · `test_day_rollover_resets` · `test_event_and_quote_order_sorted` · `test_run_loops_survive_storage_and_broker_errors` — 세 루프가 `StorageError`·`BrokerError` 뒤에도 계속 돈다, `ERROR` 로그 0건 |
 
 ---
@@ -960,21 +981,25 @@ REST 확인: 스윕이 받은 종목을 `_vi_confirm[symbol] = deadline`에 넣�
 | 규모(프로덕션 줄 수) | 약 980: `ticks` 170, `sessions` 150, `calendar` 170, `costs` 230, `reference` 260 | 약 1,120: `service` 440, `status` 220, `bars` 260, `universe` 200 |
 | 900줄을 넘을 때의 분할 | `storage/repos/reference.py`를 따로 맡긴다(부록 A의 분할 지점. `market/` 네 파일과 결합이 포트뿐이다) | `bars.py`와 `universe.py`를 따로 맡긴다(부록 A). 4.1절의 시그니처가 경계다 |
 | 이전 웨이브에서 받는 것 | `core`, W0-03(스키마·시드), W0-06(골격) | `core`, W0-03(스키마·시드), W1-01(원장), W1-04·W1-06·W1-10(testkit), W1-05(`market.ticks`, 테스트용 `MarketCalendar`·`SqliteReferenceRepo`), W2-13(테스트용 `SqliteMarketDataRepo`) |
-| **같은 웨이브**에서 필요한 것(정확한 이름) | W1-01: `storage.db.RepoBase`, `storage.sqlreg.register`와 `storage.md` 5.4·5.6절의 도우미(`reference.py`와 그 테스트의 `Database`) · W1-04: `testkit.virtual.virtual`, `vtime.clock.VirtualClock`, `vtime.tracked_sqlite.tracked_connect` · W1-06: `testkit.dates`의 이름들. `market/` 네 파일의 **프로덕션 코드**는 같은 웨이브에 기대지 않는다 [CR-MD-02] | 없음. `BrokerPort`·`RealtimePort`(W3-01이 조립)와 조립 루트(W4-01)는 포트와 4.2절의 시그니처로만 만난다 |
-| 수용 검사(브로커·LLM·Telegram 없이) | ① `scripts/check.sh market` ② `pytest tests/unit/storage/test_repo_reference.py` + 그 파일의 ruff·mypy(`scripts/check.sh storage`가 포함) ③ 3.1절 골든 표·전수 검사, 3.2절 골든 시각표(정상일·10:00 개장일) ④ 2026 `final`·2027 `projected` 캘린더에서 `coverage_days_left(2026-12-22) == 9`, `D_NO_CALENDAR`의 모든 조회가 `CalendarMissing` ⑤ 2027-01-04의 `mock` 세율이 `EXPIRED`이고 경고 1건, 행이 없는 종목군은 `None` | ① `scripts/check.sh marketdata` ② `ensure_quote`: 신선한 캐시면 브로커 0건, 아니면 정확히 1건, 실패는 `MarketDataStale` ③ 감시 계획: 상한을 넘으면 P3·P2의 뒤부터 탈락, P0 유지, `LIVE` 복귀 뒤 이벤트 1건 ④ VI: 공개된 `vi_hold_until` 전에 풀리지 않고 180초에 반드시 풀린다 ⑤ 1분봉: 골든 틱 열 → 봉, 단절 구간은 `complete=False` ⑥ 스트림 단절 시 보유 종목이 매 순환 REST로 갱신된다 ⑦ 유니버스: 마스터 실패 시 원장 무변경, 대용 종목은 `REGIME` ⑧ 폐장 뒤 그날 일봉이 `complete=True`로 저장된다 ⑨ 테스트 전체에서 `ERROR` 로그 0건 |
+| **같은 웨이브**에서 필요한 것(정확한 이름) | W1-01: `storage.db.RepoBase`, `storage.sqlreg.register`와 `storage.md` 5.4·5.6절의 도우미(`reference.py`와 그 테스트의 `Database`) · W1-04: `testkit.virtual.virtual`, `vtime.clock.VirtualClock`, `vtime.tracked_sqlite.tracked_connect` · W1-06: `testkit.dates`의 이름들. `market/` 네 파일의 **프로덕션 코드**는 같은 웨이브에 기대지 않는다. 수용 순서는 아키텍처 부록 A 웨이브 1 | 없음. `BrokerPort`·`RealtimePort`(W3-01이 조립)와 조립 루트(W4-01)는 포트와 4.2절의 시그니처로만 만난다 |
+| 수용 검사(브로커·LLM·Telegram 없이) | ① `scripts/check.sh market` ② `scripts/check.sh --own src/kiwoom_agent/storage/repos/reference.py tests/unit/storage/test_repo_reference.py`(`testing.md` 3.5절. `storage` 영역은 W1-01·W1-02와 나눠 가지므로 `scripts/check.sh storage`는 웨이브 끝의 합동 관문이다) ③ 3.1절 골든 표·전수 검사, 3.2절 골든 시각표(정상일·10:00 개장일) ④ 2026 `final`·2027 `projected` 캘린더에서 `coverage_days_left(2026-12-22) == 9`, `D_NO_CALENDAR`의 모든 조회가 `CalendarMissing` ⑤ 2027-01-04의 `mock` 세율이 `EXPIRED`이고 경고 1건, 행이 없는 종목군은 `None` | ① `scripts/check.sh marketdata` ② `ensure_quote`: 신선한 캐시면 브로커 0건, 아니면 정확히 1건, 실패는 `MarketDataStale` ③ 감시 계획: 상한을 넘으면 P3·P2의 뒤부터 탈락, P0 유지, `LIVE` 복귀 뒤 이벤트 1건, 장중에 생긴 보유(입양 포함)는 `fallback_once` 한 번에 P0으로 등록 ④ VI: 공개된 `vi_hold_until` 전에 풀리지 않고 180초에 반드시 풀린다 ⑤ 1분봉: 골든 틱 열 → 봉, 단절 구간은 `complete=False` ⑥ 스트림 단절 시 보유 종목이 매 순환 REST로 갱신된다 ⑦ 유니버스: 마스터 실패 시 원장 무변경, 대용 종목은 `REGIME` ⑧ 폐장 뒤 그날 일봉이 `complete=True`로 저장된다 ⑨ 테스트 전체에서 `ERROR` 로그 0건 |
 
 ---
 
-## 8. 계약 변경 요청
+## 8. 계약 변경 요청과 남은 한계
 
-차단 요청은 없다. **결정(계약 스튜어드, `CONTRACT_VERSION` 1.1.0)**: 넷 다 수락됐다. CR-MD-01은 아키텍처 12.2절(루프 `marketdata.flush`·`marketdata.fallback`·`marketdata.recheck`), CR-MD-02는 `storage.md`의 CR-STO-03과 합쳐 부록 A 웨이브 1의 수용 순서 주석, CR-MD-03은 core 설정 `marketdata_status_recheck_interval_s`(`MARKETDATA_STATUS_RECHECK_INTERVAL_S`, 기본 300, `ge=0`, 0이면 끔 — 2.2절 표. 모듈 상수가 아니다)와 아키텍처 6.9절, CR-MD-04는 아키텍처 6.7절에 반영됐다. 아래 표는 기록이다.
+**열린 요청은 없다.** CR-MD-01~CR-MD-04는 계약 1.1.0과 아키텍처 6.7·6.9·12.2절·부록 A에 들어갔고 본문은 그 결과를 적는다. 이 문서는 계약 1.2.0(`about.CONTRACT_VERSION`)과 맞는다.
 
-| id | 대상 | 변경 | 이유 | 심각도 |
-|---|---|---|---|---|
-| CR-MD-01 | 아키텍처 12.2절(서비스가 소유하는 루프 표) | "시세 저장" 행에 태스크 이름 `marketdata.flush`를 적고, 두 행을 더한다: "REST 보충·VI 확인·계획 재적용·폐장 뒤 일봉 확정 \| `marketdata/service.py` \| 10초 + 깨움"(`marketdata.fallback`), "종목 기준 정보 재조회 \| `marketdata/service.py` \| 300초"(`marketdata.recheck`) | 8.4절("REST 보충 시작")과 F15·F21, 시나리오 S14(장중 거래정지), 결과 라벨의 그날 일봉이 요구하는 일인데 표에 루프가 없다. 내림 루프는 1초 주기라 REST 대기를 넣을 수 없다. `ops.md`의 `test_loop_specs_cover_12_2`가 이 표를 읽는다 | nice_to_have |
-| CR-MD-02 | 아키텍처 부록 A 웨이브 1(`storage.md`의 CR-STO-03과 같은 자리) | "W1-05는 W1-01·W1-04·W1-06이 병합된 뒤 수용한다"를 더한다 | `reference.py`는 실제 SQLite로만 검증되고(CR-STO-03), `market/calendar.py`·`costs.py`의 비동기 테스트는 `@virtual`(W1-04)과 `testkit.dates`(W1-06)를 쓴다. 조리법이 넷뿐이라 다른 길이 없다 | nice_to_have |
-| CR-MD-03 | `core/settings.py` `TraderSettings`, 아키텍처 6.9절 | `marketdata_status_recheck_interval_s: int = 300`(`ge=0`, 0 = 끔. 환경 변수 `MARKETDATA_STATUS_RECHECK_INTERVAL_S`, 뜻: "장중 종목 기준 정보 재조회 주기(거래정지 감지)") | 실서버에서 전체 마스터 재조회의 비용이 미확인이라 운영자가 조절할 수 있어야 한다. 그때까지는 `marketdata/universe.py`의 상수 `STATUS_RECHECK_INTERVAL_S`(코드에 `# CONFIG-REQUEST(MARKETDATA_STATUS_RECHECK_INTERVAL_S, int, 300, 장중 종목 기준 정보 재조회 주기)`를 단다) | nice_to_have |
-| CR-MD-04 | 아키텍처 6.7절(이벤트 카탈로그의 서술 열) | ① `system.config_warning`의 생산자에 `CostService`를 더한다(6.4절과 `CostPort` 독스트링은 이미 그렇게 적는다) ② `market.symbol_status`: "`vi_hold_until`·`halted`가 바뀔 때 낸다. `stale`은 내는 순간의 값이다" ③ `broker.stream_state`의 구독자에서 `MarketDataService`를 뺀다(`RealtimeSinks.on_state_change`로 받는다) | 표와 구현의 서술을 맞춘다. payload·타입은 바뀌지 않는다 | nice_to_have |
+이 설계가 받아들인 한계:
+
+| 한계 | 영향 | 그래도 안전한 이유 |
+|---|---|---|
+| 장중에 유니버스 밖에서 입양한 보유에는 등록하기 전의 분봉과 과거 일봉이 없다. 일봉은 다음 거래일의 `refresh_universe`가 채운다 | 그날 그 종목의 봉 기반 피처가 `None`이다 | 보호 청산은 시세만 쓴다. 그 종목의 신규 진입은 대사가 막는다(F40) |
+| 그런 종목을 전량 청산하면 감시에서 빠진다(4.10절) | 청산 뒤의 분봉이 없어 `MIN_15`·`MIN_60` 라벨을 붙이지 못할 수 있다 | 기록용 라벨이다. 그 라벨만 빠진다(`notify_reporting.md`) |
+| 장중에 처음 뜬 날에는 그 시각 이전의 분봉이 없다(4.13절) | 그날 분봉 피처가 짧다 | 일봉은 `refresh_universe`가 채운다 |
+| 재시작하면 VI 보류, 개장 근거, 형성 중인 봉이 사라진다(5.2절) | 보류가 일찍 풀린 것으로 보인다 | 주문은 시세 나이 한도와 게이트를 통과해야 한다. 개장 근거는 다음 틱에 다시 생긴다 |
+| 장중 거래정지를 최대 `MARKETDATA_STATUS_RECHECK_INTERVAL_S` + 조회 시간만큼 늦게 안다(4.8절) | 그 사이 정지된 종목에 주문을 낼 수 있다 | 틱이 끊겨 시세 나이 한도에 걸리고, 브로커가 거부한다 |
+| 아키텍처 6.7절 표의 `position.updated` 행은 내부 구독자로 stops만 적는다 | 없다(서술의 차이) | 시세 서비스의 구독은 4.2절과 `ops.md` 8.2절이 원본이다 |
 
 ---
 
@@ -985,22 +1010,22 @@ REST 확인: 스윕이 받은 종목을 `_vi_confirm[symbol] = deadline`에 넣�
 | id | 상대 (문서 · 패키지) | 가정 |
 |---|---|---|
 | A-BRK-1 | `broker.md` 7.4·7.6절 · W2-04 | `RealtimeSinks`의 콜백은 이벤트 루프 안에서 동기로 불린다(시세·호가·VI·세션은 분배 태스크, `on_state_change`는 세션 태스크). 한 종목의 시세는 받은 순서로 오고, 넘치면 종목별 최신 값만 올 수 있다. `on_state_change(previous, current, reason)`는 모든 전이마다 불린다. 모든 `received_at`은 받은 순간의 `clock.now()`(업무 시계)다 |
-| A-BRK-2 | `broker.md` 7.5절 · W2-04 | `RealtimePort.set_subscriptions(plan) -> WatchReport`는 예외를 내지 않는다. `LIVE`가 아니면 `registered=()`로 즉시 돌아오고 다음 등록 때 적용된다. `LIVE`에서 같은 계획을 다시 넣으면 프레임 없이 **이번 연결의 실제 결과**(등록·탈락·거부)를 돌려준다. 상한은 `min(plan.max_symbols, wire.ws_max_symbols)`, 보유 묶음이 먼저 등록된다 |
+| A-BRK-2 | `broker.md` 7.5절 · W2-04 | `RealtimePort.set_subscriptions(plan) -> WatchReport`는 예외를 내지 않는다. `LIVE`가 아니면 `registered=()`로 즉시 돌아오고 다음 등록 때 적용된다. `LIVE`에서 같은 계획을 다시 넣으면 프레임 없이 **이번 연결의 실제 결과**(등록·탈락·거부)를 돌려준다. 상한은 `min(plan.max_symbols, wire.ws_max_symbols)`, 보유 묶음이 먼저 등록된다. 묶음이 바뀐 종목은 해제한 뒤 다시 등록하고, 성공하면 `registered`에 계속 있다 |
 | A-BRK-3 | `broker.md` 6.3·7.2·8.3절 · W2-03, W2-04, W3-01 (A-M1, A-M2, A-M3) | `Instrument`: 제한폭 `None`, `as_of = trade_date_of(clock.now())`, `tradable = TRADING_HALT not in flags`, **장중에 다시 부르면 그 시점의 정지 표시가 반영된다**. `ViEvent.state`는 `UNKNOWN`, `SessionEvent.phase`는 참고 값. 분봉 `start_at`은 표지를 시작으로 본 값, 일봉의 오늘 봉은 `complete=False`, 일봉 `turnover_krw`는 있으면 채운다. WS `Quote`의 `prev_close`·`turnover_krw`는 `None`, `volume`은 당일 누적, `change_pct`는 부호 유지. 어댑터는 장외 틱을 거르지 않는다 |
 | A-BRK-4 | `broker.md` 8.1·8.7절 · W3-01 | `get_quote`·`get_book`은 `priority`와 `deadline_at`을 지키고 실패를 `BrokerError` 계열로 낸다(재시도는 `CallRunner`). 조립 결과 `BrokerParts`가 `broker`, `realtime`, `wire.ws_max_symbols`, `wire.ws_use_book_stream`을 내놓는다 |
 | A-STO-1 | `storage.md` 7.1·7.4·7.7절 · W1-05, W2-13 (M-1) | `SqliteReferenceRepo(db)`, `SqliteMarketDataRepo(db)`, `SqlitePositionRepo(db)`가 포트대로 동작한다. `replace_watchlist`는 종목이 `instruments`에 있어야 한다. `quotes_since(0).rev`는 표의 최대 개정 번호(빈 표면 0). `upsert_quotes`는 `at`이 더 이른 값으로 덮지 않고, `upsert_bars`는 `(symbol, interval, start_at)`로 덮어쓴다 |
 | A-STO-2 | `storage.md` 4.5절 · W0-03 (M-2) | 시드: 캘린더 2026 `final`·2027 `projected`(연도의 모든 날짜에 행), 수수료 9행(`side = null`, 10원 절사), 매도세 18행(`mock`·`prod`는 2026-12-31까지), `storage.migrate.read_universe_seed() -> tuple[str, ...]`(대용 종목 둘 포함, 배수형 상품 없음) |
-| A-STO-3 | `storage.md` 5.4·5.6·10.2절 · W1-01 (CR-STO-03) | `reference.py`와 그 테스트가 쓰는 `storage.db`(`Database`, `RepoBase`, `LedgerTx`)와 `storage.sqlreg.register`가 W1-05의 수용 전에 병합돼 있다 [CR-MD-02] |
-| A-OPS-1 | `ops.md` 8.1·8.2절 · W4-01 (A-MKT-1, A-ALL-2) | 조립: `SessionPolicy(SessionParams.from_settings(settings))` → `MarketCalendar(reference, policy)` → `CostService(reference, env=settings.kiwoom_env, slippage_est_bps=settings.risk_slippage_est_bps, db=db, events=events, clock=clock)` → `MarketDataService(settings=…, clock=…, db=…, events=…, broker=parts.broker, realtime=parts.realtime, calendar=…, reference=…, market_repo=…, positions=…, seed_symbols=read_universe_seed(), watch_cap=parts.wire.ws_max_symbols, book_stream=parts.wire.ws_use_book_stream)`. `RealtimeSinks` 합성체가 `on_quote`·`on_book`·`on_session_code`·`on_vi`·`on_state_change`를 시세 서비스의 같은 이름 메서드로 넘긴다. `LoopSpec("marketdata.flush", market_data.run_flush, stage=11)`, `LoopSpec("marketdata.fallback", market_data.run_fallback, stage=11)`, `LoopSpec("marketdata.recheck", market_data.run_recheck, stage=11)`. `AppOps.start_marketdata = market_data.start` |
+| A-STO-3 | `storage.md` 5.4·5.6·10.2절 · W1-01 | `reference.py`와 그 테스트가 쓰는 `storage.db`(`Database`, `RepoBase`, `LedgerTx`)와 `storage.sqlreg.register`가 W1-05의 수용 전에 병합돼 있다(아키텍처 부록 A 웨이브 1의 수용 순서) |
+| A-OPS-1 | `ops.md` 8.1·8.2절 · W4-01 (A-MKT-1, A-ALL-2) | 조립: `SessionPolicy(SessionParams.from_settings(settings))` → `MarketCalendar(reference, policy)` → `CostService(reference, env=settings.kiwoom_env, slippage_est_bps=settings.risk_slippage_est_bps, db=db, events=events, clock=clock)` → `MarketDataService(settings=…, clock=…, db=…, events=…, broker=parts.broker, realtime=parts.realtime, calendar=…, reference=…, market_repo=…, positions=…, seed_symbols=read_universe_seed(), watch_cap=parts.wire.ws_max_symbols, book_stream=parts.wire.ws_use_book_stream)`. `RealtimeSinks` 합성체가 `on_quote`·`on_book`·`on_session_code`·`on_vi`·`on_state_change`를 시세 서비스의 같은 이름 메서드로 넘긴다. `LoopSpec("marketdata.flush", market_data.run_flush, stage=11)`, `LoopSpec("marketdata.fallback", market_data.run_fallback, stage=11)`, `LoopSpec("marketdata.recheck", market_data.run_recheck, stage=11)`. `AppOps.subscribe_bus`(시작 6단계)가 `market_data.subscribe(bus)`(구독 이름 `marketdata`)를 정확히 한 번 부른다. `AppOps.start_marketdata = market_data.start` |
 | A-OPS-2 | `ops.md` 5.1·7.2·9.2절 · W3-18, W3-08, W4-02 | `calendar.reload()`를 시작 4단계·`plan_day`·`calendar.set_day` 뒤에, `costs.reload()`를 보정 뒤에 부른다. `pre_market`은 `refresh_universe(d)` → `backfill_bars()`(장중이면 생략) → `refresh_watch_plan()` 순서이고 단계의 예외를 격리한다(제한 시간 600초). `market_open_check`와 가드 G7이 `open_evidence(d)`를 읽고 kv·이벤트를 쓴다. `close`가 `refresh_watch_plan(holdings_only=True)`를 부른다. 캘린더·요율의 만료 경고는 `collect_config_warnings`가 낸다. 11단계에서 루프가 `start()`보다 먼저 뜬다 |
-| A-API-1 | `api.md` · W4-01(`app/api_main.py`), W3-20 (A-MD-01, A-MD-02) | api 프로세스는 `MarketCalendar(SqliteReferenceRepo(api_db), SessionPolicy(SessionParams.from_values(effective.values)))`를 만들고 자기 주기로 `reload()`한다. 시세의 stale 표시는 api가 `Quote.received_at`으로 따로 계산한다 |
-| A-EXE-1 | `execution.md` · W3-09 (M-1, M-2, M-3) | 주문 게이트는 `calendar.phase`·`session`과 `status(symbol)`의 `halted`·`vi_hold_until`을 읽고 `ensure_quote(…, priority=HIGH, deadline_at=…)`의 `MarketDataStale`을 스스로 처리한다. `CostPort`는 쓰기 트랜잭션 밖에서 부른다 |
+| A-API-1 | `api.md` · W4-01(`app/api_main.py`), W3-20 (A-MD-01, A-MD-02) | api 프로세스는 `ApiCalendar`(`ops.md` 8.3절. 안에서 `SessionParams.from_values`로 만든 `MarketCalendar`를 쓴다)를 만들고, 허브가 그 `reload()`를 부른다(`api.md` 8.2·8.3절). 시세의 stale 표시는 api가 `Quote.received_at`으로 따로 계산한다 |
+| A-EXE-1 | `execution.md` · W3-05, W3-09, W3-10 (M-1, M-2, M-3) | 주문 게이트는 `calendar.phase`·`session`과 `status(symbol)`의 `halted`·`vi_hold_until`을 읽고 `ensure_quote(…, priority=HIGH, deadline_at=…)`의 `MarketDataStale`을 스스로 처리한다. `propose`는 매수 초안의 종목마다 게이트 전에 `ensure_quote`·`ensure_book`을 `HIGH`로 한 번씩 부른다(아키텍처 7.4절 8단계). `CostPort`는 쓰기 트랜잭션 밖에서 부른다. 보유 수량을 바꾸는 쓰기(`FillIngestor`, `Reconciler`)는 같은 트랜잭션에서 `position.updated`를 낸다 — 빠져도 4.11절 1단계가 다음 바퀴에 맞춘다 |
 | A-AGT-1 | `agent.md` · W2-19, W3-14 (A-MD-1, A-MD-2, A-MD-3) | 컨텍스트는 `quote`·`book`·`status`·`bars`만 읽는다(REST 0건). 후보는 오늘 날짜·`role == TRADE`인 행이다. 분봉 열에 빈 분과 `complete=False` 봉이 있을 수 있고 틱으로 만든 봉의 `turnover_krw`는 `None`이며, 일봉의 `turnover_krw`는 추정값일 수 있다(4.13절). `bars(…, DAY_1, n)`에는 오늘 봉이 없다(폐장 뒤 제외). 유니버스 최소 크기는 게이트 G6이 본다 |
 | A-RSK-1 | `risk.md` · W2-18, W3-06 (A-MD-1, A-MD-2, A-MD-3) | `risk/pricing.py`의 `tick_fns`가 3.1절의 `tick_size`·`round_to_tick`(또는 `floor_tick`·`ceil_tick`)을 감싼다. B10은 `Instrument`의 `tradable`·`flags`·`as_of`와 오늘 날짜의 `TRADE` 행을 읽고, 제한폭은 `as_of`가 오늘일 때만 믿는다. B11·P4·S05는 `status(symbol)`을, B15는 `WatchlistEntry.adv_krw`를 쓴다. 비용이 `None`이면 진입을 거절한다 |
 | A-RSK-2 | `risk.md` 10절 · W3-12 (A-MD-4) | `stops/service.py`는 틱 수신기에서 I/O 없이 dirty 표시만 한다. 수신기에는 WS와 REST 시세가 모두 온다. VI로 미룬 청산은 `status().vi_hold_until`까지 기다린 뒤 **다시 읽어** 판단한다(보류가 늘어 있을 수 있다). `market.symbol_status`·`market.session_changed`는 깨움 신호로만 쓴다. 무틱 대응(F20)은 stops가 `ensure_quote`로 한다 |
 | A-SIM-1 | `simulator.md` 5.1·5.2·6.3·6.5·16.2절 · W2-05, W3-02, W3-03 (A-07, A-08) | 시뮬레이터의 종목은 유니버스 시드의 코드로 만들고(대용 종목 포함), 종목마다 거래일 이전의 완결 일봉이 20개 이상(기본 120개)이고 번들 시나리오의 시드 종목 10개가 전부 4.14절의 필터를 통과한다(= `AGENT_UNIVERSE_MIN_SIZE`). 개장 체결에서 가격이 기준가와 다른 감시 종목이 있다(역할 종목·대용 종목의 갭). **거래정지는 종목 기준 정보의 정지 표시로**(정지 창 동안, 재조회에 반영), VI는 VI 프레임으로 나타난다. 누적 거래량은 단조 증가한다. 폐장 뒤 일봉 조회가 그날의 봉을 준다. 제한폭은 시뮬레이터 자체 식이며 하한가가 3.1절의 값보다 최대 4틱 낮을 수 있다(`LIMIT_SLACK_TICKS`가 흡수) |
-| A-NTF-1 | `notify_reporting.md` · W3-16, W3-18 (M-1, M-2) | 수수료 보정은 `ReferenceRepo.add_fee_row`로 방향별 `CALIBRATED` 행(`effective_from` = 측정일)을 더하고 `eod_report`가 `costs.reload()`를 부른다 → 3.4절의 선택 규칙이 그날부터 그 행을 고른다. 결과 라벨은 원장의 분봉·일봉을 읽으며 빈 분과 `complete=False` 봉을 견디고, 그날 일봉이 늦으면 다음 기회에 다시 붙인다 |
-| A-TST-1 | `testing.md` 2.2·2.4·4.1·5·6.1절 · W1-04, W1-06, W1-10 | 6절에 적은 이름이 그 시그니처로 있다: `testkit.virtual.virtual`, `vtime.clock.VirtualClock`, `vtime.tracked_sqlite.tracked_connect`, `testkit.dates`(`D0`, `D_NEXT`, `D_HOLIDAY`, `D_SAT`, `D_LAST`, `D_LATE_OPEN`, `D_NO_CALENDAR`, `kst`), 픽스처 `make_settings`·`open_db`·`log_records`, 빌더 `an_instrument`·`a_quote`·`a_book`·`a_bar`·`some_bars`·`a_position`, 가짜 `FakeBroker`·`FakeRealtime`·`PortSpy`·`RecordingEvents`·`SpyDatabase` |
+| A-NTF-1 | `notify_reporting.md` · W3-16, W3-18 (M-1, M-2) | 수수료 보정은 `ReferenceRepo.add_fee_row`로 방향별 `CALIBRATED` 행(`effective_from` = 측정일)을 더하고 `eod_report`가 `costs.reload()`를 부른다 → 3.4절의 선택 규칙이 그날부터 그 행을 고른다(같은 날 시작한 행끼리의 우선순위는 3.4절의 표가 원본이다). 결과 라벨은 원장의 분봉·일봉을 읽으며 빈 분과 `complete=False` 봉을 견디고, 그날 일봉이 늦으면 다음 기회에 다시 붙인다 |
+| A-TST-1 | `testing.md` 2.2·2.4·4.1·5·6.1절 · W1-04, W1-06, W1-10 | 6절에 적은 이름이 그 시그니처로 있다: `testkit.virtual.virtual`, `vtime.clock.VirtualClock`, `vtime.tracked_sqlite.tracked_connect`, `testkit.dates`(`D0`, `D_NEXT`, `D_HOLIDAY`, `D_SAT`, `D_LAST`, `D_LATE_OPEN`, `D_NO_CALENDAR`, `kst`), 픽스처 `make_settings`·`open_db`·`log_records`, 빌더 `an_instrument`·`a_quote`·`a_book`·`a_bar`·`some_bars`·`a_position`·`an_event_record`, 가짜 `FakeBroker`·`FakeRealtime`·`PortSpy`·`DirectBus`·`RecordingEvents`·`SpyDatabase` |
 | A-TST-2 | `testing.md` 9.3절 · W5-02~W5-04 | 시나리오의 기대와 이 문서의 대응: S01(결정성 — 2.4절 2번, `pre_market` 성공 — 4.13·4.14절이 브로커 오류를 삼킨다), S03(복귀 뒤 `market.watch_plan_applied` — 4.10절, 단절 중 조회 — 4.11절), S14(VI·정지 — 4.7·4.8절), S16(10:00 개장·캘린더 없음 — 3.2·3.3절), S20(보정 행 — 3.4절) |
 
 ---

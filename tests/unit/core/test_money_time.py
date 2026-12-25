@@ -230,6 +230,21 @@ def test_to_utc_requires_aware_datetimes() -> None:
     assert timeutil.to_kst(converted).hour == 9
 
 
+@pytest.mark.parametrize(
+    "edge",
+    [
+        datetime.min.replace(tzinfo=KST),
+        datetime.max.replace(tzinfo=timezone(timedelta(hours=-5))),
+    ],
+)
+def test_instants_outside_the_utc_range_are_ordinary_validation_errors(edge: datetime) -> None:
+    """끝값의 OverflowError가 그대로 새면 외부 입력 하나가 검증 오류가 아니라 500이 된다."""
+    with pytest.raises(ValueError, match="UTC로 옮길 수 없는"):
+        timeutil.to_utc(edge)
+    with pytest.raises(ValidationError):
+        _Stamp(at=edge)
+
+
 def test_model_instants_are_normalised_to_utc() -> None:
     stamp = _Stamp(at=datetime(2026, 12, 23, 9, 0, tzinfo=KST))
     assert stamp.at.utcoffset() == timedelta(0)

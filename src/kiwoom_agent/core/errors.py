@@ -25,6 +25,9 @@ CONSTRAINT_LIVE_ORDER_PER_SYMBOL: Final = "ux_orders_one_live_per_symbol"
 CONSTRAINT_ORDER_CLIENT_KEY: Final = "ux_orders_client_key"
 CONSTRAINT_ORDER_BROKER_NO: Final = "ux_orders_broker_no"
 
+# `BrokerNotSent.cause_kind`: `BrokerPort.place_order(may_send=…)`의 전송 직전 확인이 거짓이었다.
+NOT_SENT_GATE_CLOSED: Final = "gate_closed"
+
 
 class AgentError(Exception):
     """프로젝트 공통 기반 예외."""
@@ -140,7 +143,12 @@ class BrokerError(AgentError):
 
 
 class BrokerNotSent(BrokerError):
-    """서버에 닿지 않았음이 증명된 실패: 연결 실패, 풀 대기 초과, limiter 거절, 로컬 검증 실패."""
+    """서버에 닿지 않았음이 증명된 실패: 연결 실패, 풀 대기 초과, limiter 거절, 로컬 검증 실패.
+
+    `cause_kind` 가운데 두 값은 계약이다. `limiter_timeout`(차례가 오기 전에 기한이 지났다)과
+    `gate_closed`(`NOT_SENT_GATE_CLOSED`, 전송 직전 확인이 거짓이었다)면 실행 서비스는 다시 보내지
+    않고 닫는다. 나머지 값은 진단용이고 뜻에 기대지 않는다.
+    """
 
     code = "broker_not_sent"
     default_message_ko = "요청을 보내지 못했습니다(서버에 닿지 않음)."
@@ -395,7 +403,8 @@ def classify_order_failure(error: BrokerError) -> OrderFailureKind:
     """주문·취소 전송이 실패했을 때 다음 행동을 정하는 유일한 해석(7.1절 8단계).
 
     - REJECTED: 업무 거부. 주문은 없다.
-    - NOT_SENT: 서버에 닿지 않았음이 증명됐다. 재전송 횟수가 남았으면 1회 다시 보낸다.
+    - NOT_SENT: 서버에 닿지 않았음이 증명됐다. 재전송 횟수가 남았으면 1회 다시 보낸다(사유가
+      `limiter_timeout`·`gate_closed`면 다시 보내지 않는다 — `BrokerNotSent` 설명).
     - REAUTH: 미접수가 증명된 토큰 만료. 토큰을 재발급한 뒤 1회 다시 보낸다.
     - UNKNOWN: 그 밖의 전부(애매, 유량 거부, 점검, 해석 불가, 증명 없는 만료). **다시 보내지
       않는다.** 모르는 종류의 브로커 오류가 새로 생겨도 여기로 떨어진다(닫힌 실패).
