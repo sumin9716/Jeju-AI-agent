@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "kind": "fee_tax",
+  "fees": [
+    {"env": "sim", "instrument_class": "STOCK", "side": null, "rate": "0.0035", "rounding": "floor", "round_unit": 10, "min_fee_krw": 0, "effective_from": "2026-01-01", "effective_to": null, "source": "seed", "confidence": "verified"},
+    {"env": "sim", "instrument_class": "ETF", "side": null, "rate": "0.0035", "rounding": "floor", "round_unit": 10, "min_fee_krw": 0, "effective_from": "2026-01-01", "effective_to": null, "source": "seed", "confidence": "verified"},
+    {"env": "sim", "instrument_class": "ETN", "side": null, "rate": "0.0035", "rounding": "floor", "round_unit": 10, "min_fee_krw": 0, "effective_from": "2026-01-01", "effective_to": null, "source": "seed", "confidence": "verified"},
+    {"env": "mock", "instrument_class": "STOCK", "side": null, "rate": "0.0035", "rounding": "floor", "round_unit": 10, "min_fee_krw": 0, "effective_from": "2026-01-01", "effective_to": null, "source": "seed", "confidence": "recall"},
+    {"env": "mock", "instrument_class": "ETF", "side": null, "rate": "0.0035", "rounding": "floor", "round_unit": 10, "min_fee_krw": 0, "effective_from": "2026-01-01", "effective_to": null, "source": "seed", "confidence": "recall"},
+    {"env": "mock", "instrument_class": "ETN", "side": null, "rate": "0.0035", "rounding": "floor", "round_unit": 10, "min_fee_krw": 0, "effective_from": "2026-01-01", "effective_to": null, "source": "seed", "confidence": "recall"},
+    {"env": "prod", "instrument_class": "STOCK", "side": null, "rate": "0.00015", "rounding": "floor", "round_unit": 10, "min_fee_krw": 0, "effective_from": "2026-01-01", "effective_to": null, "source": "seed", "confidence": "recall"},
+    {"env": "prod", "instrument_class": "ETF", "side": null, "rate": "0.00015", "rounding": "floor", "round_unit": 10, "min_fee_krw": 0, "effective_from": "2026-01-01", "effective_to": null, "source": "seed", "confidence": "recall"},
+    {"env": "prod", "instrument_class": "ETN", "side": null, "rate": "0.00015", "rounding": "floor", "round_unit": 10, "min_fee_krw": 0, "effective_from": "2026-01-01", "effective_to": null, "source": "seed", "confidence": "recall"}
+  ],
+  "taxes": [
+    {"env": "sim", "market": "KOSPI", "instrument_class": "STOCK", "rate": "0.0020", "round_unit": 1, "effective_from": "2026-01-01", "effective_to": "2027-12-31", "source": "seed", "confidence": "verified"},
+    {"env": "sim", "market": "KOSPI", "instrument_class": "ETF", "rate": "0", "round_unit": 1, "effective_from": "2026-01-01", "effective_to": "2027-12-31", "source": "seed", "confidence": "recall"},
+    {"env": "sim", "market": "KOSPI", "instrument_class": "ETN", "rate": "0", "round_unit": 1, "effective_from": "2026-01-01", "effective_to": "2027-12-31", "source": "seed", "confidence": "recall"},
+    {"env": "sim", "market": "KOSDAQ", "instrument_class": "STOCK", "rate": "0.0020", "round_unit": 1, "effective_from": "2026-01-01", "effective_to": "2027-12-31", "source": "seed", "confidence": "verified"},
+    {"env": "sim", "market": "KOSDAQ", "instrument_class": "ETF", "rate": "0", "round_unit": 1, "effective_from": "2026-01-01", "effective_to": "2027-12-31", "source": "seed", "confidence": "recall"},
+    {"env": "sim", "market": "KOSDAQ", "instrument_class": "ETN", "rate": "0", "round_unit": 1, "effective_from": "2026-01-01", "effective_to": "2027-12-31", "source": "seed", "confidence": "recall"},
+    {"env": "mock", "market": "KOSPI", "instrument_class": "STOCK", "rate": "0.0020", "round_unit": 1, "effective_from": "2026-01-01", "effective_to": "2026-12-31", "source": "seed", "confidence": "verified"},
+    {"env": "mock", "market": "KOSPI", "instrument_class": "ETF", "rate": "0", "round_unit": 1, "effective_from": "2026-01-01", "effective_to": "2026-12-31", "source": "seed", "confidence": "recall"},
+    {"env": "mock", "market": "KOSPI", "instrument_class": "ETN", "rate": "0", "round_unit": 1, "effective_from": "2026-01-01", "effective_to": "2026-12-31", "source": "seed", "confidence": "recall"},
+    {"env": "mock", "market": "KOSDAQ", "instrument_class": "STOCK", "rate": "0.0020", "round_unit": 1, "effective_from": "2026-01-01", "effective_to": "2026-12-31", "source": "seed", "confidence": "verified"},
+    {"env": "mock", "market": "KOSDAQ", "instrument_class": "ETF", "rate": "0", "round_unit": 1, "effective_from": "2026-01-01", "effective_to": "2026-12-31", "source": "seed", "confidence": "recall"},
+    {"env": "mock", "market": "KOSDAQ", "instrument_class": "ETN", "rate": "0", "round_unit": 1, "effective_from": "2026-01-01", "effective_to": "2026-12-31", "source": "seed", "confidence": "recall"},
+    {"env": "prod", "market": "KOSPI", "instrument_class": "STOCK", "rate": "0.0020", "round_unit": 1, "effective_from": "2026-01-01", "effective_to": "2026-12-31", "source": "seed", "confidence": "verified"},
+    {"env": "prod", "market": "KOSPI", "instrument_class": "ETF", "rate": "0", "round_unit": 1, "effective_from": "2026-01-01", "effective_to": "2026-12-31", "source": "seed", "confidence": "recall"},
+    {"env": "prod", "market": "KOSPI", "instrument_class": "ETN", "rate": "0", "round_unit": 1, "effective_from": "2026-01-01", "effective_to": "2026-12-31", "source": "seed", "confidence": "recall"},
+    {"env": "prod", "market": "KOSDAQ", "instrument_class": "STOCK", "rate": "0.0020", "round_unit": 1, "effective_from": "2026-01-01", "effective_to": "2026-12-31", "source": "seed", "confidence": "verified"},
+    {"env": "prod", "market": "KOSDAQ", "instrument_class": "ETF", "rate": "0", "round_unit": 1, "effective_from": "2026-01-01", "effective_to": "2026-12-31", "source": "seed", "confidence": "recall"},
+    {"env": "prod", "market": "KOSDAQ", "instrument_class": "ETN", "rate": "0", "round_unit": 1, "effective_from": "2026-01-01", "effective_to": "2026-12-31", "source": "seed", "confidence": "recall"}
+  ]
+}

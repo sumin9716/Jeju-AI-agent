@@ -1,15 +1,35 @@
+# 파이썬·도구 캐시
 .venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.coverage
+
+# 빌드 산출물
 node_modules/
 dist/
-.env
+web/dist/
+web/e2e/shots/
+
+# 비밀: 실제 값이 든 env 파일은 커밋하지 않는다. .env.example은 카탈로그에서 만든 생성물이다.
+.env*
+!.env.example
+
+# 원장과 실행 상태. 앞의 /가 없으면 이름이 같은 소스 디렉터리까지 조용히 가려진다.
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
 *.db
 *.db-wal
 *.db-shm
+/data/
+/state/
+
+# 주최측 스타터킷은 재배포하지 않는다
+kit/*
+!kit/.gitkeep
